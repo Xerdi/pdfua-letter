@@ -20,9 +20,10 @@ USER root
 # perl for install-tl, tlmgr and latexmk; poppler-utils for the pdftotext,
 # pdftoppm and pdfinfo the example checks call; python3 for test/ua-check and
 # the signature the examples draw, nothing outside the standard library;
-# util-linux-misc for the column that lays out the conformance summary.
-RUN apk add --no-cache bash curl fontconfig make perl poppler-utils python3 \
-        tar util-linux-misc xz
+# util-linux-misc for the column that lays out the conformance summary; git
+# for the git describe that names the CTAN tarball after its tag.
+RUN apk add --no-cache bash curl fontconfig git make perl poppler-utils \
+        python3 tar util-linux-misc xz
 
 ENV PATH=/opt/texlive/bin/x86_64-linuxmusl:$PATH \
     LANG=C.UTF-8 \
