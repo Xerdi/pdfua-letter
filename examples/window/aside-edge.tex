@@ -1,0 +1,74 @@
+% The aside run out to 5 mm from the paper's edge, which is about as far as
+% most printers will put ink.
+%
+% \ualetterasidemargin is measured from the paper and not from the header
+% frame, so this needs no \geometry of its own, no separate margins for the
+% first page, and nothing positioned by hand. The Makefile reads the column's
+% left edge back out of the shipped PDF and checks it against the paper width,
+% because the arithmetic that placed it is not evidence that it landed there.
+%
+% What reaches the edge is the column, not necessarily the ink: the aside is
+% set ragged-right, so a 55 mm column whose longest line is shorter stops short
+% of its own right edge. Narrow the column, or set \ualetterasidealign to
+% \raggedleft, if it is the ink that has to reach.
+%
+% The class can say the address field is 5.7 mm too tall; it cannot say whether
+% the window it is measuring against is the window on your envelopes. The proof
+% option draws both, with their measurements, so the answer to that is a sheet
+% of paper you hold against an envelope rather than an argument.
+%
+% The aside here is deliberately longer than any real letterhead would carry,
+% because that is the thing about it a short one cannot show: it is an overlay
+% beside the window, not a block above it. It costs the zone above the window
+% nothing, and it runs past the bottom of the address field -- past the
+% addressee, past the barcode -- without moving any of them a millimetre.
+% Shorten it to something plausible and the letter is identical apart from the
+% lines that are gone.
+%
+% The aside is given an exact 55 mm here rather than left to find its own
+% width, which is what the labelled entries need: the last one is one line in
+% the source and several on the page, and a column that shrank to its widest
+% line would be deciding where that prose breaks by accident.
+%
+% The entries are a bold label, the data under it, and air before the next --
+% \\[\bigskipamount] is the optional argument of \\ , which sets the skip
+% above a line without becoming a line itself.
+%
+% A wrapped line set ragged-left would be read from a ragged left edge, which
+% is why the aside is set ragged-right even though it is the right-hand column:
+% the left edge is the one a reader's eye returns to.
+%
+% The window is drawn with its top level with the top of the address field and
+% centred on it. That is the assumption the height check makes, drawn rather
+% than described -- the class does not know where the window on a given
+% envelope is, and a proof sheet that pretended otherwise would be worse than
+% one that says nothing.
+%
+% Everything the option draws is a Page artifact, so this is still a conformant
+% PDF/UA-2 letter. The check below is what says so.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[proof,foldmarks=thirds]{ua-letter}
+
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede}
+\setlength\ualetterasidewidth{55mm}
+\setlength\ualetterasidemargin{5mm}
+\sendercontact{+31 6 0000 0000\\post@example.org\\www.example.org\\
+              [\bigskipamount]\textbf{KvK}\\12345678\\
+              [\bigskipamount]\textbf{BTW}\\NL001234567B01\\
+              [\bigskipamount]\textbf{IBAN}\\NL00 BANK 0123 4567 89\\
+              [\bigskipamount]\textbf{Voorwaarden}\\
+              Gedeponeerd bij de Kamer van Koophandel te Twente}
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
+\kixcode{1000AA1}
+\subject{An aside out to the printer's margin}
+
+\begin{document}
+\opening{Dear reader,}
+
+The contact column on the right stops 5 mm from the paper's edge.
+Nothing else on the page moved for it.
+
+\closing{Kind regards,}
+\end{document}

@@ -1,0 +1,24 @@
+# latexmk configuration for watching an example (make WATCH=1).
+#
+# The point of the watch is to tune a layout against a proof sheet: change a
+# length, save, look. That only works if a change to the *source* wakes it, and
+# the class is a generated file -- editing src/ua-letter.dtx changes nothing
+# latexmk is looking at, because what the document reads is tex/ua-letter.cls.
+#
+# So two hooks. before_xlatex regenerates the class, so the run uses the source
+# as it is now. after_xlatex_analysis puts the .dtx into the dependency list,
+# which is what makes --pvc notice it was edited at all; latexmk's own analysis
+# cannot find it, since nothing in the run ever opens it.
+
+if ($ENV{UA_PROJECT}) {
+    my $project = $ENV{UA_PROJECT};
+
+    add_hook('before_xlatex', sub {
+        system("make -s -C $project generate");
+    });
+
+    add_hook('after_xlatex_analysis', sub {
+        rdb_ensure_files_here("$project/src/ua-letter.dtx",
+                              "$project/src/ua-letter.ins");
+    });
+}

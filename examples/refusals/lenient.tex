@@ -1,0 +1,15 @@
+% The other half of the refusals: strict=false has to be a usable path, not a
+% way of turning four errors into four errors that print differently.
+%
+% With no \DocumentMetadata at all, none of the tagging commands the class uses
+% exist. The letter still has to come out -- untagged, warned about, and
+% otherwise the same letter.
+\documentclass[strict=false]{ua-letter}
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{A letter that gave up its claim}
+\begin{document}
+\opening{Dear reader,}
+This letter is not tagged and does not pretend to be.
+\closing{Kind regards,}
+\encl{Nothing}
+\end{document}

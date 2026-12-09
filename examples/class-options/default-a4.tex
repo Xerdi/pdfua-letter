@@ -1,0 +1,14 @@
+% No paper and no font size named. The class passes a4paper and 11pt as a
+% baseline, so this is what a letter that says nothing gets.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[proof]{ua-letter}
+\input{ua-assert}
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{Paper size with no options}
+\begin{document}
+\uaassertAfour
+\uaassertfontsize{10.95}
+\opening{Dear reader,}
+A letter that names no paper size is A4.
+\closing{Kind regards,}
+\end{document}

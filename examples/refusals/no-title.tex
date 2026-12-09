@@ -1,0 +1,14 @@
+% Negative case: tagging on, standard declared, language declared -- and no
+% title anywhere.
+%
+% This is the one a correct-looking letter fails. veraPDF fails it on
+% ISO 14289-2 rule 8.11.1-1 and nothing in the compile mentions it, so the
+% class checks for it instead.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass{ua-letter}
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\begin{document}
+\opening{Dear reader,}
+This document has no subject and no title.
+\closing{Kind regards,}
+\end{document}

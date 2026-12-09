@@ -1,0 +1,13 @@
+# Index and change log styles for a .dtx.
+#
+# Without these, makeindex sorts the raw \hdclindex entries with its default
+# style and typesets them as literal text: the manual builds, exit 0, and its
+# index is unreadable. latexmk has no way to guess this, because it is a
+# property of doc.sty rather than of the document.
+$makeindex = 'makeindex -q -s gind.ist %O -o %D %S';
+
+# The change log is a second index, keyed by version, driven by \RecordChanges.
+add_cus_dep('glo', 'gls', 0, 'makeglossary');
+sub makeglossary {
+    system("makeindex -q -s gglo.ist -o \"$_[0].gls\" \"$_[0].glo\"");
+}

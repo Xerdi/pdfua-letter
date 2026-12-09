@@ -1,0 +1,41 @@
+% The KIX code, and a check of the bars rather than of the page.
+%
+% Four-state bars are the one thing on a letter nobody proof-reads. A single
+% wrong bar is a letter delivered to the wrong postcode, and the compile says
+% nothing -- so the pattern the class drew is asserted here instead.
+%
+% Two assertions, because neither alone is enough. The first is the design
+% invariant of the Royal Mail 4-state family: every character is four bars with
+% exactly two reaching up and exactly two reaching down. It holds for the real
+% table and breaks for almost any typo in it, and it is stated here without
+% reference to what the class thinks the table is. The second is one complete
+% code, whose expected pattern was derived from BWIPP's numeric table in
+% pst-barcode.pro rather than from this class -- so a transcription error would
+% have had to happen twice, in two directions, to survive both.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[proof]{ua-letter}
+\input{ua-assert}
+\makeatletter
+
+\sendername{Example Works}
+\senderaddress{Heyendaalseweg 127\\6525 AJ Nijmegen}
+\returnaddress{Heyendaalseweg 127, 6525 AJ Nijmegen}
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{A letter with a KIX code}
+\kixcode{6525AJ127XE2X08}
+
+\begin{document}
+\uaassertkixinvariant
+\opening{Dear reader,}
+
+The barcode under the address is the KIX code for this letter's return
+address, drawn as rules and marked as a Page artifact.
+
+\closing{Kind regards,}
+
+% Derived from the numeric table in pst-barcode.pro, not from this class:
+%   6525AJ127XE2X08 -> 0213 1122 0132 1122 1212 2103 0123 0132 0303 3201
+%                      0330 2103 0132 3201 0033 0312
+% read with 0=tracker, 1=descender, 2=ascender, 3=full.
+\uaassertkixbars{sudldduusdludduududuudslsdulsdluslsllusdsllssdlulusdssllsldu}
+\end{document}

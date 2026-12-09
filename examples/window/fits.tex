@@ -1,0 +1,24 @@
+% An address field that fits the envelope window.
+%
+% The window is 90 x 45 mm. Nothing on the page says whether the address field
+% stays inside it: a field one line too tall looks exactly like one that fits,
+% right up to the moment the letter is in the envelope and the address is not
+% in the window. So the class measures the field and this asserts the silence.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass{ua-letter}
+\input{ua-assert}
+
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede}
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
+\kixcode{1000AA1}
+\subject{An address field that fits}
+
+\begin{document}
+\uaassertdimen{window width}{\ualetterwindowwidth}{90mm}
+\uaassertdimen{window height}{\ualetterwindowheight}{45mm}
+\opening{Dear reader,}
+This address field is inside the window.
+\closing{Kind regards,}
+\end{document}

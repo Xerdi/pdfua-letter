@@ -1,0 +1,18 @@
+% The addressee in capitals, the way the class does it.
+%
+% Postal reading machines prefer capitals, so the class sets the addressee in
+% them -- and puts the line as it was written in the element's /ActualText,
+% which assistive technology reads instead of the glyphs. The page gets
+% capitals, the reader gets the name.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[proof]{ua-letter}
+
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
+\subject{Capitals with something to read instead}
+
+\begin{document}
+\opening{Dear reader,}
+The addressee above is in capitals on the page and in mixed case in the file.
+\closing{Kind regards,}
+\end{document}

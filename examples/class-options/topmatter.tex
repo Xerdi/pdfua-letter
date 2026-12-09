@@ -1,0 +1,41 @@
+% The sender block above the window, and the room beside it.
+%
+% Which arrangement a letter got is not something a compile reports, and the
+% consequence of getting it wrong is a contact column reaching over the part of
+% the page the envelope shows -- which looks fine on screen and is covered by
+% cardboard in the post.
+%
+% The aside is also where the sender's other details belong: telephone, web,
+% registration and tax numbers. That is not a layout preference. The aside is
+% tagged Aside, which is PDF 2.0's tag for content outside the main narrative
+% flow, and a VAT number is outside a letter's argument in a way a postal
+% address is not -- the address is where the letter goes back to.
+%
+% The aside is the column beside the window, so a centred topmatter moves where
+% that column starts and not how wide it is: the mark takes the full width, and
+% the sender runs down the right-hand side from under it.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[a4paper,topmatter=center,proof]{ua-letter}
+\input{ua-assert}
+\makeatletter
+
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede}
+\sendercontact{+31 6 0000 0000\\post@example.org\\www.example.org\\
+              KvK 12345678\\BTW NL001234567B01}
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{A centred sender block}
+
+\begin{document}
+\uaassertswitch{centred topmatter}{\ifua@headcenter}{true}
+% A4 is 210mm; the header starts 25mm in and the aside stops 20mm from the
+% other edge; the window takes 90 and the gap 5. So the contact column may be
+% 70mm and no more, however wide \ualetterasidewidth is set.
+\uaassertdimennear{room beside the window}{\ua@asideroom}{70mm}{0.05mm}
+\uaassertdimen{aside width}{\ualetterasidewidth}{\maxdimen}
+\uaassertswitch{window}{\ifua@window}{true}
+\opening{Dear reader,}
+The sender block above is centred and the contact lines sit under it.
+\closing{Kind regards,}
+\end{document}

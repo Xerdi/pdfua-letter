@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Check what a ua-letter PDF delivers, on top of `show-pdf-tags'.
+
+Everything this class claims lives in the PDF rather than on the page: the
+reading order, the roles, the names of the letter's parts, the title in the
+metadata.  None of it is visible in the output and none of it a compile error
+will ever mention, so `it compiled' proves nothing about any of it.
+
+The reading is not done here.  `show-pdf-tags' ships with TeX Live, resolves
+the role mapping, and prints the tree, the attributes and the XMP packet as
+XML; this drives it and asserts over the result with nothing but the Python
+standard library.  Writing the reader again on top of a PDF library would have
+meant a dependency to install, a role map to re-implement, and a second opinion
+about what the file says -- and a check that needs something installed is a
+check that gets skipped.
+
+Usage:  ua-check [--expect=NAME,...] <file.pdf> [<file.pdf> ...]
+        show-pdf-tags --tree <file.pdf>        # to read one by eye
+
+What it fails on:
+
+  * no structure tree, or a root element that is not Document
+  * anything in the tree outside Document          (ISO 14289-2, 8.2.2)
+  * an empty or missing dc:title                   (ISO 14289-2, 8.11.1)
+  * no dc:language                                 (ISO 14289-2, 8.10.1)
+  * a Figure with no alternative text              (ISO 14289-2, 8.5)
+  * a heading level skipped, e.g. H1 then H3       (ISO 14289-2, 8.2.5.2)
+  * an L whose items carry Lbl and whose ListNumbering is absent or None
+                                                   (ISO 14289-2, 8.2.5.25)
+  * an addressee line set in capitals with no /ActualText to read instead
+  * a part named with --expect that is absent, or out of reading order
+
+The last check is the one no validator can make.  A letter can be perfectly
+conformant with the recipient address after the subject, or the signature
+filed inside the last section of the body, because nothing in ISO 14289-2
+knows what a letter is.  --expect states the skeleton the class promises, and
+the class puts those names on its structure elements as /T so that it can be
+stated.
+
+It is not a validator: veraPDF judges conformance, and `make conformance' runs
+it.  It is not a screen reader either; it shows what one is given.
+"""
+
+import subprocess
+import sys
+import xml.etree.ElementTree as ElementTree
+
+PDF2 = "http://iso.org/pdf2/ssn"
+LIST = "http://iso.org/pdf/ssn/List"
+DC = "http://purl.org/dc/elements/1.1/"
+RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+UAID = "http://www.aiim.org/pdfua/ns/id/"
+
+# The order the ua-letter class promises, by the /T names it sets.  A letter
+# need not use every one; what is checked is that those present are in this
+# order.
+SKELETON = [
+    "Sender", "Sender contact", "Return address", "Recipient", "Date line",
+    "References",
+    "Subject", "Salutation", "Closing", "Signatory", "Enclosures",
+    "Copies", "Postscript",
+]
+
+HEADINGS = {f"H{level}": level for level in range(1, 11)}
+
+
+def read(path):
+    """The tree, the attributes and the XMP packet, as show-pdf-tags sees them."""
+    try:
+        result = subprocess.run(
+            ["show-pdf-tags", "--xml", "--map", "--xmp", path],
+            capture_output=True, text=True, check=True)
+    except FileNotFoundError:
+        sys.exit("show-pdf-tags is not on PATH.  It ships with TeX Live 2025 "
+                 "and later; this check needs nothing else.")
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"show-pdf-tags failed on {path}:\n{error.stderr}")
+    return ElementTree.fromstring(result.stdout)
+
+
+def local(element):
+    """The tag name without its namespace."""
+    tag = element.tag
+    return tag.rsplit("}", 1)[1] if "}" in tag else tag
+
+
+def text_of(element):
+    """All the text under an element, as one line."""
+    return " ".join("".join(element.itertext()).split())
+
+
+def xmp_value(xmp, namespace, name):
+    """The first value of an XMP property, whether plain or in an rdf container."""
+    if xmp is None:
+        return None
+    found = xmp.find(f".//{{{namespace}}}{name}")
+    if found is None:
+        return None
+    item = found.find(f".//{{{RDF}}}li")
+    value = text_of(item if item is not None else found)
+    return value or None
+
+
+class Letter:
+    """One pass over the structure tree."""
+
+    def __init__(self, root):
+        self.parts = []       # /T names, in reading order
+        self.headings = []    # heading levels, in reading order
+        self.figures = []     # (name, alt)
+        self.lists = []       # (name, has_labels, numbering)
+        self.shouting = []    # elements in capitals with no /ActualText
+        self.outside = []     # elements in the tree but outside Document
+        self.document = None
+
+        tree = root.find("StructTreeRoot")
+        if tree is None:
+            return
+        for child in tree:
+            if local(child) == "Document" and self.document is None:
+                self.document = child
+                self.walk(child)
+            else:
+                self.outside.append(local(child))
+
+    def walk(self, element, addressee=False):
+        for child in element:
+            role = local(child)
+            title = child.get("title")
+            if title:
+                self.parts.append(title)
+            # The capitals check is scoped to the addressee rather than applied
+            # everywhere, because capitals elsewhere are usually an initialism
+            # or an identifier -- BTW NL001234567B01 is *meant* to be spelled
+            # out -- and a check that fires on those is one people learn to
+            # ignore.  What it is for is the class's own capitalisation losing
+            # its /ActualText, and that happens only here.
+            inside = addressee or title == "Recipient"
+            if role in HEADINGS:
+                self.headings.append(HEADINGS[role])
+            if role == "Figure":
+                self.figures.append((title or text_of(child) or "(unnamed)",
+                                     child.get("alt")))
+            if inside and role in ("P", "Span", "Lbl", "LBody") \
+                    and not child.get("actualtext"):
+                shown = text_of(child)
+                if is_shouting(shown):
+                    self.shouting.append(shown)
+            if role == "L":
+                labelled = child.find(f".//{{{PDF2}}}Lbl") is not None
+                self.lists.append((title or "(unnamed)", labelled,
+                                   child.get(f"{{{LIST}}}ListNumbering")))
+            self.walk(child, inside)
+
+
+def is_shouting(text):
+    """Is this text set in capitals, with enough of them to be read as a word?
+
+    A screen reader handed ACME B.V. may spell it out letter by letter, so
+    capitals on the page want the real text in /ActualText for a reader to get
+    instead.  Two letters is the threshold: initials and single-letter
+    abbreviations are read as letters whatever anyone does.
+    """
+    letters = [character for character in text if character.isalpha()]
+    return len(letters) > 2 and all(character.isupper() for character in letters)
+
+
+def out_of_order(found):
+    """Names of the skeleton that appear before a part that should precede them."""
+    known = [name for name in found if name in SKELETON]
+    ranks = [SKELETON.index(name) for name in known]
+    return [name for name, rank, previous
+            in zip(known[1:], ranks[1:], ranks[:-1]) if rank < previous]
+
+
+def check(path, expect):
+    findings = []
+    root = read(path)
+    letter = Letter(root)
+    xmp = root.find("XMP")
+
+    title = xmp_value(xmp, DC, "title")
+    language = xmp_value(xmp, DC, "language")
+    standard = xmp_value(xmp, UAID, "part")
+
+    print(f"\n{path}")
+    print("=" * len(path))
+    print(f"declares      : {'PDF/UA-' + standard if standard else '(nothing)'}")
+    print(f"dc:title      : {title or 'ABSENT'}")
+    print(f"dc:language   : {language or 'ABSENT'}")
+    print(f"structure tree: "
+          f"{'Document' if letter.document is not None else 'ABSENT'}")
+    print(f"letter parts  : "
+          f"{' -> '.join(letter.parts) if letter.parts else '(none named)'}")
+
+    if letter.document is None:
+        findings.append(f"{path}: there is no Document element, so the file "
+                        "delivers nothing to a screen reader")
+        return findings
+
+    for role in letter.outside:
+        findings.append(f"{path}: {role!r} sits outside Document in the "
+                        "structure tree (ISO 14289-2, 8.2.2)")
+    # An entry that exists and says nothing passes a validator and helps no
+    # one, so the value is checked rather than the key.
+    if not title:
+        findings.append(f"{path}: the XMP metadata has no dc:title with a "
+                        "value (ISO 14289-2, 8.11.1)")
+    if not language:
+        findings.append(f"{path}: the XMP metadata has no dc:language "
+                        "(ISO 14289-2, 8.10.1)")
+
+    for name, alt in letter.figures:
+        if not alt:
+            findings.append(f"{path}: the Figure {name!r} has no alternative "
+                            "text (ISO 14289-2, 8.5)")
+    for shown in letter.shouting:
+        findings.append(f"{path}: the addressee line {shown!r} is set in "
+                        "capitals with no /ActualText, so a screen reader may "
+                        "spell it out")
+    for name, labelled, numbering in letter.lists:
+        if labelled and numbering in (None, "None"):
+            findings.append(f"{path}: the list {name!r} has Lbl elements but "
+                            f"its ListNumbering is {numbering} "
+                            "(ISO 14289-2, 8.2.5.25)")
+
+    deepest = 0
+    for level in letter.headings:
+        if deepest and level > deepest + 1:
+            findings.append(f"{path}: a heading at level H{level} follows "
+                            f"H{deepest}, skipping a level "
+                            "(ISO 14289-2, 8.2.5.2)")
+        deepest = max(deepest, level)
+
+    for name in expect:
+        if name not in letter.parts:
+            findings.append(f"{path}: the letter part {name!r} is not in the "
+                            "structure tree")
+    for name in out_of_order(letter.parts):
+        findings.append(f"{path}: the letter part {name!r} comes too early in "
+                        "the reading order")
+    return findings
+
+
+def main(argv):
+    expect = []
+    for argument in argv[1:]:
+        if argument.startswith("--expect="):
+            expect = [name.strip() for name
+                      in argument.split("=", 1)[1].split(",") if name.strip()]
+    paths = [argument for argument in argv[1:] if not argument.startswith("-")]
+    if not paths:
+        sys.exit(__doc__)
+
+    findings = []
+    for path in paths:
+        findings.extend(check(path, expect))
+    print()
+
+    if findings:
+        print("FAIL")
+        for finding in findings:
+            print(f"  {finding}")
+        print()
+        return 1
+    print(f"OK: {len(paths)} file(s), every checked property present\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

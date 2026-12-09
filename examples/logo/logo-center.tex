@@ -1,0 +1,34 @@
+% A centred brand mark: full width, and the sender underneath it.
+%
+% A logo and a postal address are not alternatives for the same slot: the mark
+% is what the letter is from and the address is how to reach it. So a mark in
+% the topmatter does not replace the address, it displaces it -- the whole
+% sender, name and address and contact lines, moves to the aside.
+%
+% The picture is example-image-16x10 from the mwe package, which is on every
+% TeX Live: what this example is about is the tagging and the rule, not the
+% mark, and a placeholder that is already installed keeps the example one file.
+% A logo is the first thing in the reading order, so it is also the first thing
+% that needs alternative text -- and note that the alternative text describes
+% the mark the letter would carry, not the placeholder standing in for it.
+%
+% The aside is the column beside the window, so a centred topmatter moves where
+% that column starts and not how wide it is: the mark takes the full width, and
+% the sender runs down the right-hand side from under it.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[proof,topmatter=center]{ua-letter}
+
+\ualetterlogo[Example Works logo]{example-image-16x10}
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede}
+\sendercontact{+31 6 0000 0000\\post@example.org\\www.example.org\\
+              KvK 12345678\\BTW NL001234567B01}
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{A centred brand mark}
+
+\begin{document}
+\opening{Dear reader,}
+The mark has the full width and the sender sits underneath it.
+\closing{Kind regards,}
+\end{document}

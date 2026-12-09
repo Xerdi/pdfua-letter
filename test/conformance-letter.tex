@@ -1,0 +1,51 @@
+% The letter the conformance matrix is measured on.
+%
+% It carries one of everything the class can emit -- a two-column letterhead, a
+% return address, a KIX code, a recipient block, reference fields, a subject, body sections, a signature
+% figure, enclosures and copies -- because a standard is failed by the one
+% construct the sample happened to leave out.
+%
+% It declares no \DocumentMetadata of its own unless it is built without one.
+% conformance.sh puts a different one on the command line for every case, which
+% is how the same source can be a PDF/UA-2 letter in one row of the matrix and
+% a PDF/A-4 letter in the next.
+\IfDocumentMetadataTF{}{%
+  \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}}
+\documentclass{ua-letter}
+
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede}
+\sendercontact{post@example.org}
+
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
+\place{Enschede}
+\date{22 September 2026}
+\yourref{AC/2026/118}
+\ourref{2026-0042}
+\subject{Everything the class can emit}
+\kixcode{7500AA1}
+\signature{E. Nijenhuis\\Director}
+\signaturegraphic[Handwritten signature of E. Nijenhuis]{signature}
+
+\begin{document}
+\opening{Dear Ms Example,}
+
+This letter exists to be validated rather than read. It carries every
+construct the class knows how to emit, so that a standard cannot be passed by
+leaving one of them out.
+
+\section{A section in the body}
+
+Body sections are tagged one level below the subject, so the heading ladder
+runs H1, H2 without a gap.
+
+\subsection{And a subsection}
+
+Which makes this an H3.
+
+\closing{Kind regards,}
+\encl{Draft agreement\\Price list 2027}
+\cc{Finance department}
+\ps{Validated, not proof-read.}
+\end{document}

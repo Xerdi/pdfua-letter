@@ -1,0 +1,17 @@
+% Negative case: PDF/A declared with a tagpdf older than the class accepts.
+%
+% An older tagpdf hangs two CSS style-hint files on the catalog, and PDF/A
+% forbids embedded files that are not PDF/A themselves: the letter would claim
+% PDF/A-4 and fail it on rule 6.9-3. No TeX Live here is that old, so the
+% version tagpdf recorded is put back by hand, after \DocumentMetadata has
+% loaded it and before the class asks.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=a-4,pdfstandard=ua-2,tagging=on}
+\expandafter\def\csname ver@tagpdf.sty\endcsname{2026-09-01 v1.0i}
+\documentclass{ua-letter}
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{PDF/A with an old tagpdf}
+\begin{document}
+\opening{Dear reader,}
+This letter must not be produced.
+\closing{Kind regards,}
+\end{document}

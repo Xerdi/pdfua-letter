@@ -1,0 +1,82 @@
+# TeX Live packages for the test image, one per line; `#' starts a comment.
+#
+# To add one, add a line: the image tag hashes this file, so `make docker-test'
+# rebuilds the image on its own.  When a test fails in the image with
+# "File `foo.sty' not found", look up the package with `tlmgr search --file
+# foo.sty' on a full TeX Live.
+#
+# The list is what `make test', `make doc' and `make conformance' read, taken
+# from their .fls files.  Fonts loaded through luaotfload do not appear there,
+# nor do the programs; those are the first group.
+
+# Engine, format, programs.
+latex-bin
+luahbtex
+makeindex
+latexmk
+show-pdf-tags
+lm
+
+# Kernel, tagging, PDF management.
+latex
+latexconfig
+latex-lab
+l3kernel
+l3packages
+tagpdf
+pdfmanagement
+colorprofiles
+unicode-data
+tex-ini-files
+
+# LuaTeX support.
+lualibs
+luaotfload
+lua-uni-algos
+
+# What the class loads.
+fontspec
+geometry
+graphics
+graphics-cfg
+graphics-def
+lastpage
+hyperref
+xcolor
+etoolbox
+iftex
+
+# What hyperref, graphics and friends load.
+amsfonts
+amsmath
+bigintcalc
+bitset
+bookmark
+cm
+epstopdf-pkg
+gettitlestring
+grfext
+hycolor
+infwarerr
+intcalc
+kvdefinekeys
+kvoptions
+kvsetkeys
+ltxcmds
+mptopdf
+pdfescape
+pdftexcmds
+refcount
+rerunfilecheck
+stringenc
+uniquecounter
+url
+
+# The examples.
+mwe
+
+# The manual.
+hypdoc
+tools
+ltablex
+xltabular

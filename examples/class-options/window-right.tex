@@ -1,0 +1,22 @@
+% The window on the right.
+%
+% Dutch window envelopes come both ways round. Which side the address field is
+% set on is not visible in anything a compile reports, and a letter built for
+% the wrong side looks entirely correct until it is in the envelope -- so the
+% switch is asserted here and the proof sheet in examples/window shows it.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[window=right,proof]{ua-letter}
+\input{ua-assert}
+\makeatletter
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{An envelope with the window on the right}
+\begin{document}
+\uaassertswitch{window}{\ifua@window}{true}
+\uaassertswitch{window on the right}{\ifua@windowright}{true}
+\uaassertdimen{return separation}{\ualetterreturnsep}{5mm}
+\uaassertdimen{KIX gap}{\ualetterkixgap}{5pt}
+\opening{Dear reader,}
+This letter is set for an envelope with the window on the right.
+\closing{Kind regards,}
+\end{document}

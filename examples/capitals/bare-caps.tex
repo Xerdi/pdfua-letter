@@ -1,0 +1,22 @@
+% The addressee in capitals, the way it goes wrong.
+%
+% caps=false turns off the class's own capitalisation, and the author has
+% typed the capitals instead. The page is identical to tagged-caps.pdf. The
+% file is not: there is no /ActualText, so a screen reader is handed ACME and
+% may spell it out, A, C, M, E.
+%
+% This document is not an example of use. It is the negative control that
+% keeps the check in test/ua-check honest -- without it, a check that had
+% stopped working would look exactly like a letter with nothing wrong.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[caps=false,proof]{ua-letter}
+
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{ACME B.V.\\ATTN. A. EXAMPLE\\POSTBUS 1\\1000 AA AMSTERDAM}
+\subject{Capitals with nothing to read instead}
+
+\begin{document}
+\opening{Dear reader,}
+The addressee above is in capitals in the file as well.
+\closing{Kind regards,}
+\end{document}

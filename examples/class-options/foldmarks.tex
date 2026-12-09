@@ -1,0 +1,20 @@
+% The fold-mark presets. Which of them a document gets is invisible in the
+% output unless you measure the page, and wrong in a way that only shows up
+% when someone folds the letter -- so the list each preset sets is asserted
+% here instead.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[foldmarks=thirds,proof]{ua-letter}
+\input{ua-assert}
+\makeatletter
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{Fold marks for a three-panel envelope}
+\begin{document}
+\uaassertswitch{foldmarks}{\ifua@foldmarks}{true}
+\uaassertmacro{fold marks}{\ua@foldmarklist}{99mm,198mm}
+% \ualetterfoldmarks overrides the preset, and works in the document too.
+\ualetterfoldmarks{100mm,200mm}
+\uaassertmacro{fold marks after override}{\ua@foldmarklist}{100mm,200mm}
+\opening{Dear reader,}
+This letter folds into an EA5/6 envelope.
+\closing{Kind regards,}
+\end{document}

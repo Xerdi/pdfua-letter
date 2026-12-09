@@ -1,0 +1,3147 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Erik Nijenhuis
+%
+% This file may be distributed and/or modified under the conditions of the
+% LaTeX Project Public License, either version 1.3c of this license or (at
+% your option) any later version.  The latest version of this license is in
+% https://www.latex-project.org/lppl.txt
+%
+% \fi
+%
+% \iffalse
+%<*driver>
+\ProvidesFile{ua-letter.dtx}
+\DocumentMetadata{
+    lang=en,
+    pdfversion=2.0,
+    pdfstandard=ua-2,
+    tagging=on
+}
+\documentclass{ltxdoc}
+\usepackage{hyperref}
+\usepackage{xltabular}
+\hypersetup{hidelinks,pdftitle={The ua-letter class}}
+% The Implementation section runs past nine subsections, and article leaves
+% room in the contents for a number like 2.1, not 13.10.
+\makeatletter
+\renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{3.2em}}
+\makeatother
+
+% The manual states a version and the class states a version.  They are two
+% places, so `make version-check' compares them rather than trusting them.
+\def\fileversion{0.1.0}
+\def\filedate{2026/12/09}
+
+% The conformance matrix is measured by test/conformance.sh and committed, so
+% the manual can print what veraPDF actually said.  A manual built without it
+% says so instead of quietly omitting the table.
+% The generated table is read from inside \DocInput, where % is ignored
+% rather than a comment, so it carries no comments at all: its provenance
+% arrives as macro calls, and these are what swallow them.
+% Each one ends on a line end, which would otherwise reach the first cell as a
+% space, so each one ignores what follows it.
+\newcommand\conformancegenerated[1]{\ignorespaces}
+\newcommand\conformanceinputs[1]{\ignorespaces}
+\newcommand\conformancevalidator[2]{%
+    \gdef\uaconfvalidator{#1}\gdef\uaconfimage{#2}\ignorespaces}
+\newcommand\conformancerow[5]{%
+    \texttt{#1} & \texttt{#2} & #3 & #4 &
+    \ifx\relax#5\relax---\else\texttt{#5}\fi \\}
+% The image is pinned by digest, 64 hex digits with nowhere to break, so the
+% line under the table may break after any of them.
+\newcommand\uaconfimagebreaks{%
+    \def\UrlBreaks{\do\:\do\@\do0\do1\do2\do3\do4\do5\do6\do7\do8\do9%
+        \do a\do b\do c\do d\do e\do f}}
+
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+\DocInput{ua-letter.dtx}
+\PrintChanges
+\PrintIndex
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{ua-letter} class}
+% \author{Erik Nijenhuis}
+% \date{\filedate\ \fileversion}
+%
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{ua-letter} typesets a business letter whose target conformance is
+% PDF/UA-2 (ISO 14289-2:2024).
+% What separates it from a letter class that merely compiles under
+% \texttt{tagging=on} is that the letter's furniture --- the sender block, the
+% recipient address, the date line, the reference fields, the subject, the
+% salutation, the closing, the signature, the enclosures --- is emitted as
+% named structure elements in reading order, and that the class refuses to
+% typeset a letter whose document cannot carry the claim.
+%
+% The source, the examples and the test suite are at
+% \url{https://github.com/Xerdi/ua-letter}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Why a class rather than a package}
+%
+% A letter is the one document where the visual arrangement and the reading
+% order disagree by construction.
+% The date sits beside the address, the sender block sits above content it does
+% not belong to, and the page is laid out for a window envelope rather than for
+% a reader.
+% None of that reaches the structure tree on its own: a tagged PDF records the
+% order in which structure elements were opened, not the order in which ink
+% landed on the page.
+% A package layered over \texttt{article} would have to intercept whatever the
+% document did with \cs{parbox} and \cs{hfill} and hope the result still meant
+% something; a class can put the letter's parts into the tree in the order a
+% reader needs them and lay them out afterwards.
+%
+% The same argument rules out wrapping \texttt{scrlttr2}, which is otherwise
+% the obvious base.
+% KOMA-Script says so itself, once per run, when a document activates tagging:
+% \begin{quote}
+% \texttt{Package scrlttr2 Warning: Activated tagging detected but not supported!}
+% \end{quote}
+% The letter still comes out, and it still looks right, which is precisely the
+% failure mode this class exists to avoid.
+%
+% \section{Using the class}
+%
+% \subsection{The line above \cs{documentclass}}
+%
+% Tagging is turned on by \cs{DocumentMetadata}, which has to be the first line
+% of the file --- before \cs{documentclass}, and therefore out of reach of any
+% class.
+% \textsf{ua-letter} cannot switch it on for you, so it checks that you did and
+% stops if you did not:
+%
+% \begin{verbatim}
+% \DocumentMetadata{
+%     lang=en,
+%     pdfversion=2.0,
+%     pdfstandard=ua-2,
+%     tagging=on
+% }
+% \documentclass{ua-letter}
+% \end{verbatim}
+%
+% The refusal is the point.
+% A letter that drops the metadata line compiles perfectly well without it and
+% produces an untagged PDF that no validator was asked about, which is how a
+% conformance claim outlives the thing it was a claim about.
+% The checks the class runs at load time are \emph{tagging is active},
+% \emph{PDF/UA is declared}, \emph{a language is declared} and --- at
+% \cs{begin\{document\}} --- \emph{the document has a title}, and for a letter
+% that also claims PDF/A, \emph{\textsf{tagpdf} is recent enough}.
+% Each one corresponds to something a validator fails on, and each message
+% names the line to add.
+% See \emph{\nameref{sec:prerequisites}} for what each check costs if it is
+% turned into a warning with \texttt{strict=false}.
+%
+% \subsection{A complete letter}
+%
+% \begin{verbatim}
+% \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+% \documentclass{ua-letter}
+%
+% \sendername{Xerdi}
+% \senderaddress{Straatweg 1\\7500 AA Enschede\\Netherlands}
+% \sendercontact{+31 6 0000 0000\\post@example.org}
+%
+% \recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
+% \place{Enschede}
+% \date{22 September 2026}
+% \ourref{2026-0042}
+% \subject{Renewal of the maintenance agreement}
+% \signature{E. Nijenhuis\\Director}
+%
+% \begin{document}
+% \opening{Dear Ms Example,}
+%
+% The agreement we signed last year runs to the end of this quarter.
+%
+% \closing{Kind regards,}
+% \encl{Draft agreement\\Price list 2027}
+% \end{document}
+% \end{verbatim}
+%
+% \cs{opening} emits everything above the body and \cs{closing} everything
+% below it, so the body is the part of the file that reads like a letter.
+% \cs{encl}, \cs{cc} and \cs{ps} typeset where they are called, which is why
+% they come after \cs{closing}: the structure tree records the order the
+% commands ran in, and that order is the reading order.
+%
+% \section{The document interface}
+%
+% \subsection{Class options}
+%
+% \DescribeMacro{strict}
+% \DescribeMacro{window}
+% \DescribeMacro{topmatter}
+% \DescribeMacro{returnrule}
+% \DescribeMacro{foldmarks}
+% \texttt{strict}, \texttt{returnrule}, \texttt{caps} and \texttt{proof} are
+% booleans and may be written \texttt{key} or
+% \texttt{key=false}; \texttt{window}, \texttt{topmatter} and
+% \texttt{foldmarks} take a value.
+%
+% The zone the sender block is set in is as tall as the space above the window,
+% so its height follows \cs{ualetterwindowtop} rather than being a length of
+% its own: what is above the window is what there is.
+%
+% \begin{description}
+% \item[\texttt{strict}] (default \texttt{true}) makes a missing PDF/UA
+%   prerequisite an error rather than a warning.
+% \item[\texttt{window}] (default \texttt{left}) positions the address field
+%   for a window envelope: at \cs{ualetterwindowtop} from the top edge of the
+%   paper, \cs{ualetteraddresswidth} wide, and on the side the window is on.
+%   Dutch window envelopes come both ways round, so the values are
+%   \texttt{left}, \texttt{right} and \texttt{false}; bare \texttt{window}
+%   means \texttt{left}.  A letter built for the wrong side looks entirely
+%   correct until it is in the envelope, which is what
+%   \texttt{examples/window} draws.
+% \item[\texttt{foldmarks}] (default \texttt{false}) draws folding and punch
+%   marks in the left paper margin, as artifacts.  The value says which
+%   envelope the letter is folded for: \texttt{din} (105 and 210\,mm, the
+%   DIN 5008 three-panel fold), \texttt{thirds} (99 and 198\,mm, three equal
+%   panels), \texttt{half} (148.5\,mm) or \texttt{false}.  Bare
+%   \texttt{foldmarks} means \texttt{din}.  The punch mark at 148.5\,mm comes
+%   with any of them, and on the first page only.  See
+%   \emph{\nameref{sec:envelopes}}.
+% \item[\texttt{returnrule}] (default \texttt{true}) draws the thin rule tight
+%   under the return address, separating it from the addressee.
+% \item[\texttt{topmatter}] (default \texttt{left}) sets the sender's name and
+%   address in the column above the window, with the aside starting level with
+%   it.  \texttt{center} gives them the full width and starts the aside below
+%   them.  Either way the aside is the column beside the \emph{window}; what
+%   this chooses is where it begins.
+% \item[\texttt{proof}] (default \texttt{false}) draws the envelope window and
+%   the address field on the first page, with their measurements: a layout
+%   proof to hold against a real envelope.  See \emph{\nameref{sec:proof}}.
+% \item[\texttt{foldsafe}] (default \texttt{true}) keeps the date and the
+%   reference fields above the first fold and puts the subject below it, so
+%   that nothing anyone has to read lands on a crease.  See
+%   \emph{\nameref{sec:envelopes}}.
+% \item[\texttt{caps}] (default \texttt{true}) sets the addressee in capitals,
+%   which the postal reading machines prefer, and puts the line as it was
+%   written in \texttt{/ActualText} so that a screen reader reads the name
+%   rather than the capitals.  See \emph{\nameref{sec:caps}}.
+% \end{description}
+%
+% Any other option is passed to \texttt{article}, which is what \texttt{a4paper},
+% \texttt{12pt} or \texttt{twoside} rely on.
+% A4 and 11pt are passed first, as a baseline a document overrides rather than
+% a size it is stuck with.
+%
+% \subsection{Declaring the letter}
+%
+% \DescribeMacro{\sendername}
+% \DescribeMacro{\senderaddress}
+% \DescribeMacro{\sendercontact}
+% The sender block, printed at the top of the first page.
+% \cs{senderaddress} and \cs{sendercontact} take lines separated by |\\|.
+% The name and postal address occupy the left column, the contact lines the
+% right one.
+%
+% The aside is not a second column of the letterhead: it is the column beside
+% the \emph{window}, running down the side of the page the address does not
+% use.  It is \cs{ualetterasidewidth} wide, capped at what
+% \cs{ualetterwindowwidth} leaves, and the topmatter above the window is the
+% other side of that split.
+%
+% \texttt{topmatter=center} moves where the aside \emph{starts} --- below the
+% full-width topmatter rather than level with it --- and not how wide it is.
+%
+% The contact lines are tagged \texttt{Aside}: they are the sender's, not part
+% of the letter's argument, and PDF~2.0 has a tag that says exactly that.
+% They are also the reason the two columns are set into boxes in the order they
+% are read rather than in the order they appear.
+% A reader follows the structure tree, and the structure tree follows the order
+% the boxes were built in --- not the order they were placed.
+%
+% \DescribeMacro{\ualetterlogo}
+% \DescribeMacro{\ualetterlogoheight}
+% A brand mark for the topmatter, as an image file, at
+% \cs{ualetterlogoheight} (15\,mm):
+% \begin{verbatim}
+% \ualetterlogo[Example Works logo]{logo}
+% \end{verbatim}
+%
+% Setting one changes what goes where.
+% A logo and a postal address are not alternatives for the same slot --- the
+% mark is what the letter is \emph{from}, the address is how to reach it ---
+% so a mark in the topmatter does not replace the address, it displaces it:
+%
+% \begin{center}
+% \begin{tabular}{@{}lll@{}}
+% & \textbf{topmatter} & \textbf{aside} \\
+% no logo & name, address & contact lines \\
+% logo    & the mark      & name, address, contact lines \\
+% \end{tabular}
+% \end{center}
+%
+% With \texttt{topmatter=center} the same rule holds and the aside goes
+% underneath rather than beside.
+%
+% The alternative text is not optional in any useful sense, and for the same
+% reason as \cs{signaturegraphic}: a \texttt{Figure} without \texttt{/Alt}
+% fails clause 8.5.  It matters more here, because a logo is the \emph{first}
+% thing in the reading order --- without it a reader's first encounter with the
+% letter is an unnamed picture.
+%
+% \DescribeMacro{\returnaddress}
+% The return address: one line, set small at the top of the address field and
+% separated from the addressee by a thin rule, so that it shows through the
+% envelope window above the address it would be returned from.
+%
+% It is one line by construction, not by convention.
+% The whole point of it is that it fits in the window above the addressee, so
+% the class measures it and warns when it is wider than
+% \cs{ualetteraddresswidth} --- a return address that wraps takes a line the
+% addressee needed and pushes the address out of the window, which is a defect
+% that shows up in the post room rather than in the log.
+%
+% It needs no company name.
+% A return address is a street and a postcode: what it is for is telling
+% PostNL where to bring the letter back to, and the name of the sender is
+% already on the letter and in the letterhead.
+% Leaving it out is the difference between a line that fits and one that does
+% not, which is why the warning says so.
+%
+% It is tagged \texttt{Aside}: it is the sender's, and it sits outside the
+% letter's argument.
+% If \cs{sendername} and \cs{senderaddress} are set as well, a reader hears the
+% sender twice, which is the honest cost of printing it twice --- the usual
+% Dutch and German layout sets only the return line and leaves the letterhead
+% to a logo.
+%
+% \DescribeMacro{\recipient}
+% The addressee, lines separated by |\\|.
+% Together with the return address it forms the address field, which is set to
+% \cs{ualetteraddresswidth} when the \texttt{window} option is on, so that
+% nothing in it can reach past the edge of the window.
+%
+% \DescribeMacro{\kixcode}
+% The KIX code, PostNL's customer barcode, drawn under the address so that it
+% shows through the envelope window --- the row of four-state bars under the
+% address on a letter from the Belastingdienst.
+% It is the postcode without its space, the house number, and any addition with
+% \texttt{X} as separator:
+% \begin{verbatim}
+% \kixcode{6525AJ127XE2X08}
+% \end{verbatim}
+% Digits and capital letters only; a lower-case letter is raised, and anything
+% else is an error rather than a bar left out.
+%
+% The bars are drawn with \cs{rule}, so the class needs no barcode font and the
+% result embeds nothing.
+% They are an \texttt{Artifact} of subtype \texttt{Page}: see
+% \emph{\nameref{sec:kix}} for why, and for where the encoding came from.
+%
+% \DescribeMacro{\place}
+% \DescribeMacro{\date}
+% The date line.  \cs{date} is \LaTeX's own and defaults to \cs{today}.
+%
+% \DescribeMacro{\yourref}
+% \DescribeMacro{\ourref}
+% Reference fields.  Each one that is set becomes a labelled list item, so a
+% reader hears the label with the value rather than a bare number.
+%
+% \DescribeMacro{\subject}
+% The subject line.  It is tagged \texttt{H1} and, unless \cs{title} says
+% otherwise, it becomes the document's title in the XMP metadata --- which
+% PDF/UA-2 requires and which is the one prerequisite a letter usually has no
+% other source for.
+%
+% \DescribeMacro{\signature}
+% \DescribeMacro{\signaturegraphic}
+% \cs{signature} takes the signer's name and function, lines separated by |\\|.
+% \cs{signaturegraphic}\oarg{alt text}\marg{file} adds a scanned signature
+% above them, tagged \texttt{Figure} with the alternative text as \texttt{/Alt}.
+% The optional argument is not optional in any useful sense: a \texttt{Figure}
+% without \texttt{/Alt} fails PDF/UA-2 clause 8.5, and the class says so.
+%
+% \DescribeMacro{\opening}
+% \DescribeMacro{\closing}
+% \DescribeMacro{\encl}
+% \DescribeMacro{\cc}
+% \DescribeMacro{\ps}
+% The five commands that typeset.  \cs{encl} and \cs{cc} take |\\|-separated
+% lines and emit a labelled list; \cs{ps} takes a paragraph.
+%
+% \DescribeMacro{\ualetterlabels}
+% Overrides the visible labels, which default to English:
+% \begin{verbatim}
+% \ualetterlabels{
+%     subject  = Betreft,
+%     yourref  = Uw kenmerk,
+%     ourref   = Ons kenmerk,
+%     encl     = Bijlage(n),
+%     cc       = Cc,
+%     ps       = PS,
+%     page     = Pagina,
+%     pageof   = van,
+% }
+% \end{verbatim}
+%
+% \subsection{Lengths}
+%
+% \DescribeMacro{\ualetterheaderleft}
+% \DescribeMacro{\ualetterheaderright}
+% \DescribeMacro{\ualetterheadertop}
+% \DescribeMacro{\ualetterheaderwidth}
+% The header --- topmatter, window, aside, date line --- is measured from the
+% paper and not from the text block: 25\,mm in from the left edge, 20\,mm in
+% from the right, 20\,mm down from the top.
+%
+% Those are the class's own \texttt{geometry} margins, so a letter that leaves
+% \texttt{geometry} alone has a header and a body that line up exactly.
+% Being measured from the paper is about what happens when the body's margins
+% are \emph{changed}; it is no reason for the two to disagree when they are
+% not.
+%
+% So \cs{geometry} belongs to the body.  Change \texttt{left}, \texttt{right}
+% or \texttt{top} and the letter moves while the address stays in the window,
+% which is the arrangement the envelope cares about and the one thing about the
+% page it has an opinion on.
+% \texttt{examples/window/geometry.tex} is the same letter as the proof with
+% its margins changed, and the check compares where the addressee came out.
+%
+% \DescribeMacro{\ualetterwindowwidth}
+% \DescribeMacro{\ualetterwindowheight}
+% \DescribeMacro{\ualetterenvelope}
+% \DescribeMacro{\ualetterwindowinset}
+% The envelope window, 90 by 45\,mm by default --- which is a convention and
+% not a measurement of anything, so \cs{ualetterenvelope} takes the envelope as
+% measured with a ruler and works the rest out:
+%
+% \begin{verbatim}
+% \ualetterenvelope{
+%     height        = 110mm,   % the envelope's short side
+%     window-top    = 52mm,    % or window-bottom
+%     window-height = 35mm,
+%     window-width  = 90mm,    % optional
+% }
+% \end{verbatim}
+%
+% It sets \cs{ualetterwindowheight}, \cs{ualetterwindowwidth} and
+% \cs{ualetterwindowtop} --- the last one \cs{ualetterwindowinset} (2\,mm)
+% below the top of the window --- and reports in the log what the window covers
+% on the page.
+% See \emph{\nameref{sec:envelopes}}.
+% The class measures the whole address field --- return address, rule,
+% addressee and KIX code together --- and warns when it is taller than the
+% window or when \cs{ualetteraddresswidth} is wider than it.
+% That is a necessary condition rather than a sufficient one: it says the field
+% \emph{could} fit, not that it lands in the window, because where the window
+% sits depends on the fold and on the envelope.
+% It is still worth having, because a field one line too tall looks exactly
+% like one that fits, right up to the moment the letter is in the envelope.
+%
+% \DescribeMacro{\ualetterwindowtop}
+% \DescribeMacro{\ualetteraddresswidth}
+% \DescribeMacro{\ualettersignaturegap}
+% \DescribeMacro{\ualetterlabelwidth}
+% The distance from the top edge of the paper to the top edge of the
+% \emph{window} (default 45\,mm, DIN 5008 form~B), the width of the address
+% field (default 85\,mm), the vertical space left for a handwritten signature
+% (default 15\,mm), and the width of the label column in the reference,
+% enclosure and copy lists (default 28\,mm).
+%
+% \DescribeMacro{\ualetterkixbarwidth}
+% \DescribeMacro{\ualetterkixtracker}
+% \DescribeMacro{\ualetterkixreach}
+% \DescribeMacro{\ualetterkixgap}
+% The KIX geometry: bar width 0.505\,mm on twice that pitch, tracker 1.27\,mm,
+% ascender and descender reaching 3.15\,mm, and 5\,pt of air between the
+% address and the code.
+% The first three are PostNL's; the last is not.
+% How much clear space the code needs around it is a figure in PostNL's
+% specification rather than in this class, and \cs{ualetterkixgap} is the knob
+% for it.
+%
+% \cs{ualetterwindowtop} locates the \emph{window}, not the address field ---
+% which is the thing you can put a ruler on.
+% The field then sits inside the window, one \cs{ualetterwindowinset} down from
+% its top edge and the same distance up from its bottom, and is set to what is
+% left: \cs{ualetterwindowheight} less twice the inset.
+%
+% That margin is the point.
+% A barcode that merely happens to end above the bottom of the window ends
+% below it as soon as a hand-folded letter sits two millimetres lower in the
+% envelope, and the one element of a letter that has to stay visible is the one
+% a machine reads.
+% So the clearance is not slack that happened to be left over: it is subtracted
+% from the room before anything is set in it, and a field that cannot afford it
+% is reported rather than quietly given the margin instead.
+%
+% It costs an ordering --- the field is built and measured before the sender
+% block is placed, so that the block can be given exactly the height that lands
+% the field where the window is --- and the structure tree is unaffected,
+% because both are built in reading order and only placed afterwards.
+%
+% \DescribeMacro{\ualetterasidemargin}
+% How far the aside stops from the paper's edge.
+% Unset it is the header's own margin on the side the aside is on --- which is
+% not one number, since the header is 25\,mm in from the left and 20\,mm in
+% from the right --- so by default the column is flush with the header frame
+% whichever side \texttt{window} puts it on.
+% It is measured from the paper and not from the header frame, so it can be set
+% to the margin the printer imposes rather than the one the letter uses:
+% \begin{verbatim}
+% \setlength\ualetterasidemargin{5mm}
+% \end{verbatim}
+% runs the column out to 5\,mm from the edge, which is about as far as most
+% printers will put ink.
+% Nothing else moves for it --- not \cs{geometry}, not the first page, and
+% nothing on the page is positioned by hand.
+%
+% \DescribeMacro{\ualetterasidealign}
+% How the aside is set inside its column, \cs{raggedright} by default.
+%
+% Left, even when the column is the right-hand one.
+% The aside is a column and not a right-hand margin note: a line too long for
+% \cs{ualetterasidewidth} wraps in it, and a wrapped line that is set
+% \cs{raggedleft} is read from a ragged left edge --- the one edge a reader's
+% eye returns to.  \cs{renewcommand} it to \cs{raggedleft} for a block that
+% hangs off the right margin instead, at the cost of that.
+%
+% \DescribeMacro{\ualetterasidewidth}
+% \DescribeMacro{\ualetterheadgap}
+% The most the contact column may be (default \cs{maxdimen}) and the gap
+% between it and the sender's column (5\,mm).
+% \cs{maxdimen} is not a width, it is \emph{as wide as there is room for}:
+% whatever it is set to is capped at the space beside the window, so a generous
+% value cannot push the contact lines over the part of the page the envelope
+% shows.
+%
+% \DescribeMacro{\ualetterheadrulesep}
+% \DescribeMacro{\ualetterheadrulewidth}
+% The air under the running head and the rule beneath it (1\,mm, 0.4\,pt).
+% The head is a line of the letter's own prose in the letter's own font at the
+% top of a page of prose, and without a rule it reads as the continuation of
+% the sentence before the break.
+% A width of zero loses the rule, since \TeX\ does not ship one with no height.
+%
+% \DescribeMacro{\ualetterrulesep}
+% \DescribeMacro{\ualetterreturnsep}
+% \DescribeMacro{\ualetterrulewidth}
+% The rule belongs to the return address and sits tight under it, so the two
+% gaps around it are not the same thing and are not one length:
+% \cs{ualetterrulesep} (0.5\,mm) is the air between the return address and its
+% rule, and \cs{ualetterreturnsep} is the space from the rule down to the
+% addressee.  \cs{ualetterrulewidth} (0.4\,pt) is the rule.
+%
+% \DescribeMacro{\ualetterfieldfill}
+% \cs{ualetterreturnsep} is 5\,mm, \cs{ualetterkixgap} is
+% \texttt{5pt plus 1fil}, and \cs{ualetterfieldfill} --- the glue after the KIX
+% code, at the bottom of the field --- is \texttt{0pt plus 1fill}.
+% The field is set to the height of the window, so one of them has to be
+% rubber; which one decides where the slack goes, and that is settled by their
+% order of infinity rather than by their size.
+%
+% \begin{center}
+% \begin{tabular}{@{}ll@{}}
+% \textbf{to get} & \textbf{make stretch} \\
+% everything at the top of the window & \cs{ualetterfieldfill} \\
+% everything at the bottom            & \cs{ualetterreturnsep} \\
+% the return address up, the rest down & both \\
+% \end{tabular}
+% \end{center}
+%
+% As shipped only \cs{ualetterfieldfill} stretches, so the whole block sits at
+% the top of the window at its natural height and the slack is underneath it.
+% That is what makes a letter survive being wrong about the window.
+% A field laid out for the 45\,mm default comes to about 30\,mm of content, and
+% 30\,mm from the top of a 45\,mm window is still inside a 35\,mm one --- so
+% the same letter goes in the envelope that was measured and the one that was
+% guessed.
+% Sharing the slack between the two, which is what a stretchable
+% \cs{ualetterreturnsep} does, floats the addressee down to a position that is
+% only right for the window it was computed for.
+%
+% The \texttt{fil} on \cs{ualetterkixgap} gets nothing while a \texttt{fill} is
+% present, which is the point of it: it keeps the barcode against the address
+% rather than giving it a share of the space.
+%
+% \cs{ualetterfieldfill} is also what keeps the box fillable at all.
+% A letter with neither a return address nor a KIX code has neither of the
+% other two gaps, and a \cs{vtop to} with nothing to stretch is an
+% \emph{Underfull \cs{vbox}} and a field that does not reach the bottom of the
+% window it was set to.
+%
+% The natural components are not decoration either: with \texttt{window=false}
+% there is no fixed height to stretch into, and the field falls back to
+% 5\,mm and 5\,pt.
+% They are lengths and not guesses at a house style: the field is measured
+% against a window, so every millimetre in it is one the addressee does not
+% get.
+%
+% \DescribeMacro{\ualetteraddressfont}
+% \DescribeMacro{\ualetterreturnfont}
+% \DescribeMacro{\ualetterrecipientfont}
+% The font of the letterhead, the return address and the addressee, which is
+% \cs{sffamily} by default: sans-serif is what postal reading machines are
+% given the best chance by, and what a letterhead usually wants anyway.
+% The body of the letter is unaffected.
+%
+% The return address is set smaller again --- \cs{footnotesize} --- on top of
+% that.
+% It is the one line in the field that is not for the postman: it says where
+% the letter goes back to, which matters only if it does not arrive.
+% Setting it small buys two things the field is short of, a millimetre of
+% height and the width that keeps it on one line.
+%
+% The addressee is set in \cs{ualetterrecipientfont}, \cs{small}.
+% It is the line the reading machines care about, so it does not go smaller
+% than that on its own; if your envelope wants it smaller still, that is the
+% length to change and the proof sheet is how to decide.
+%
+% A letterhead too tall for the space above the window pushes the address down
+% and says so, rather than overprinting it and saying nothing.
+%
+% \section{What the structure tree looks like}
+%
+% Every part of the letter is a named structure element, so an authoring tool
+% shows the letter's skeleton and the report in \texttt{test/ua-check} can
+% assert it.
+% In reading order:
+%
+% \begin{verbatim}
+% Document
+%   Div   /T (Sender)             sender name and postal address
+%     Aside /T (Sender contact)   telephone, email, web
+%   Aside /T (Return address)     one line, shown through the window
+%   Div   /T (Recipient)          the addressee, one P per line,
+%                                 in capitals with /ActualText
+%   P     /T (Date line)          place and date
+%   L     /T (References)         Lbl + LBody per reference field
+%   H1    /T (Subject)            the subject line
+%   P     /T (Salutation)         the opening
+%   ...                           the body, tagged by latex-lab
+%   Div   /T (Closing)            closing phrase
+%     Figure /Alt                 the scanned signature, if any
+%     Div /T (Signatory)          name and function
+%   L     /T (Enclosures)
+%   L     /T (Copies)
+%   Div   /T (Postscript)
+% \end{verbatim}
+%
+% \paragraph{Address lines are paragraphs, not line breaks.}
+% Inside an address block |\\| is let to \cs{par}.
+% The visual result is identical, because the block sets \cs{parskip} and
+% \cs{parindent} to zero; the tagged result is not.
+% A block held together by |\\| is a single \texttt{P} whose extracted text
+% runs the lines together --- \texttt{Acme B.V.Postbus 1} --- while a block of
+% paragraphs comes out a line at a time, which is how a screen reader reads an
+% address aloud.
+%
+% \paragraph{The page head is an artifact.}
+% Continuation pages carry the subject and a page number.
+% Neither is content: both are marked as \texttt{Pagination} artifacts, so they
+% are skipped by assistive technology instead of interrupting the letter twice
+% per page.
+% The same is true of the fold marks.
+%
+% \section{PDF/UA-2 prerequisites}
+% \label{sec:prerequisites}
+%
+% The class checks four things, and a fifth when the letter also claims PDF/A.
+% Each one was chosen because veraPDF fails on it, and the table says which
+% rule, so a reader can check the claim rather than take it.
+%
+% \begin{center}
+% \begin{tabular}{@{}lll@{}}
+% \textbf{Check} & \textbf{Source} & \textbf{Rule if absent} \\
+% tagging active & \cs{DocumentMetadata} \texttt{tagging=on} & the tree is absent \\
+% PDF/UA declared & \cs{DocumentMetadata} \texttt{pdfstandard=ua-2} & nothing is claimed \\
+% language declared & \cs{DocumentMetadata} \texttt{lang} & 8.10.1 \\
+% document title & \cs{subject} or \cs{title} & 8.11.1-1 \\
+% \textsf{tagpdf} 1.0j, with PDF/A & TeX~Live & 6.9-3 \\
+% \end{tabular}
+% \end{center}
+%
+% The title check is the one worth dwelling on, because it is the only one a
+% correct-looking letter fails.
+% A document with a full structure tree, a declared language and a declared
+% standard still fails validation on \texttt{ISO 14289-2:2024, 8.11.1-1} ---
+% \emph{the metadata stream shall contain a \texttt{dc:title} entry} --- and
+% nothing in the compile says so.
+% \textsf{ua-letter} fills it from \cs{subject}, which a business letter has
+% anyway.
+%
+% \section{Claiming PDF/A as well}
+% \label{sec:pdfa}
+%
+% PDF/UA-2 and PDF/A-4 are orthogonal and a letter can carry both:
+%
+% \begin{verbatim}
+% \DocumentMetadata{
+%     lang=en,
+%     pdfversion=2.0,
+%     pdfstandard=ua-2,
+%     pdfstandard=a-4,
+%     tagging=on
+% }
+% \documentclass{ua-letter}
+% \end{verbatim}
+%
+% It needs nothing from the class.
+% \textsf{tagpdf} hangs \texttt{latex-list-css.html} and
+% \texttt{latex-align-css.html} on the catalog as associated files, and every
+% A-standard requires an embedded file to be a PDF/A itself, so those two files
+% fail PDF/A-4 on rule 6.9-3.
+% \textsf{tagpdf} 1.0j (2026-11-15) leaves them out when the declared standard
+% does not allow them; the version before it attached them regardless.
+% The class therefore checks the version when a PDF/A standard is declared, and
+% stops with an older one rather than produce a letter that claims PDF/A and
+% fails it: see \emph{\nameref{sec:prerequisites}}.
+% The \texttt{a4} row of the conformance matrix is that letter, measured.
+%
+% \section{Capitals, and what a reader gets instead}
+% \label{sec:caps}
+%
+% The addressee is set in capitals, because that is what the postal reading
+% machines are given the best chance by.
+% That is a decision about ink, and in a tagged PDF it is not only about ink.
+% \cs{MakeUppercase} changes the characters that end up in the file, so
+% assistive technology is handed \texttt{ACME B.V.} --- and a screen reader
+% that meets a word in capitals may spell it out: \emph{A, C, M, E}.
+% A letter can be perfectly conformant and read its addressee's name one letter
+% at a time.
+%
+% PDF has an entry for exactly this.
+% \texttt{/ActualText} on a structure element is what assistive technology
+% reads \emph{instead of} the glyphs underneath it, so the class sets the
+% capitals on the page and the line as it was written in \texttt{/ActualText}:
+%
+% \begin{verbatim}
+% <P actualtext="Acme B.V.">ACME B.V.</P>
+% \end{verbatim}
+%
+% One line at a time, not one block: a block would have the reader hear the
+% whole address as a single run, and the split is where the |\\| were.
+%
+% It follows that an address line is plain text --- \texttt{/ActualText} is a
+% PDF string, so what reaches it is characters and not a \cs{textbf} around
+% them --- and that \texttt{caps=false} is the way to turn the whole thing off
+% rather than a way to type the capitals yourself.
+% \texttt{examples/capitals} is the pair that keeps this honest: two documents
+% that produce the same page, one of which \texttt{test/ua-check} has to
+% report.
+%
+% \section{Where the KIX code came from}
+% \label{sec:kix}
+%
+% KIX (\emph{KlantIndeX}) is PostNL's customer barcode.
+% It belongs to the Royal Mail 4-state family: each character is four bars,
+% each bar a tracker, an ascender, a descender or a full bar, and every
+% character has exactly two bars reaching up and two reaching down.
+% Unlike RM4SCC it carries no start and stop bars and no checksum, so the
+% barcode is four bars per character and nothing else --- which also means
+% there is nothing in it that would catch a wrong bar.
+%
+% That is the reason the provenance of the table is written down.
+% A barcode is the one thing on a letter nobody proof-reads: a single wrong bar
+% is a letter delivered to the wrong postcode, and the compile says nothing.
+% So the table was not written from memory or from a description.
+% It was transcribed from two implementations that ship with \TeX~Live and then
+% compared against each other, character by character:
+%
+% \begin{itemize}
+% \item Sander Stoks's \textsf{kix} package (1998, LPPL), which draws the bars
+%   with \cs{rule} as this class does, and from which the bar geometry is taken
+%   as well;
+% \item Terry Burton's \textsf{BWIPP} \texttt{kix} encoder inside
+%   \texttt{pst-barcode.pro}, which writes the same patterns as digits.
+% \end{itemize}
+%
+% They agree on all thirty-six characters.
+% \texttt{examples/kix} then checks two things that are not visible in the
+% output: that every character in the class's table has two bars up and two
+% down, which is a property of the code's design rather than of the
+% transcription, and that one complete code comes out as the pattern derived
+% from \textsf{BWIPP}'s numbers.
+%
+% \textsf{kix} is not simply loaded, although it is on every \TeX~Live.
+% Its interface makes the digits and capitals active and reads them from the
+% input, which means it cannot encode a code held in a macro --- and in this
+% class the code is declared in the preamble with \cs{kixcode} and drawn much
+% later.
+%
+% \paragraph{The code is an artifact.}
+% Subtype \texttt{Page}, the one PDF reserves for production aids extraneous to
+% the document, which is exactly what it is: it repeats the address for a
+% sorting machine.
+% Tagging it as content would make a screen reader announce a machine-readable
+% copy of the address it has just read out.
+% Leaving it unmarked would be untagged content, which fails PDF/UA-2 whatever
+% it looks like.
+% Neither of those is visible on the page, which is why it is written down.
+%
+% \section{The layout proof}
+% \label{sec:proof}
+%
+% \begin{verbatim}
+% \documentclass[proof]{ua-letter}
+% \end{verbatim}
+%
+% draws four boxes with their measurements beside them: the envelope window in
+% blue, the address field inside it in red, the topmatter in green and the
+% aside in orange, plus a tick at \cs{ualetterwindowtop}.
+% Print it and hold it against an envelope.
+%
+% A fifth, grey frame encloses the lot --- topmatter, window, aside and date
+% line together --- because the four boxes inside it answer where each part is
+% and not whether the whole arrangement clears the fold.
+% A sixth, paler one is the text block \cs{geometry} gave the body: the one
+% rectangle on the sheet the class did not choose, and the one the header is
+% deliberately not measured against.
+%
+% The colours are \cs{ualetterlayoutframecolor},
+% \cs{ualetterlayoutwindowcolor}, \cs{ualetterlayoutfieldcolor},
+% \cs{ualetterlayoutheadcolor} and \cs{ualetterlayoutasidecolor}.
+%
+% The class can tell you the address field is 3.7\,mm too tall.
+% It cannot tell you whether the window it measured against is the window on
+% your envelopes, and that is the question the numbers in this manual do not
+% answer: window sizes and positions are a manufacturer's business.
+% So the option draws what the class assumes and lets a sheet of paper settle
+% it.
+%
+% The window is drawn with its top level with the top of the address field and
+% centred on it horizontally.
+% That is exactly the assumption the height check makes, drawn rather than
+% described.
+% It is not a claim about where the window is --- move
+% \cs{ualetterwindowtop} until the address sits in it, and set
+% \cs{ualetterwindowheight} and \cs{ualetterwindowwidth} to the window you
+% actually have.
+%
+% \paragraph{The proof is still a conformant letter.}
+% Everything it draws is a \texttt{Page} artifact, so \texttt{proof.pdf} passes
+% veraPDF exactly as the letter without it does, and
+% \texttt{examples/window} checks that it does.
+% A proof you cannot validate is a proof of a different document.
+%
+% \paragraph{Why the option is not called \texttt{layout}.}
+% Because \texttt{geometry} has one, and a class option is global: the letter
+% stopped with \emph{No value specified for layout} from a package the document
+% never mentioned.
+% \cs{geometry}\texttt{\{showframe\}} in the preamble is the companion worth
+% knowing about, since it draws the margins the proof does not.
+%
+% \section{Envelopes and where the letter folds}
+% \label{sec:envelopes}
+%
+% Where a letter folds is a property of the envelope it goes into.
+% An A4 sheet reaches an envelope 110 or 114\,mm tall in three panels and one
+% 156 or 162\,mm tall in two, and goes into a C4 unfolded; a fold mark in the
+% wrong place is worse than no fold mark, because it is followed.
+%
+% \begin{center}
+% \begin{tabular}{@{}llll@{}}
+% \textbf{envelope} & \textbf{mm} & \textbf{takes an A4} & \textbf{option} \\
+% EA6, C6        & $156\times110$, $162\times114$ & folded in four & --- \\
+% EA5/6          & $220\times110$ & folded in three & \texttt{foldmarks=thirds} \\
+% C5/6           & $229\times114$ & folded in three & \texttt{foldmarks=din} \\
+% EA5, C5        & $220\times156$, $229\times162$ & folded once & \texttt{foldmarks=half} \\
+% EC5, EB5       & $240\times170$, $262\times185$ & folded once & \texttt{foldmarks=half} \\
+% EA4, C4        & $312\times220$, $324\times229$ & flat & \texttt{foldmarks=false} \\
+% EC4, EB4       & $340\times240$, $371\times262$ & flat & \texttt{foldmarks=false} \\
+% \end{tabular}
+% \end{center}
+%
+% \texttt{din} and \texttt{thirds} are both three-panel folds and they are not
+% interchangeable.
+% DIN 5008 folds at 105 and 210\,mm, leaving panels of 105, 105 and 87\,mm;
+% \texttt{thirds} folds at 99 and 198\,mm, leaving three of 99.
+% A 105\,mm panel fits a C5/6 at 114\,mm with room to spare and an EA5/6 at
+% 110\,mm with 5\,mm --- which is the difference between a letter that slides
+% in and one the post room fights with.
+% \texttt{thirds} is the safe choice for the Dutch EA5/6 and \texttt{din} the
+% classic one for C5/6.
+%
+% For an envelope no preset covers, \cs{ualetterfoldmarks} takes the distances
+% from the top edge:
+% \begin{verbatim}
+% \ualetterfoldmarks{100mm,200mm}
+% \end{verbatim}
+%
+% \paragraph{Measuring one instead.}
+% A window envelope for an A4 folded in three, measured: 219 by 110\,mm,
+% window 35\,mm tall starting 52\,mm from the top edge.
+% \cs{ualetterenvelope} folds that in three for you: the panel is 99\,mm, the
+% envelope is 110, so a letter resting on the bottom sits 11\,mm below the
+% envelope's top edge, and the window therefore shows the page from 41\,mm to
+% 76\,mm down.
+% \cs{ualetterwindowtop} comes out at 43\,mm.
+%
+% Landing within two millimetres of the DIN 5008 convention is the check on the
+% model rather than a coincidence: two quite different routes to the same
+% number.
+% The same envelope also shows why the 45\,mm default window height flatters
+% the letter.
+% Against a real 35\,mm window, with 2\,mm of margin kept at each edge, this
+% letter has 0.4\,mm to spare --- so a 3\,mm margin does not fit it, and that
+% is a decision to make with a ruler rather than a default to inherit.
+% \texttt{examples/envelope} is that envelope, asserted.
+%
+% \paragraph{Nothing important lands on a fold.}
+% The date and the reference fields go above the first fold mark and the
+% subject goes below it, at \cs{ualetterfoldclearance} (3\,mm).
+% A letter is folded by whoever posts it, and a crease through the subject line
+% is the one crease a reader cannot work around.
+%
+% The fold positions exist whether or not a mark is printed for them, so
+% \cs{ua@foldmarklist} has a value by default and \texttt{foldmarks} decides
+% only whether it is drawn.
+% \texttt{foldmarks=none} clears the positions and \texttt{foldsafe=false}
+% keeps them and stops the class moving anything; both are for a letter that is
+% not folded.
+%
+% This is where the defaults argue with each other, and the class says so
+% rather than picking a winner.
+% A 45\,mm window at 45\,mm from the top ends at 90\,mm; the DIN fold is at
+% 105\,mm; that leaves 15\,mm for a date line and the reference fields, and two
+% reference fields do not fit in it.
+% The 45\,mm window height is the one number in that sentence with nothing
+% measured behind it --- the real envelope of \texttt{examples/envelope} has a
+% 35\,mm window, and with that the same letter fits.
+% So it is left as it is and reported when it bites, because the answer is a
+% measurement somebody has to take rather than a default anyone can choose.
+%
+% \paragraph{The window, though, is not standardised.}
+% The class places the address field with \cs{ualetterwindowtop} and
+% \cs{ualetteraddresswidth} and defaults them to DIN 5008 form~B, at 45\,mm
+% and 85\,mm.
+% That is a convention, not a measurement of your envelopes: window position
+% varies by manufacturer, and the only reliable method is to print one letter,
+% fold it and hold it against the envelope.
+% Those two lengths are the two knobs, and the class warns when the return
+% address is too wide for the second of them.
+%
+% \section{Checking a letter}
+% \label{sec:checking}
+%
+% Nothing this class delivers is visible in the letter it produces.
+% The reading order, the roles, the alternative text, the title in the
+% metadata: a letter with all of them and a letter with none of them look
+% identical on paper and differ entirely to a reader who cannot see the paper.
+% So \emph{it compiled} proves nothing here, and the source repository,
+% \url{https://github.com/Xerdi/ua-letter}, carries three ways of proving
+% something instead.
+%
+% \paragraph{Reading it by eye.}
+% \texttt{show-pdf-tags} ships with \TeX~Live, resolves the role mapping and
+% prints the structure tree with its attributes:
+% \begin{verbatim}
+% show-pdf-tags --tree examples/full-letter/full-letter.pdf
+% \end{verbatim}
+% It is the first thing to reach for when a letter behaves oddly, because it
+% shows what the file says rather than what the source meant.
+% \texttt{-{}-xml -{}-map -{}-xmp} is the same content as XML, with the role
+% mapping resolved and the XMP packet included.
+%
+% \paragraph{Checking it in a build.}
+% \texttt{test/ua-check} drives that XML and asserts over it.
+% It fails on an empty \texttt{dc:title}, a \texttt{Figure} without
+% alternative text, a heading level skipped, a labelled list without a
+% \texttt{ListNumbering} attribute, anything in the tree outside
+% \texttt{Document} --- and on the one thing no validator can judge:
+% \begin{verbatim}
+% test/ua-check --expect="Recipient,Subject,Closing,Signatory" letter.pdf
+% \end{verbatim}
+% A letter can be perfectly conformant with the recipient address after the
+% subject, or with the signature filed inside the last section of the body,
+% because nothing in ISO 14289-2 knows what a letter is.
+% \texttt{-{}-expect} states the skeleton, and the class puts those names on
+% its structure elements as \texttt{/T} so that it can be stated.
+%
+% It needs \texttt{show-pdf-tags} and a \texttt{python3}, and nothing else.
+% That is deliberate: a check that needs a library installed is a check that
+% gets skipped, and this one has to survive being inconvenient.
+%
+% \paragraph{Tuning it.}
+% \begin{verbatim}
+% make -C examples/envelope WATCH=1 WATCH_DOC=folded-in-three
+% \end{verbatim}
+% is \texttt{latexmk -{}-pvc}: change a length, save, look.
+% It watches the class \emph{source} and not just the class, which is a
+% distinction with a consequence --- \texttt{tex/ua-letter.cls} is generated,
+% so editing \texttt{src/ua-letter.dtx} changes nothing latexmk is looking at.
+% \texttt{examples/latexmkrc} puts the \texttt{.dtx} into the dependency list
+% and regenerates the class before each run.
+%
+% \paragraph{Validating it.}
+% \texttt{make conformance} builds the matrix in \texttt{test/conformance.sh}
+% and runs veraPDF over every case.
+% It needs docker, so it is not part of \texttt{make test};
+% the table it writes is committed instead, because a conformance claim nobody
+% can reproduce is worth nothing.
+%
+% \paragraph{All of it in docker.}
+% \texttt{make docker-test} runs \texttt{make test}, \texttt{make
+% conformance-check} and \texttt{make doc} in a test image built from
+% \texttt{docker/}, and needs nothing on the machine but docker.
+% The image is built \emph{from} the pinned veraPDF image, with a minimal
+% TeX~Live on top, rather than the other way round: that way the matrix measured
+% in it comes from the same validator as the one measured on a desktop, and the
+% table records the same digest either way.
+% The TeX~Live packages are listed in \texttt{docker/texlive.packages}, one per
+% line; the image is tagged with a hash of that directory, so adding a line is
+% all it takes to get an image with the package in it.
+%
+% \section{The conformance matrix}
+% \label{sec:matrix}
+%
+% Measured rather than asserted, on the letter in
+% \texttt{test/conformance-letter.tex}, which carries one of every construct
+% the class can emit.
+% \texttt{fail} is an expectation like any other: a matrix of passes says only
+% that veraPDF was run, not that it was listening.
+%
+% The generated file carries no comments, and that is a constraint rather than
+% a style: \cs{DocInput} makes \verb+%+ an \emph{ignored} character instead of
+% a comment character, so a comment in a file read back here is typeset into
+% the table.  Its provenance arrives as \cs{conformancegenerated} and
+% \cs{conformanceinputs} instead, which the driver reads and discards.
+%
+% \IfFileExists{../test/conformance.tex}
+%   {%
+%     \begingroup
+%     \def\uaconfvalidator{unknown}\def\uaconfimage{}%
+%     \begin{xltabular}{\linewidth}
+%       {@{}llll>{\raggedright\arraybackslash}X@{}}
+%     \textbf{case} & \textbf{flavour} & \textbf{expected} & \textbf{got} &
+%       \textbf{failed rules} \\ \hline \endhead
+%     \input{../test/conformance.tex}
+%     \end{xltabular}
+%     \uaconfimagebreaks
+%     Validated with veraPDF \uaconfvalidator, image
+%     \nolinkurl{\uaconfimage}.
+%     \endgroup
+%   }
+%   {%
+%     \emph{The table is not part of this build: it is measured in the source
+%     repository, with \texttt{make conformance}.}
+%   }
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% The kernel this class asks for is the one it was validated against, not the
+% first one that knows \texttt{tagging=on}.
+% That key arrived in LaTeX 2025-06-01, but whether a kernel of that age loads
+% everything a letter needs from it --- the title module was opt-in under the
+% old \texttt{testphase} spelling --- is a question the conformance matrix
+% never asked of it.
+% \cs{NeedsTeXFormat} only warns, so an older kernel still gets to try.
+%
+%    \begin{macrocode}
+%<*class>
+\NeedsTeXFormat{LaTeX2e}[2026-06-01]
+\ProvidesClass{ua-letter}
+  [2026/12/09 v0.1.0 A letter class targeting PDF/UA-2]
+%    \end{macrocode}
+%
+% \subsection{Engine}
+%
+% LuaLaTeX only, and not out of preference.
+% Interword spacing in a tagged PDF is a LuaTeX-side callback; under
+% pdf\TeX\ the words of a paragraph arrive at a reader without the spaces
+% between them, which is a defect PDF/UA-2 has a rule for and a letter has no
+% way to work around.
+%
+%    \begin{macrocode}
+\RequirePackage{iftex}
+\RequireLuaTeX
+%    \end{macrocode}
+%
+% \subsection{Options}
+%
+% The booleans exist before the keys because |.if| binds to an existing
+% switch rather than creating one.
+%
+%    \begin{macrocode}
+\newif\ifua@strict     \ua@stricttrue
+\newif\ifua@window      \ua@windowtrue
+\newif\ifua@windowright \ua@windowrightfalse
+\newif\ifua@foldmarks  \ua@foldmarksfalse
+\newif\ifua@returnrule \ua@returnruletrue
+\newif\ifua@caps       \ua@capstrue
+\newif\ifua@layout     \ua@layoutfalse
+\newif\ifua@headcenter \ua@headcenterfalse
+\newif\ifua@asidebelow  \ua@asidebelowfalse
+\newif\ifua@asideshrink \ua@asideshrinktrue
+\newif\ifua@foldsafe    \ua@foldsafetrue
+
+\DeclareKeys[ua-letter]
+  {
+    strict     .if = ua@strict,
+    window     .code = {\ua@setwindow{#1}},
+    window     .default:n = left,
+    foldmarks  .code = {\ua@setfoldmarks{#1}},
+    foldmarks  .default:n = din,
+    returnrule .if = ua@returnrule,
+    caps       .if = ua@caps,
+    foldsafe   .if = ua@foldsafe,
+    proof      .if = ua@layout,
+    topmatter  .code = {\ua@settopmatter{#1}},
+    topmatter  .default:n = left,
+%    \end{macrocode}
+% A class option is global: every package loaded afterwards reads the list and
+% takes what it recognises.
+% |.pass-to-packages = false| keeps the class's own keys away from the packages
+% that ask for options through \cs{ProcessKeyOptions}, which is hygiene rather
+% than a fix for anything --- these are the class's keys and no package has a
+% use for them.
+%
+% It is not a fix because it cannot be one.
+% A package that reads \cs{@classoptionslist} itself sees every option whatever
+% any key property says, and \texttt{geometry} does exactly that.
+% \texttt{geometry} also has a \texttt{layout} option, and its one wants a
+% value, so a \texttt{layout} here made \cs{documentclass[layout]} stop with
+% \emph{No value specified for layout} from a package the document never
+% mentioned.
+% The layout proof is therefore called \texttt{proof}: renaming one key is a
+% smaller thing than editing a kernel list behind three packages' backs.
+%
+% The options the class does \emph{not} recognise stay on the list, which is
+% what \texttt{a4paper} depends on --- \texttt{geometry} reads the paper size
+% from there, and \texttt{examples/class-options} is what says so still
+% happens.
+%    \begin{macrocode}
+    strict     .pass-to-packages = false,
+    window     .pass-to-packages = false,
+    foldmarks  .pass-to-packages = false,
+    returnrule .pass-to-packages = false,
+    caps       .pass-to-packages = false,
+    foldsafe   .pass-to-packages = false,
+    proof      .pass-to-packages = false,
+    topmatter  .pass-to-packages = false,
+  }
+%    \end{macrocode}
+%
+% \begin{macro}{\ua@setwindow}
+% Dutch window envelopes come with the window on the left and with the window
+% on the right, so which side it is on is a property of the box of envelopes
+% and not of the letter.
+% Left is the default because it is the commoner of the two, not because the
+% other is a variant of it: \texttt{window=right} moves the whole address
+% field, and everything measured about it is measured in its new place.
+%    \begin{macrocode}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ua_set_window:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {false} { \ua@windowfalse \ua@windowrightfalse }
+        {none}  { \ua@windowfalse \ua@windowrightfalse }
+        {true}  { \ua@windowtrue  \ua@windowrightfalse }
+        {left}  { \ua@windowtrue  \ua@windowrightfalse }
+        {right} { \ua@windowtrue  \ua@windowrighttrue  }
+      }
+      {
+        \ClassError{ua-letter}
+          { Unknown~window~value~`#1' }
+          { Use~left,~right~or~false.~The~window~is~the~one~in~the
+            \MessageBreak envelope,~so~this~is~which~side~of~the~page~the
+            \MessageBreak address~field~is~set~on. }
+      }
+  }
+\cs_new_eq:NN \ua@setwindow \ua_set_window:n
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@settopmatter}
+% Where the sender block goes above the window.
+% \texttt{left} puts it beside the contact details, both starting at the top of
+% the zone; \texttt{center} gives it the full width and moves the contact
+% details underneath it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \ua_set_topmatter:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {left}   { \ua@headcenterfalse }
+        {center} { \ua@headcentertrue  }
+        {centre} { \ua@headcentertrue  }
+      }
+      {
+        \ClassError{ua-letter}
+          { Unknown~topmatter~value~`#1' }
+          { Use~left~or~center. }
+      }
+  }
+\cs_new_eq:NN \ua@settopmatter \ua_set_topmatter:n
+\ExplSyntaxOff
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ualetterfoldmarks}
+% Where the letter is folded is a property of the envelope it goes into, not of
+% the letter, so \texttt{foldmarks} names an envelope family rather than a
+% boolean.
+% An A4 sheet reaches a 110\,mm envelope in three panels and a 162\,mm one in
+% two, and a mark in the wrong place is worse than no mark: it is followed.
+%
+% \cs{ualetterfoldmarks} takes the distances from the top edge directly, for an
+% envelope no preset covers.  It works in the preamble as well, because the
+% marks are drawn from a shipout hook that reads the list rather than from one
+% installed when the option was read.
+%    \begin{macrocode}
+\newcommand\ua@foldmarklist{105mm,210mm}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ua_set_foldmarks:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {false}  { \ua@foldmarksfalse }
+        {none}   { \ua@foldmarksfalse \gdef\ua@foldmarklist{} }
+        {true}   { \ua@foldmarkstrue \gdef\ua@foldmarklist{105mm,210mm} }
+        {din}    { \ua@foldmarkstrue \gdef\ua@foldmarklist{105mm,210mm} }
+        {thirds} { \ua@foldmarkstrue \gdef\ua@foldmarklist{99mm,198mm} }
+        {half}   { \ua@foldmarkstrue \gdef\ua@foldmarklist{148.5mm} }
+      }
+      {
+        \ClassError{ua-letter}
+          { Unknown~foldmarks~value~`#1' }
+          { Use~din,~thirds,~half~or~false,~or~give~the~distances~from~the
+            \MessageBreak top~edge~with~\string\ualetterfoldmarks{99mm,198mm}. }
+      }
+  }
+\cs_new_eq:NN \ua@setfoldmarks \ua_set_foldmarks:n
+\ExplSyntaxOff
+\newcommand\ualetterfoldmarks[1]{\ua@foldmarkstrue\gdef\ua@foldmarklist{#1}}
+%    \end{macrocode}
+% \end{macro}
+%
+% Anything the class does not recognise belongs to \texttt{article}.
+% Forwarding it is not a courtesy: a bare \cs{LoadClass} drops the option list,
+% and a document that asked for \texttt{[a4paper,12pt]} then gets a 10\,pt US
+% Letter page with nothing in the log to say so, because the options were
+% consumed rather than left unused.
+% \texttt{examples/class-options} is the case that keeps this honest.
+%
+%    \begin{macrocode}
+\DeclareUnknownKeyHandler[ua-letter]
+  {\PassOptionsToClass{\CurrentOption}{article}}
+%    \end{macrocode}
+%
+% A4 and 11pt are passed \emph{before} the document's own options so that they
+% are a baseline and not a hardcode: \texttt{article} applies the list in
+% order, so a later \texttt{letterpaper} wins.
+%
+%    \begin{macrocode}
+\PassOptionsToClass{a4paper}{article}
+\PassOptionsToClass{11pt}{article}
+\ProcessKeyOptions[ua-letter]
+\LoadClass{article}
+%    \end{macrocode}
+%
+% \subsection{Packages}
+%
+%    \begin{macrocode}
+\RequirePackage{geometry}
+\RequirePackage{graphicx}
+\RequirePackage{fontspec}
+\RequirePackage{lastpage}
+\PassOptionsToPackage{hidelinks}{hyperref}
+\RequirePackage{hyperref}
+\ifua@layout\RequirePackage{xcolor}\fi
+%    \end{macrocode}
+%
+% \subsection{Prerequisite checks}
+%
+% \begin{macro}{\ua@require}
+% One reporting route for every check, so that \texttt{strict=false}
+% downgrades every one of them and no check can quietly keep erroring.
+% The help text names the line to write, because a message that says a
+% prerequisite is missing without saying how to supply it costs the reader the
+% same search every time.
+%    \begin{macrocode}
+\newcommand\ua@metadataline{%
+  \noexpand\DocumentMetadata\string{lang=en,pdfversion=2.0,%
+  pdfstandard=ua-2,tagging=on\string}}
+%    \end{macrocode}
+%
+% \begin{macro}{\ua@mm}
+% A dimension in millimetres, to one decimal.
+% Every measurement this class reports is one that will be checked against an
+% envelope, and \cs{the} gives \texttt{144.37927pt}, which is a number nobody
+% can hold up against a window.
+%    \begin{macrocode}
+\ExplSyntaxOn
+\cs_new:Npn \ua_mm:n #1
+  { \fp_eval:n { round ( \dim_to_decimal_in_unit:nn {#1} {1mm} , 1 ) } mm }
+\cs_new_eq:NN \ua@mm \ua_mm:n
+\ExplSyntaxOff
+%    \end{macrocode}
+% \end{macro}
+%
+%    \begin{macrocode}
+\newcommand\ua@require[2]{%
+  \ifua@strict
+    \ClassError{ua-letter}{#1}{#2}%
+  \else
+    \ClassWarning{ua-letter}{#1\MessageBreak#2}%
+  \fi}
+%    \end{macrocode}
+% \end{macro}
+%
+% The three metadata checks run at load time, when \cs{DocumentMetadata} has
+% already recorded what it was given and the document has not yet had a chance
+% to overwrite anything.
+%
+%    \begin{macrocode}
+\IfDocumentMetadataTF{}{%
+  \ua@require
+    {No \string\DocumentMetadata\space was given}
+    {A PDF/UA-2 letter needs this as the first line of the file:
+     \MessageBreak\ua@metadataline}}
+
+\newif\ifua@tagging
+\ExplSyntaxOn
+\tl_if_eq:eeT { \GetDocumentProperty{document/tagging} } { active }
+  { \ua@taggingtrue }
+\tl_if_eq:eeF { \GetDocumentProperty{document/tagging} } { active }
+  {
+    \ua@require
+      { Tagging~is~not~active }
+      { Add~tagging=on~to~\string\DocumentMetadata.
+        \MessageBreak Without~it~the~PDF~has~no~structure~tree~at~all. }
+  }
+\tl_if_empty:eT { \GetDocumentProperty{document/pdfstandard-UA} }
+  {
+    \ua@require
+      { No~PDF/UA~standard~is~declared }
+      { Add~pdfstandard=ua-2~to~\string\DocumentMetadata.
+        \MessageBreak The~structure~tree~is~built~either~way,~but~nothing
+        \MessageBreak in~the~file~claims~it~conforms. }
+  }
+\tl_if_empty:eT { \GetDocumentProperty{document/lang} }
+  {
+    \ua@require
+      { No~document~language~is~declared }
+      { Add~lang=<tag>~to~\string\DocumentMetadata,~e.g.~lang=en~or~lang=nl.
+        \MessageBreak ISO~14289-2~clause~8.10.1~requires~it. }
+  }
+\ExplSyntaxOff
+%    \end{macrocode}
+%
+% A letter that declares PDF/A needs a \textsf{tagpdf} that leaves its CSS
+% style hints out: those are embedded files that are not PDF/A themselves, and
+% an A-standard forbids them.
+% The question is put the way \textsf{tagpdf} itself puts it, through
+% \texttt{only\_pdfa\_embed\_content}, so the check covers every A-standard
+% the PDF management knows and nothing else.
+% 2026-11-15 is the version the conformance matrix was measured with, not the
+% first one that leaves the files out; that one is not on record.
+% Without \cs{DocumentMetadata} there is no standard to ask about, and no PDF
+% management to ask: the letter is already refused, or under
+% \texttt{strict=false} goes out untagged and claiming nothing.
+%
+%    \begin{macrocode}
+\ExplSyntaxOn
+\IfDocumentMetadataTF
+  {
+    \pdfmeta_standard_verify:nF { only_pdfa_embed_content }
+      {
+        \@ifpackagelater { tagpdf } { 2026/11/15 } { }
+          {
+            \ua@require
+              { This~tagpdf~embeds~files~PDF/A~forbids }
+              { The~declared~PDF/A~standard~fails~on~the~CSS~style~hints
+                \MessageBreak an~older~tagpdf~attaches.~Update~TeX~Live
+                \MessageBreak (tagpdf~2026-11-15~or~later). }
+          }
+      }
+  }
+  { }
+\ExplSyntaxOff
+%    \end{macrocode}
+%
+% \subsection{Tagging fallbacks}
+%
+% With \texttt{strict=false} and no \cs{DocumentMetadata} at all, tagpdf is
+% never loaded and its commands do not exist.
+% The warning path has to stay usable or it is not a path: these definitions
+% turn every tagging command in the class into a no-op, so an untagged letter
+% still comes out and the warning is the only thing that differs.
+%
+%    \begin{macrocode}
+\providecommand\tagstructbegin[1]{}
+\providecommand\tagstructend{}
+\providecommand\tagmcbegin[1]{}
+\providecommand\tagmcend{}
+\providecommand\tagpdfparaOn{}
+\providecommand\tagpdfparaOff{}
+\providecommand\tagpdfsetup[1]{}
+%    \end{macrocode}
+%
+% \subsection{The list attribute}
+%
+% A labelled list fails PDF/UA-2 clause 8.2.5.25 unless its \texttt{L} element
+% carries a \texttt{ListNumbering} attribute other than \texttt{None}: an
+% \texttt{Lbl} without one leaves a reader unable to tell a list from a run of
+% paragraphs that happen to start with the same word.
+% The letter's lists --- references, enclosures, copies --- are labelled with
+% words rather than numbers, which is what PDF~2.0 calls \texttt{Description}.
+% Measured: without this the full letter fails \texttt{8.2.5.25-1} three times,
+% once per list, and passes with it.
+%
+%    \begin{macrocode}
+\tagpdfsetup{newattribute={ualetter-desc-list}{/O /List /ListNumbering /Description}}
+%    \end{macrocode}
+%
+% \subsection{Heading levels}
+%
+% The subject is the letter's \texttt{H1}, so a \cs{section} in the body is
+% subordinate to it and has to be an \texttt{H2}.
+% Left alone, \textsf{latex-lab} maps \cs{section} to \texttt{H1} as it does in
+% an article, and the letter comes out with two unrelated top-level headings
+% that a reader cannot tell apart from two sections of equal rank.
+% Shifting the whole ladder by one keeps the nesting rule of clause 8.2.5.2
+% satisfied at every depth rather than only at the top.
+%
+% It is done in a hook and not at class load because the names it renames do
+% not exist yet at class load: \cs{DocumentMetadata} defers the
+% \textsf{latex-lab} test\-phase packages, so a class that renames them
+% directly renames nothing and reports nothing.
+%
+%    \begin{macrocode}
+\AddToHook{begindocument/before}{%
+  \@ifundefined{AssignStructureRole}{}{%
+    \AssignStructureRole{sec/1/title}{H2}%
+    \AssignStructureRole{sec/2/title}{H3}%
+    \AssignStructureRole{sec/3/title}{H4}%
+    \AssignStructureRole{sec/4/title}{H5}%
+    \AssignStructureRole{sec/5/title}{H6}}}
+%    \end{macrocode}
+%
+% \subsection{Labels}
+%
+%    \begin{macrocode}
+\DeclareKeys[ua-letter/labels]
+  {
+    subject .store = \ua@lbl@subject,
+    yourref .store = \ua@lbl@yourref,
+    ourref  .store = \ua@lbl@ourref,
+    encl    .store = \ua@lbl@encl,
+    cc      .store = \ua@lbl@cc,
+    ps      .store = \ua@lbl@ps,
+    page    .store = \ua@lbl@page,
+    pageof  .store = \ua@lbl@pageof,
+    return  .store = \ua@lbl@return,
+  }
+\newcommand\ualetterlabels[1]{\SetKeys[ua-letter/labels]{#1}}
+\ualetterlabels{
+  subject = Subject,
+  yourref = Your reference,
+  ourref  = Our reference,
+  encl    = Encl.,
+  cc      = Cc,
+  ps      = P.S.,
+  page    = Page,
+  pageof  = of,
+  return  = Return address,
+}
+%    \end{macrocode}
+%
+% \subsection{Lengths and page layout}
+%
+%    \begin{macrocode}
+\newlength\ualetterwindowtop   \setlength\ualetterwindowtop{45mm}
+\newlength\ualetteraddresswidth \setlength\ualetteraddresswidth{85mm}
+\newlength\ualetterwindowwidth  \setlength\ualetterwindowwidth{90mm}
+\newlength\ualetterwindowheight \setlength\ualetterwindowheight{45mm}
+\newlength\ualetterrulesep      \setlength\ualetterrulesep{0.5mm}
+\newlength\ualetterreturnsep    \setlength\ualetterreturnsep{5mm}
+\newlength\ualetterrulewidth    \setlength\ualetterrulewidth{0.4pt}
+\newlength\ualetterheadrulesep   \setlength\ualetterheadrulesep{1mm}
+\newlength\ualetterheadrulewidth \setlength\ualetterheadrulewidth{0.4pt}
+\newlength\ualetterlayoutrule   \setlength\ualetterlayoutrule{0.2pt}
+\newcommand\ualetterlayoutwindowcolor{blue!55}
+\newcommand\ualetterlayoutfieldcolor{red!60}
+\newcommand\ualetterlayoutheadcolor{green!45!black}
+\newcommand\ualetterlayoutasidecolor{orange!85!black}
+\newcommand\ualetterlayoutframecolor{black!45}
+\newcommand\ualetterlayoutpagecolor{black!22}
+\newcommand\ualetteraddressfont{\sffamily}
+\newcommand\ualetterreturnfont{\footnotesize}
+\newcommand\ualetterrecipientfont{\small}
+\newcommand\ualetterasidealign{\raggedright}
+\newlength\ualettersignaturegap \setlength\ualettersignaturegap{15mm}
+\newlength\ualetterlabelwidth   \setlength\ualetterlabelwidth{28mm}
+
+\newlength\ualetterkixbarwidth \setlength\ualetterkixbarwidth{0.505mm}
+\newlength\ualetterkixtracker  \setlength\ualetterkixtracker{1.27mm}
+\newlength\ualetterkixreach    \setlength\ualetterkixreach{3.15mm}
+\newlength\ualetterkixgap      \setlength\ualetterkixgap{5pt plus 1fil}
+\newlength\ualetterfieldfill  \setlength\ualetterfieldfill{0pt plus 1fill}
+
+\geometry{left=25mm,right=20mm,top=20mm,bottom=25mm,
+          headheight=14pt,headsep=8mm,footskip=12mm}
+
+\setlength\parindent{0pt}
+\setlength\parskip{\medskipamount}
+%    \end{macrocode}
+%
+% \subsection{Letter data}
+%
+% Every field starts empty and is tested with \cs{ifx} against
+% \cs{@empty} before anything is typeset, so a letter that has no reference
+% number does not get an empty reference list.
+%
+%    \begin{macrocode}
+\newcommand\ua@sendername{}
+\newcommand\ua@senderaddress{}
+\newcommand\ua@sendercontact{}
+\newif\ifua@haslogo
+\newcommand\ua@logo{}
+\newcommand\ua@logoalt{}
+\newcommand\ua@returnaddress{}
+\newcommand\ua@kix{}
+\newcommand\ua@recipient{}
+\newcommand\ua@place{}
+\newcommand\ua@subject{}
+\newcommand\ua@yourref{}
+\newcommand\ua@ourref{}
+\newcommand\ua@signature{}
+\newcommand\ua@signaturegraphic{}
+
+\newcommand\sendername[1]{\renewcommand\ua@sendername{#1}}
+\newcommand\senderaddress[1]{\renewcommand\ua@senderaddress{#1}}
+\newcommand\sendercontact[1]{\renewcommand\ua@sendercontact{#1}}
+\newcommand\ualetterlogo[2][]{%
+  \def\ua@logoalt{#1}%
+  \ifx\ua@logoalt\@empty
+    \ua@require
+      {\string\ualetterlogo\space has no alternative text}%
+      {Write \string\ualetterlogo[Example Works logo]{#2}.
+       \MessageBreak ISO 14289-2 clause 8.5 requires /Alt on a Figure,
+       \MessageBreak and a logo is the first thing in the reading order.}%
+  \fi
+  \renewcommand\ua@logo{#2}\ua@haslogotrue}
+\newcommand\returnaddress[1]{\renewcommand\ua@returnaddress{#1}}
+\newcommand\kixcode[1]{\renewcommand\ua@kix{#1}}
+\newcommand\recipient[1]{\renewcommand\ua@recipient{#1}}
+\newcommand\place[1]{\renewcommand\ua@place{#1}}
+\newcommand\subject[1]{\renewcommand\ua@subject{#1}}
+\newcommand\yourref[1]{\renewcommand\ua@yourref{#1}}
+\newcommand\ourref[1]{\renewcommand\ua@ourref{#1}}
+\newcommand\signature[1]{\renewcommand\ua@signature{#1}}
+%    \end{macrocode}
+%
+% \begin{macro}{\signaturegraphic}
+% The alternative text is an optional argument that the class refuses to let
+% you omit, which looks contradictory and is not: making it mandatory would
+% only move the problem, since nothing stops a mandatory argument from being
+% empty.  The check is on the value.
+%
+% The \texttt{Figure} element around the image is \textsf{latex-lab}'s, reached
+% through the \texttt{alt} key of \cs{includegraphics}, rather than one the
+% class opens itself.
+% Opening its own produced a \texttt{Figure} inside a \texttt{Figure}, the
+% inner one carrying the file name as its alternative text --- a defect that
+% neither tagpdf nor veraPDF objected to, and that the reading order in
+% \texttt{test/ua-check} shows at a glance.
+%    \begin{macrocode}
+\newcommand\signaturegraphic[2][]{%
+  \def\ua@sigalt{#1}%
+  \ifx\ua@sigalt\@empty
+    \ua@require
+      {\string\signaturegraphic\space has no alternative text}%
+      {Write \string\signaturegraphic[A scanned signature]{#2}.
+       \MessageBreak ISO 14289-2 clause 8.5 requires /Alt on a Figure.}%
+  \fi
+  \renewcommand\ua@signaturegraphic{{#1}{#2}}}
+%    \end{macrocode}
+% \end{macro}
+%
+% \subsection{The document title}
+%
+% PDF/UA-2 requires a \texttt{dc:title} in the XMP packet, and a letter has no
+% \cs{maketitle} to supply one.
+% The subject is the letter's title in every sense that matters, so it is used
+% unless the document set \cs{title} itself.
+%
+% The class keeps its own \cs{ua@doctitle} rather than reading \cs{@title},
+% which looks like duplication and is not.
+% The kernel pre-defines \cs{@title} as a macro that raises
+% \emph{No \cs{title} given} --- with or without \cs{DocumentMetadata} --- so
+% \cs{ifx}\cs{@title}\cs{@empty} is false in a document that never set a
+% title --- the one case the test exists to catch --- and the letter goes out
+% with an empty \texttt{dc:title} that veraPDF accepts, because the rule asks
+% whether the entry is present and not whether it says anything.
+% That is a defect a validator cannot see, so the class does not delegate it
+% to one: \texttt{test/ua-check} checks the value, not the key.
+%
+%    \begin{macrocode}
+\newcommand\ua@doctitle{}
+\RenewDocumentCommand\title{m}{\renewcommand\ua@doctitle{#1}}
+
+\AddToHook{begindocument/before}{%
+  \ifx\ua@doctitle\@empty
+    \ifx\ua@subject\@empty
+      \ua@require
+        {The document has no title}%
+        {Set \string\subject{...} or \string\title{...}.
+         \MessageBreak ISO 14289-2 clause 8.11.1 requires a dc:title
+         \MessageBreak in the XMP metadata, and a validator fails
+         \MessageBreak on rule 8.11.1-1 without it.}%
+    \else
+      \let\ua@doctitle\ua@subject
+    \fi
+  \fi
+  \hypersetup{pdftitle={\ua@doctitle}}}
+%    \end{macrocode}
+%
+% \subsection{Tagging helpers}
+%
+% \begin{macro}{\ua@flat}
+% A structure element whose whole content is one marked-content chunk.
+% Paragraph tagging is suspended around it: with it left on, the automatic
+% paragraph structure opens \emph{inside} the element, which puts a
+% \texttt{P} under an \texttt{H1} and a \texttt{Lbl} --- both of which tagpdf
+% reports as parent-child violations, and neither of which a compile fails on.
+%    \begin{macrocode}
+\newcommand\ua@flat[3][]{%
+  \par\tagpdfparaOff
+  \tagstructbegin{tag=#2,#1}\tagmcbegin{}%
+  \noindent#3%
+  \tagmcend\tagstructend
+  \par\tagpdfparaOn}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@block}
+% A grouping element whose content is ordinary paragraphs.
+% The content is also grouped in the \TeX\ sense, which is not the same thing
+% and is why it is worth saying: an \cs{raggedright} set for an address block
+% would otherwise stay set, and the body of the letter would come out ragged
+% with nothing to say why.
+% Grouping is safe around tagging because tagpdf's structure stack is global,
+% so a group can open an element and leave it open --- here it does not, but
+% that is what makes the grouping free.
+%    \begin{macrocode}
+\newcommand\ua@block[3][]{%
+  \par\tagstructbegin{tag=#2,#1}%
+  \begingroup#3\par\endgroup
+  \tagstructend\par}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@lines}
+% Sets |\\|-separated material as one \texttt{P} per line.
+% This is the address-block rule of \emph{What the structure tree looks like}:
+% \cs{parskip} and \cs{parindent} are zero, so \cs{par} and |\\| are
+% indistinguishable on the page and quite distinguishable in the tree.
+% It does not choose an alignment: the sender's contact column is set
+% \cs{raggedleft} and every other block \cs{raggedright}, and a helper that
+% decided that for its callers would have silently un-aligned one of them.
+%
+% \paragraph{Capitals, and what a reader gets instead.}
+% With the first argument true the line is typeset in capitals --- which the
+% postal reading machines prefer --- and the line as it was written is put in
+% the element's \texttt{/ActualText}.
+% This is the point of the whole exercise.
+% \cs{MakeUppercase} changes the characters that end up in the file, so a
+% screen reader is handed \texttt{ACME B.V.}, and some of them spell a word in
+% capitals out letter by letter: \emph{A, C, M, E}.
+% \texttt{/ActualText} is the entry PDF provides for exactly this ---
+% assistive technology reads it \emph{instead of} the glyphs --- so the sorting
+% machine gets its capitals and the reader gets the name.
+% Nothing about that is visible on the page, and nothing in the log would
+% mention its absence.
+%
+% It follows that an address line is plain text.
+% \texttt{/ActualText} is a PDF string, so it is the characters that reach it,
+% not a \cs{textbf} around them.
+%
+% The split is on |\\| with |\seq_set_split:Nnn|, which is also why |\\| here
+% takes no optional argument any more: a per-line \texttt{/ActualText} needs to
+% know where the lines are, and a \cs{vspace} hidden in a bracket is not a line.
+%    \begin{macrocode}
+\ExplSyntaxOn
+%    \end{macrocode}
+% The split is on the \emph{contents} of the field, which is why the variant is
+% |:Nno| and not |:Nnn|.
+% Every call site passes a macro --- \cs{ua@recipient}, not the address --- and
+% splitting that unexpanded yields one item holding the macro, so the whole
+% block comes out as a single line with the |\\| still in its
+% \texttt{/ActualText}.
+% One step of expansion is exactly right here: it reaches the address and stops
+% before anything in it.
+%    \begin{macrocode}
+\cs_generate_variant:Nn \seq_set_split:Nnn { Nno }
+\cs_new_protected:Npn \ua_lines:Nn #1#2 % #1 capitals?, #2 lines
+  {
+    \group_begin:
+      \dim_zero:N \parskip \dim_zero:N \parindent
+      \seq_set_split:Nno \l__ua_lines_seq { \\ } {#2}
+      \seq_map_inline:Nn \l__ua_lines_seq
+        { \__ua_line:Nn #1 {##1} }
+    \group_end:
+  }
+%    \end{macrocode}
+% Two entry points rather than one with a flag, because the flag would be an
+% expl3 boolean and the call sites are ordinary \LaTeX\ where |_| is not a
+% letter.
+%    \begin{macrocode}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@widest}
+% The width of the widest of a set of |\\|-separated lines, set in a given
+% font.  No paragraph is started and no structure is opened, so this can be run
+% over content that is about to be typeset for real without putting anything in
+% the tree twice.
+%    \begin{macrocode}
+\dim_new:N \g__ua_widest_dim
+\cs_new_protected:Npn \ua_widest_reset: { \dim_gzero:N \g__ua_widest_dim }
+\tl_new:N \l__ua_widest_line_tl
+\cs_new_protected:Npn \__ua_widest_strip:w [#1] #2 \q_stop
+  { \tl_set:Nn \l__ua_widest_line_tl {#2} }
+\cs_new_protected:Npn \ua_widest:nn #1#2
+  {
+    \seq_set_split:Nno \l__ua_lines_seq { \\ } {#2}
+    \seq_map_inline:Nn \l__ua_lines_seq
+      {
+        \tl_set:Nn \l__ua_widest_line_tl {##1}
+        \tl_if_head_eq_charcode:nNT {##1} [
+          {
+            \exp_after:wN \__ua_widest_strip:w
+              \l__ua_widest_line_tl \q_stop
+          }
+        \tl_if_empty:NF \l__ua_widest_line_tl
+          {
+            \hbox_set:Nn \l_tmpa_box { #1 \l__ua_widest_line_tl }
+            \dim_compare:nNnT { \box_wd:N \l_tmpa_box } > \g__ua_widest_dim
+              { \dim_gset:Nn \g__ua_widest_dim { \box_wd:N \l_tmpa_box } }
+          }
+      }
+  }
+\cs_new_eq:NN \ua@widestreset \ua_widest_reset:
+\cs_new_eq:NN \ua@widest      \ua_widest:nn
+\cs_new_eq:NN \ua@widest@dim  \g__ua_widest_dim
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@lines}
+%    \begin{macrocode}
+%    \end{macrocode}
+% A line may open with |[|\meta{length}|]|, which is the optional argument of
+% |\\| put back: it sets that much air above the line and is how a run of
+% labelled entries is broken into groups.
+% It went away when the split moved to |\seq_set_split:Nnn|, because a
+% \cs{vspace} hidden in a bracket is not a line and the per-line
+% \texttt{/ActualText} has to know where the lines are.  Peeling it off here
+% keeps both: the skip is emitted before the line, and what goes in the
+% structure and in \texttt{/ActualText} is the line without it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__ua_line:Nn #1#2
+  {
+    \tl_if_head_eq_charcode:nNTF {#2} [
+      { \__ua_line_skip:Nw #1 #2 \q_stop }
+      { \__ua_line_set:Nn #1 {#2} }
+  }
+\cs_new_protected:Npn \__ua_line_skip:Nw #1 [#2] #3 \q_stop
+  { \par \vskip #2\relax \nointerlineskip \__ua_line_set:Nn #1 {#3} }
+\cs_new_protected:Npn \__ua_line_set:Nn #1#2
+  {
+    \tl_if_blank:nF {#2}
+      {
+        \bool_if:NTF #1
+          { \ua@flat[actualtext={#2}]{P}{\MakeUppercase{#2}} }
+          { \ua@flat{P}{#2} }
+      }
+  }
+\cs_new_protected:Npn \ua_lines_plain:n #1 { \ua_lines:Nn \c_false_bool {#1} }
+\cs_new_protected:Npn \ua_lines_caps:n  #1 { \ua_lines:Nn \c_true_bool  {#1} }
+\cs_new_eq:NN \ua@lines     \ua_lines_plain:n
+\cs_new_eq:NN \ua@linescaps \ua_lines_caps:n
+\ExplSyntaxOff
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@item}
+% One list item: a single \TeX\ paragraph carrying an \texttt{Lbl} and an
+% \texttt{LBody} side by side.
+% The label and the body have to stay inside one paragraph or they end up on
+% separate lines, and a \cs{par} between two structure elements is exactly what
+% puts them there.  So the item is opened and closed without one, and
+% \cs{hangindent} does the alignment that a \cs{par} would otherwise have to.
+%
+% An item with no label still reserves the label column, so the second
+% enclosure lines up under the first.
+% That box is empty, which is why it needs no marked content of its own: it
+% sets no glyphs, and untagged content is only untagged when there is content.
+%    \begin{macrocode}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ua_item:nn #1#2 % #1 label (may be empty), #2 body
+  {
+    \par \tagpdfparaOff
+    \tagstructbegin{tag=LI}
+    \hangindent \ualetterlabelwidth \hangafter \c_one_int \noindent
+    \tl_if_blank:nTF {#1}
+      { \hbox_to_wd:nn { \ualetterlabelwidth } { } }
+      {
+        \tagstructbegin{tag=Lbl}\tagmcbegin{}
+        \hbox_to_wd:nn { \ualetterlabelwidth } { #1 \hfil }
+        \tagmcend \tagstructend
+      }
+    \tagstructbegin{tag=LBody}\tagmcbegin{}
+    #2
+    \tagmcend \tagstructend
+    \tagstructend
+    \par \tagpdfparaOn
+  }
+\cs_new_eq:NN \ua@item \ua_item:nn
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@labelledlist}
+% A list whose items are |\\|-separated, sharing one label.
+% The label is carried by the first item only: a reader hears
+% \emph{Encl., draft agreement} and then \emph{price list}, which is how the
+% page reads as well, whereas repeating the label on every item would make the
+% list say \emph{Encl.} as often as it says anything else.
+%
+% The split is |\seq_set_split:Nnn| rather than a delimited-argument scan,
+% because a scan for |\\| cannot see a |\\| that a user redefined and a scan
+% for \cs{par} cannot see one at all.
+%    \begin{macrocode}
+\seq_new:N \l__ua_lines_seq
+\bool_new:N \l__ua_first_bool
+\cs_new_protected:Npn \ua_labelled_list:nnn #1#2#3 % title, label, lines
+  {
+    \par
+    \tagstructbegin{tag=L,attribute-class=ualetter-desc-list,title={#1}}
+    \group_begin:
+      \dim_zero:N \parskip \dim_zero:N \parindent \raggedright
+      \seq_set_split:Nnn \l__ua_lines_seq { \\ } {#3}
+      \bool_set_true:N \l__ua_first_bool
+      \seq_map_inline:Nn \l__ua_lines_seq
+        {
+          \tl_if_blank:nF {##1}
+            {
+              \bool_if:NTF \l__ua_first_bool
+                {
+                  \ua_item:nn {#2} {##1}
+                  \bool_set_false:N \l__ua_first_bool
+                }
+                { \ua_item:nn {} {##1} }
+            }
+        }
+    \group_end:
+    \par \tagstructend
+  }
+\cs_new_eq:NN \ua@labelledlist \ua_labelled_list:nnn
+\ExplSyntaxOff
+%    \end{macrocode}
+% \end{macro}
+%
+% \subsection{The KIX code}
+%
+% \begin{macro}{\kixcode}
+% KIX (\emph{KlantIndeX}) is PostNL's customer barcode, printed under the
+% address so that it shows through the envelope window.
+% It is a four-state code in the Royal Mail 4-state family: every character is
+% four bars, each of them a tracker, an ascender, a descender or a full bar.
+% Unlike RM4SCC it carries no start and stop bars and no checksum, so the
+% barcode is exactly four bars per character and nothing else.
+%
+% The encoding table below was transcribed from two implementations that ship
+% with \TeX~Live and then compared against each other, character by character:
+% Sander Stoks's \textsf{kix} package (1998, LPPL), which writes the bars with
+% \cs{rule} as this does, and Terry Burton's \textsf{BWIPP} \texttt{kix}
+% encoder inside \texttt{pst-barcode.pro}, which writes them as numbers.
+% They agree on all thirty-six characters.
+% That is worth the paragraph it costs: a barcode is the one thing on the page
+% that nobody proof-reads, so a single wrong bar is a letter that is delivered
+% to the wrong postcode and a compile that said nothing.
+%
+% The bar geometry is \textsf{kix}'s: a bar 0.505\,mm wide on a 1.01\,mm pitch,
+% a tracker 1.27\,mm tall, an ascender or descender reaching 3.15\,mm, and a
+% full bar spanning both.
+%
+%    \begin{macrocode}
+\ExplSyntaxOn
+\prop_new:N \g__ua_kix_prop
+\prop_gset_from_keyval:Nn \g__ua_kix_prop
+  {
+    0 = ssll, 1 = sdul, 2 = sdlu, 3 = dsul, 4 = dslu, 5 = dduu,
+    6 = sudl, 7 = slsl, 8 = sldu, 9 = dusl,
+    A = dudu, B = dlsu, C = suld, D = slud, E = slls, F = duud,
+    G = duls, H = dlus, I = usdl, J = udsl, K = uddu, L = lssl,
+    M = lsdu, N = ldsu, O = usld, P = udud, Q = udls, R = lsud,
+    S = lsls, T = ldus, U = uudd, V = ulsd, W = ulds, X = lusd,
+    Y = luds, Z = llss,
+  }
+%    \end{macrocode}
+%
+% \cs{g\_\_ua\_kix\_pattern\_tl} records what was drawn.
+% Nothing in the class reads it; \texttt{examples/kix} does, because four-state
+% bars are not something a reader can check by eye and a table typo has to be
+% caught by something.
+%
+%    \begin{macrocode}
+\tl_new:N \g__ua_kix_pattern_tl
+\tl_new:N \l__ua_kix_tmp_tl
+
+\cs_new_protected:Npn \__ua_kix_bar:n #1
+  {
+    \str_case:nn {#1}
+      {
+        {s} { \rule{\ualetterkixbarwidth}{\ualetterkixtracker} }
+        {u} { \rule{\ualetterkixbarwidth}{\ualetterkixreach} }
+        {d} { \rule[\dimexpr\ualetterkixtracker-\ualetterkixreach\relax]
+                   {\ualetterkixbarwidth}{\ualetterkixreach} }
+        {l} { \rule[\dimexpr\ualetterkixtracker-\ualetterkixreach\relax]
+                   {\ualetterkixbarwidth}
+                   {\dimexpr2\ualetterkixreach-\ualetterkixtracker\relax} }
+      }
+    \kern\ualetterkixbarwidth
+  }
+\cs_new_protected:Npn \__ua_kix_bars:n #1
+  { \str_map_function:nN {#1} \__ua_kix_bar:n }
+\cs_new_protected:Npn \__ua_kix_char:n #1
+  {
+    \prop_get:NnNTF \g__ua_kix_prop {#1} \l__ua_kix_tmp_tl
+      {
+        \tl_gput_right:NV \g__ua_kix_pattern_tl \l__ua_kix_tmp_tl
+        \exp_args:NV \__ua_kix_bars:n \l__ua_kix_tmp_tl
+      }
+      {
+        \ClassError{ua-letter}
+          { The~KIX~code~contains~`#1' }
+          { A~KIX~code~is~digits~and~capital~letters~only:~the~postcode
+            \MessageBreak without~its~space,~the~house~number,~and~any
+            \MessageBreak addition~separated~by~X.~For~example
+            \MessageBreak \string\kixcode{6525AJ127XE2X08}. }
+      }
+  }
+\cs_new_protected:Npn \ua_kix:n #1
+  {
+    \tl_gclear:N \g__ua_kix_pattern_tl
+    \dim_compare:nNnT
+      { \int_eval:n { 8 * \str_count:n {#1} } \ualetterkixbarwidth }
+      > { \ualetteraddresswidth }
+      {
+        \ClassWarning{ua-letter}
+          { The~KIX~code~is~\ua@mm { \int_eval:n { 8 * \str_count:n {#1} }
+              \ualetterkixbarwidth } ~wide,~more~than
+            \MessageBreak \string\ualetteraddresswidth\space at~
+              \ua@mm\ualetteraddresswidth,~so~it~reaches
+            \MessageBreak past~the~edge~of~the~window~and~will~not~scan }
+      }
+    \str_map_function:nN {#1} \__ua_kix_char:n
+  }
+\cs_generate_variant:Nn \str_uppercase:n { e }
+\cs_new_protected:Npn \ua_kix_draw:
+  { \exp_args:Ne \ua_kix:n { \str_uppercase:e { \ua@kix } } }
+\cs_new_eq:NN \ua@kixdraw \ua_kix_draw:
+\ExplSyntaxOff
+%    \end{macrocode}
+% \end{macro}
+%
+% The code is an \texttt{Artifact} of subtype \texttt{Page}, like the fold
+% marks: it is a production aid for the postal system, not for the reader.
+% Tagging it as content would make a screen reader announce a machine-readable
+% copy of the address it has just read out, which is noise; leaving it unmarked
+% would be untagged content, which fails PDF/UA-2.
+% Neither of those is visible on the page, which is why the choice is written
+% down here rather than left to whoever reads the code next.
+%
+%    \begin{macrocode}
+\newcommand\ua@kixblock{%
+  \ifx\ua@kix\@empty\else
+    \par\nointerlineskip\vskip\ualetterkixgap
+    \tagpdfparaOff
+    \noindent\tagmcbegin{artifact=page}%
+      \ua@kixdraw
+    \tagmcend
+    \par\tagpdfparaOn
+  \fi}
+%    \end{macrocode}
+%
+% \subsection{Page style}
+%
+% The running head repeats the subject and counts the pages.
+% Both are furniture, so both are \texttt{Pagination} artifacts --- otherwise
+% a reader hears the subject line again at the top of every page, and the page
+% number in the middle of a sentence.
+%
+% A rule under it, because the head is a line of the letter's own prose set in
+% the letter's own font at the top of a page of prose, and reads as the
+% continuation of the sentence before the break.  Set
+% \cs{ualetterheadrulewidth} to zero to lose it: \TeX\ does not ship a rule
+% with no height, so there is nothing else to switch off.
+%
+% The rule is \cs{llap}ped, so it hangs from the right edge leftwards and costs
+% the head no width, and raised in a box of no height, so it costs it no
+% height either --- the head sits exactly where it sat without it.
+%
+%    \begin{macrocode}
+\newcommand\ua@artifact[2][pagination]{%
+  \tagpdfparaOff\tagmcbegin{artifact=#1}#2\tagmcend\tagpdfparaOn}
+
+\newcommand\ps@ualetter{%
+  \renewcommand\@oddhead{%
+    \ifnum\value{page}>\@ne
+      \ua@artifact{\small\ua@subject\hfill
+        \ua@lbl@page\ \thepage\ \ua@lbl@pageof\ \pageref{LastPage}%
+        \llap{\raisebox{-\ualetterheadrulesep}[\z@][\z@]{%
+          \rule{\textwidth}{\ualetterheadrulewidth}}}}%
+    \fi}%
+  \let\@evenhead\@oddhead
+  \renewcommand\@oddfoot{}%
+  \let\@evenfoot\@oddfoot}
+\pagestyle{ualetter}
+%    \end{macrocode}
+%
+% \subsection{Fold marks}
+%
+% The marks come from \cs{ua@foldmarklist}, plus DIN 676's \emph{Lochmarke} at
+% 148.5\,mm --- the mark you line a perforator up with, so the holes come out
+% centred.  It is 6\,mm long against the fold marks' 4\,mm, which is the only
+% thing that tells them apart.
+%
+% 148.5\,mm is half of 297\,mm, so on a letter folded in two it lands exactly
+% on the crease, and \texttt{foldmarks=half} draws a 4\,mm fold mark inside the
+% 6\,mm punch mark, where nothing of it shows.  That is not worth a special
+% case: they are the same line on the paper, drawn for two unrelated reasons,
+% and the one that shows is the longer one.
+% It is a punch mark all the same --- it is drawn for a letter folded in three
+% too, where the creases are at 99 or 105\,mm and nothing is folded at 148.5.
+% The list is an ordinary \cs{gdef} rather than an expl3 token list, because
+% \cs{@for} reads its argument by name and \cs{cs\_new\_eq:NN} would have
+% copied the value at load time --- when the option that sets it has not been
+% read yet, so the marks came out empty and only the punch mark was drawn.
+% They are drawn in the background layer and marked as \texttt{Page} artifacts
+% --- the subtype PDF reserves for production aids extraneous to the document,
+% which is what a fold mark is.
+% A rule that is not marked at all is untagged content, and untagged content
+% fails PDF/UA-2 however small it is.
+%
+% The hook is installed unconditionally and tests inside itself, so that a
+% preamble \cs{ualetterfoldmarks} still reaches it.
+%
+% Only on the first page.  The sheets of a letter are folded as one stack, so
+% there is one crease to mark and one sheet it can be marked on: the one facing
+% whoever folds it.  A mark on page two lands in the margin of a page that is
+% never looked at while folding, and reads as a stray rule on a page that is
+% otherwise plain paper.  The layout proof is already on page one for the same
+% reason --- it draws the address field, which only page one has --- so both
+% now sit inside one test.
+%
+%    \begin{macrocode}
+\AddToHook{shipout/background}{%
+  \ifnum\value{page}=\@ne
+    \ifua@foldmarks
+      \@for\ua@mark:=\ua@foldmarklist\do{%
+        \put(5mm,-\ua@mark){\ua@artifact[page]{\rule{4mm}{0.4pt}}}}%
+      \put(5mm,-148.5mm){\ua@artifact[page]{\rule{6mm}{0.4pt}}}%
+    \fi
+    \ifua@layout \ua@layoutproof \fi
+  \fi}
+%    \end{macrocode}
+%
+% \subsection{Envelopes measured rather than assumed}
+%
+% \begin{macro}{\ualetterenvelope}
+% \cs{ualetterwindowtop} is a number somebody has to arrive at, and arriving
+% at it by hand means folding an A4 in three in your head and then subtracting.
+% \cs{ualetterenvelope} takes the envelope as measured with a ruler and does
+% the subtraction.
+%
+% The model is one sentence, and it is the part to disagree with rather than
+% the arithmetic: \emph{the letter is folded at the first fold mark, the top
+% panel faces the window, and the letter rests on the bottom of the envelope.}
+% Everything else follows.
+% The panel that shows is \cs{ualetterfoldmarks}'s first distance tall; the
+% envelope is taller than that by the slack; resting on the bottom puts the
+% panel's top edge that slack below the envelope's top edge; so a point
+% \meta{y} below the top of the A4 appears \meta{slack}${}+{}$\meta{y} below
+% the top of the envelope.
+%
+% \cs{ualetterenvelope} reports the window's extent on the page in the log,
+% which is the number to sanity-check.
+% If it comes out less than \cs{ualetterheadroom} (20\,mm) down the page the
+% window was measured from the wrong edge:
+% give \texttt{window-bottom} instead of \texttt{window-top}, or the other way
+% round.
+%    \begin{macrocode}
+\newlength\ualetterwindowinset \setlength\ualetterwindowinset{2mm}
+\newlength\ualetterheadroom    \setlength\ualetterheadroom{20mm}
+\ExplSyntaxOn
+\dim_new:N \l__ua_env_height_dim
+\dim_new:N \l__ua_env_wintop_dim
+\dim_new:N \l__ua_env_winheight_dim
+\dim_new:N \l__ua_env_winwidth_dim
+\dim_new:N \l__ua_env_panel_dim
+\bool_new:N \l__ua_env_seatbottom_bool
+\bool_set_true:N \l__ua_env_seatbottom_bool
+\bool_new:N \l__ua_env_frombottom_bool
+\clist_new:N \l__ua_env_folds_clist
+
+\keys_define:nn { ua-letter / envelope }
+  {
+    height        .dim_set:N = \l__ua_env_height_dim,
+    window-height .dim_set:N = \l__ua_env_winheight_dim,
+    window-width  .dim_set:N = \l__ua_env_winwidth_dim,
+    window-top    .code:n    =
+      {
+        \dim_set:Nn \l__ua_env_wintop_dim {#1}
+        \bool_set_false:N \l__ua_env_frombottom_bool
+      },
+    window-bottom .code:n    =
+      {
+        \dim_set:Nn \l__ua_env_wintop_dim {#1}
+        \bool_set_true:N \l__ua_env_frombottom_bool
+      },
+    fold          .dim_set:N = \l__ua_env_panel_dim,
+    seat          .choice:,
+    seat / bottom .code:n    = { \bool_set_true:N  \l__ua_env_seatbottom_bool },
+    seat / top    .code:n    = { \bool_set_false:N \l__ua_env_seatbottom_bool },
+  }
+%    \end{macrocode}
+%
+% The panel defaults to the first fold mark.
+% Without fold marks there is no fold, so the whole sheet goes in and the panel
+% is the paper --- which is right for a C4 and wrong for anything the letter
+% has to be folded into, so it says so.
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \ua_envelope:n #1
+  {
+    \dim_zero:N \l__ua_env_panel_dim
+    \dim_zero:N \l__ua_env_winwidth_dim
+    \keys_set:nn { ua-letter / envelope } {#1}
+    \dim_compare:nNnT \l__ua_env_panel_dim = \c_zero_dim
+      {
+        \clist_set:No \l__ua_env_folds_clist { \ua@foldmarklist }
+        \clist_if_empty:NTF \l__ua_env_folds_clist
+          {
+            \dim_set:Nn \l__ua_env_panel_dim { \paperheight }
+            \ClassWarning{ua-letter}
+              { No~fold~marks,~so~the~whole~sheet~is~taken~to~go~in~flat.
+                \MessageBreak Set~foldmarks=thirds~(or~din,~or~half),~or~give
+                \MessageBreak fold=<distance>~to~\string\ualetterenvelope. }
+          }
+          {
+            \dim_set:Nn \l__ua_env_panel_dim
+              { \clist_item:Nn \l__ua_env_folds_clist {1} }
+          }
+      }
+%    \end{macrocode}
+% The window as measured, turned into a distance from the envelope's top edge.
+%    \begin{macrocode}
+    \bool_if:NT \l__ua_env_frombottom_bool
+      {
+        \dim_set:Nn \l__ua_env_wintop_dim
+          { \l__ua_env_height_dim - \l__ua_env_wintop_dim
+            - \l__ua_env_winheight_dim }
+      }
+    \dim_set:Nn \l_tmpa_dim { \l__ua_env_height_dim - \l__ua_env_panel_dim }
+    \dim_compare:nNnT \l_tmpa_dim < \c_zero_dim
+      {
+        \ClassWarning{ua-letter}
+          { The~folded~letter~is~\ua@mm{-\l_tmpa_dim}~taller~than~the
+            \MessageBreak envelope.~Fold~it~smaller~or~post~it~in~a~bigger~one }
+        \dim_zero:N \l_tmpa_dim
+      }
+    \bool_if:NF \l__ua_env_seatbottom_bool { \dim_zero:N \l_tmpa_dim }
+%    \end{macrocode}
+% \cs{l\_tmpa\_dim} is now the slack, which is how far the panel's top edge
+% sits below the envelope's.
+%    \begin{macrocode}
+    \dim_set:Nn \l_tmpb_dim { \l__ua_env_wintop_dim - \l_tmpa_dim }
+    \setlength \ualetterwindowheight { \l__ua_env_winheight_dim }
+    \dim_compare:nNnT \l__ua_env_winwidth_dim > \c_zero_dim
+      { \setlength \ualetterwindowwidth { \l__ua_env_winwidth_dim } }
+%    \end{macrocode}
+% \cs{setlength} and not |\dim_set:Nn|, and \cs{dimexpr} inside it: these
+% lengths are \cs{newlength} registers, which are skips, and \cs{setlength}
+% with a sum in it assigns the first term and leaves the rest in the input.
+%    \begin{macrocode}
+    \setlength \ualetterwindowtop { \l_tmpb_dim }
+    \ClassInfo{ua-letter}
+      { The~envelope~window~shows~the~page~from~\ua@mm\l_tmpb_dim\space to~
+        \ua@mm{\l_tmpb_dim+\l__ua_env_winheight_dim}.
+        \MessageBreak \string\ualetterwindowtop\space set~to~
+        \ua@mm\ualetterwindowtop }
+    \dim_compare:nNnT { \l_tmpb_dim } < { \ualetterheadroom }
+      {
+        \ClassWarning{ua-letter}
+          { The~window~works~out~at~\ua@mm\l_tmpb_dim\space down~the~page,
+            \MessageBreak which~is~above~the~letterhead.~That~usually~means
+            \MessageBreak the~window~was~measured~from~the~other~edge:~try
+            \MessageBreak window-bottom~where~you~gave~window-top }
+      }
+  }
+\NewDocumentCommand \ualetterenvelope { m } { \ua_envelope:n {#1} }
+\ExplSyntaxOff
+%    \end{macrocode}
+% \end{macro}
+%
+% \subsection{The layout proof}
+%
+% The \texttt{layout} option draws the envelope window and the address field on
+% the page, with their measurements beside them.
+% It exists because the check in \cs{ua@addressfield} answers a yes-or-no
+% question --- \emph{does the field fit} --- and the answer is only useful once
+% you can see by how much, and see whether the window you are holding is the
+% window the class is assuming.
+%
+% The window is drawn with its top edge level with the top of the address field
+% and centred on it horizontally.
+% That is the assumption the height check makes, drawn rather than described:
+% the class does not know where the window on \emph{your} envelope is, and
+% pretending otherwise on a proof sheet would be worse than saying nothing.
+% Hold the proof against the envelope and move \cs{ualetterwindowtop}.
+%
+% Everything here is a \texttt{Page} artifact, so a layout proof is still a
+% conformant PDF/UA-2 letter and can be run through veraPDF like any other.
+%
+%    \begin{macrocode}
+%    \end{macrocode}
+% The proof keeps dimensions of its own rather than borrowing \cs{@tempdima}.
+% \cs{fbox} uses \cs{@tempdima} and \cs{@tempdimb} internally, so the first
+% rectangle drawn overwrote the coordinates the second one was still going to
+% be placed with --- and the result was a window box somewhere near the left
+% paper edge, on a proof sheet whose whole job is to be believed about where
+% things are.
+%    \begin{macrocode}
+\newdimen\ua@dimx
+\newdimen\ua@dimy
+\newdimen\ua@dimw
+\newdimen\ua@dimt
+\newdimen\ua@dimh
+\newdimen\ua@dimv
+\newcommand\ua@layoutrect[4]{% x, y of the top edge, width, height
+  \put(#1,-\dimexpr#2+#4\relax)
+    {\ua@artifact[page]{\fboxsep\z@\fboxrule\ualetterlayoutrule
+       \fbox{\vbox to #4{\hbox to #3{}\vfil}}}}}
+%    \end{macrocode}
+% \cs{texttimes} in the labels, and not \verb+$\times$+.
+% Math inside them was tagged: three \texttt{Formula} elements turned up in the
+% structure tree, each with an associated \texttt{.tex} file hung on the
+% document --- a proof sheet quietly editing the tree of the document it exists
+% to describe.  Marking the label as an artifact does not stop it, because the
+% math machinery builds its structure independently of the marked content
+% around it.
+%    \begin{macrocode}
+\newcommand\ua@layoutlabel[3]{% x, y, text
+  \put(#1,-#2){\ua@artifact[page]{\sffamily\tiny #3}}}
+
+\newcommand\ua@layoutproof{%
+  \ua@dimx=\ualetterheaderleft                    % left edge of the header
+  \ifua@windowright
+    \advance\ua@dimx \dimexpr\ualetterheaderwidth-\ua@fieldwidth\relax
+  \fi
+  \ua@dimy=\ualetterwindowtop                     % top edge of the window
+  % The window is centred on the field, which is the only horizontal relation
+  % between the two that the class knows anything about.
+  \ua@dimv=\dimexpr\ua@dimx-(\ualetterwindowwidth-\ua@fieldwidth)/2\relax
+  \ifua@window
+  \begingroup
+    \color{\ualetterlayoutwindowcolor}%
+    \ua@layoutrect{\ua@dimv}{\ua@dimy}
+      {\ualetterwindowwidth}{\ualetterwindowheight}%
+    \ua@layoutlabel{\ua@dimv}
+      {\dimexpr\ua@dimy+\ualetterwindowheight+3.5mm\relax}
+      {window \ua@mm\ualetterwindowwidth\ \texttimes \ua@mm\ualetterwindowheight}%
+  \endgroup
+  \fi
+%    \end{macrocode}
+% The topmatter and the aside, in the arrangement they were actually set in:
+% side by side, or stacked with \cs{ualetterheadgap} between them.
+% Their widths and heights were recorded when the boxes were built, because by
+% now they are on the page and there is nothing left to measure.
+%    \begin{macrocode}
+  \ua@dimt=\ualetterheadertop
+  \ua@dimh=\ualetterheaderleft
+%    \end{macrocode}
+% The page layout first: the text block \cs{geometry} gave the body.
+% It is the one rectangle on the sheet the class did not choose, and seeing it
+% beside the ones it did is most of what a proof is for --- the header is fixed
+% to the paper and the body is not, so the two frames are answers to different
+% questions and the page is where they meet.
+%    \begin{macrocode}
+  \begingroup
+    \color{\ualetterlayoutpagecolor}%
+    \ua@layoutrect{\dimexpr1in+\oddsidemargin\relax}
+      {\dimexpr1in+\voffset+\topmargin+\headheight+\headsep\relax}
+      {\textwidth}{\textheight}%
+    \ua@layoutlabel{\dimexpr1in+\oddsidemargin\relax}
+      {\dimexpr1in+\voffset+\topmargin+\headheight+\headsep+\textheight
+        +3.5mm\relax}
+      {text block \ua@mm\textwidth\ \texttimes \ua@mm\textheight\ at
+       \ua@mm{\dimexpr1in+\oddsidemargin\relax},
+       \ua@mm{\dimexpr1in+\voffset+\topmargin+\headheight+\headsep\relax}}%
+  \endgroup
+  \begingroup
+    \color{\ualetterlayoutframecolor}%
+    \ua@layoutrect{\ua@dimh}{\ua@dimt}{\ualetterheaderwidth}
+      {\dimexpr\ua@headerbottom-\ua@dimt\relax}%
+    \ua@layoutlabel{\ua@dimh}
+      {\dimexpr\ua@headerbottom+3.5mm\relax}
+      {header \ua@mm\ualetterheaderwidth\ \texttimes
+       \ua@mm{\dimexpr\ua@headerbottom-\ua@dimt\relax}}%
+  \endgroup
+  \begingroup
+    \color{\ualetterlayoutheadcolor}%
+    \ua@layoutrect{\ua@dimh}{\ua@dimt}{\ua@headwd}{\ua@headht}%
+    \ua@layoutlabel{\ua@dimh}{\dimexpr\ua@dimt-1.2mm\relax}
+      {topmatter \ua@mm\ua@headwd\ \texttimes \ua@mm\ua@headht}%
+  \endgroup
+  \begingroup
+    \color{\ualetterlayoutasidecolor}%
+    \ifua@windowright
+      \ua@dimw=\ua@asidem
+    \else
+      \ua@dimw=\dimexpr\paperwidth-\ua@asidem-\ua@asidewd\relax
+    \fi
+    \ua@layoutrect{\ua@dimw}{\ua@asidetopy}{\ua@asidewd}{\ua@asideht}%
+    \ua@layoutlabel{\ua@dimw}{\dimexpr\ua@asidetopy-1.2mm\relax}
+      {aside \ua@mm\ua@asidewd\ \texttimes \ua@mm\ua@asideht}%
+  \endgroup
+  \begingroup
+    \color{\ualetterlayoutfieldcolor}%
+    \ua@layoutrect{\ua@dimx}{\ua@fieldtopy}{\ua@fieldwidth}{\ua@fieldbox}%
+    \ua@layoutlabel{\ua@dimv}
+      {\dimexpr\ua@dimy+\ualetterwindowheight+6.5mm\relax}
+      {field \ua@mm\ua@fieldwidth\ \texttimes \ua@mm\ua@fieldbox\ in
+       \ua@mm\ua@fieldroom\ of room, content \ua@mm\ua@fieldheight,
+       \ua@mm{\dimexpr\ua@fieldbox-\ua@fieldheight\relax} spread,
+       \ua@mm\ualetterwindowinset\ margin}%
+    \ifua@window
+    \ifua@windowright
+      \put(\dimexpr\ua@dimx+\ua@fieldwidth\relax,-\ualetterwindowtop)
+        {\ua@artifact[page]{\rule{\dimexpr\paperwidth-\ua@dimx-\ua@fieldwidth
+           \relax}{\ualetterlayoutrule}}}%
+      \ua@layoutlabel{\dimexpr\ua@dimx+\ua@fieldwidth+1.5mm\relax}
+        {\dimexpr\ualetterwindowtop-1.2mm\relax}{top \ua@mm\ualetterwindowtop}%
+    \else
+      \put(0pt,-\ualetterwindowtop)
+        {\ua@artifact[page]{\rule{\ua@dimx}{\ualetterlayoutrule}}}%
+      \ua@layoutlabel{1.5mm}{\dimexpr\ualetterwindowtop-1.2mm\relax}
+        {window top \ua@mm\ualetterwindowtop}%
+    \fi
+    \fi
+  \endgroup}
+%    \end{macrocode}
+%
+% \subsection{The letter}
+%
+% \begin{macro}{\opening}
+% Everything above the body, in reading order.
+% The vertical space that puts the address in an envelope window is inserted
+% between the sender block and the address, so moving the address never moves
+% the sender block and never reorders the tree.
+%    \begin{macrocode}
+\newcommand\opening[1]{%
+  \thispagestyle{ualetter}%
+  \ua@headerframe
+  \ua@letterhead
+  \ua@buildfield
+  \ua@placehead
+  \ua@placefield
+  \par\vspace{\baselineskip}%
+  \ua@dateline
+  \ua@refblock
+  \ua@foldbreak
+  \ua@subjectline
+  \ua@flat[title={Salutation}]{P}{#1}%
+  \par\medskip}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@letterhead}
+% The sender block is typeset in a box of a known height so that the gap down
+% to the address window can be computed without measuring anything.
+%    \begin{macrocode}
+\newif\ifua@hashead
+\newsavebox\ua@headbox
+\newsavebox\ua@headleft
+\newsavebox\ua@headright
+%    \end{macrocode}
+% The sender block is as wide as the address field, so the two read as one
+% column, and the contact details get what is left beside the \emph{window} ---
+% not beside the field.
+% The window is the wider of the two and is where the envelope stops showing
+% anything, so a contact column measured against the field would reach into it.
+%    \begin{macrocode}
+\newcommand\ua@asideroom{%
+  \dimexpr\paperwidth-\ua@asidem
+          -\ifua@windowright\ualetterheaderright\else\ualetterheaderleft\fi
+          -\ualetterwindowwidth-\ualetterheadgap\relax}
+\newlength\ualetterasidewidth  \setlength\ualetterasidewidth{\maxdimen}
+\newlength\ualetterheadgap     \setlength\ualetterheadgap{5mm}
+\newlength\ualetterfoldclearance \setlength\ualetterfoldclearance{3mm}
+\newlength\ualetterheaderleft   \setlength\ualetterheaderleft{25mm}
+\newlength\ualetterheaderright  \setlength\ualetterheaderright{20mm}
+\newlength\ualetterheadertop    \setlength\ualetterheadertop{20mm}
+\newlength\ualetterasidemargin \setlength\ualetterasidemargin{\maxdimen}
+\newdimen\ua@asidex
+\newdimen\ua@asidem
+\newlength\ualetterheaderwidth  \setlength\ualetterheaderwidth{\z@}
+\newdimen\ua@headershift
+\newlength\ualetterlogoheight  \setlength\ualetterlogoheight{15mm}
+\newcommand\ua@letterhead{%
+  \ua@hasheadfalse
+  \ifx\ua@sendername\@empty\else\ua@hasheadtrue\fi
+  \ifx\ua@senderaddress\@empty\else\ua@hasheadtrue\fi
+  \ifx\ua@sendercontact\@empty\else\ua@hasheadtrue\fi
+%    \end{macrocode}
+% \cs{ualetterasidewidth} is capped at the room beside the window rather than
+% used as given, so that setting it wide cannot push the contact details over
+% the window.  \cs{maxdimen} as its default therefore means \emph{as wide as
+% there is room for}, which is the tight answer without a number in it.
+%    \begin{macrocode}
+%    \end{macrocode}
+% \cs{maxdimen} is the sentinel and not a width: it means \emph{as wide as
+% there is room for, then as narrow as the content allows}.
+% Any other value is taken exactly, which is the whole point of being able to
+% give one --- prose in the aside has to break at a width somebody chose, and
+% shrinking the box to its widest line would take that choice away again.
+%
+% An exact width wider than the room beside the window is honoured and
+% reported.  Silently capping it would answer a question that was asked
+% plainly, and the class has no business knowing better about someone else's
+% envelope.
+%    \begin{macrocode}
+  \@tempdima=\ualetterasidewidth
+  \ifdim\@tempdima=\maxdimen
+    \@tempdima=\ua@asideroom
+    \ua@asideshrinktrue
+  \else
+    \ua@asideshrinkfalse
+    \ifdim\@tempdima>\ua@asideroom
+      \ClassWarning{ua-letter}{%
+        \string\ualetterasidewidth\space is \ua@mm\ualetterasidewidth,
+        \MessageBreak more than the \ua@mm\ua@asideroom\space beside the
+        \MessageBreak window. Honoured as given}%
+    \fi
+  \fi
+  \ifua@haslogo\ua@hasheadtrue\fi
+%    \end{macrocode}
+% What goes where is one rule.
+% A letter with a brand mark puts the mark in the topmatter and the whole
+% sender --- name, address and contact --- in the aside; a letter without one
+% puts the name and address in the topmatter and only the contact lines in the
+% aside.
+% The reason is that a logo and a postal address are not alternatives for the
+% same slot: the mark is what the letter is \emph{from} and the address is how
+% to reach it, so a mark in the topmatter does not replace the address, it
+% displaces it.
+%    \begin{macrocode}
+%    \end{macrocode}
+% The two boxes are built at the outer level and not inside a third one.
+% \cs{setbox} is local, so a box made inside an enclosing \cs{vbox} is void
+% again outside it --- which is how the proof came to draw two rectangles 0 by
+% 0 --- and they are placed in different rows of the page anyway.
+%    \begin{macrocode}
+%    \end{macrocode}
+% The topmatter is as wide as the column it is in, and which column that is
+% depends on the window.  With the window on the left it sits above it and gets
+% \cs{ualetterwindowwidth}; with the window on the right the whole left-hand
+% column is free, so the sender goes there and the aside follows underneath it
+% --- one column, one width.
+%    \begin{macrocode}
+  \setbox\ua@headleft\vtop{%
+    \ifua@headcenter
+      \hsize\textwidth
+    \else
+      \ifua@windowright\hsize\@tempdima\else\hsize\ualetterwindowwidth\fi
+    \fi
+    \linewidth\hsize \parindent\z@ \ua@topalign
+    \ifua@headcenter\centering\else\raggedright\fi
+    \ualetteraddressfont
+    \ifua@hashead
+      \ifua@haslogo
+        \ua@logoblock
+      \else
+        \ua@senderblock
+      \fi
+    \fi}%
+%    \end{macrocode}
+% The aside wraps at \cs{ualetterasidewidth} and is no wider than it has to be.
+% Those are two different widths, and the box is set to the smaller: the widest
+% line it holds, or the column, whichever comes first.  A block of short lines
+% is then as narrow as its longest one and can be pushed against the margin
+% with its text still set from the left; a line longer than the column still
+% wraps in it.
+%
+% The measuring is done on the lines themselves, in plain \cs{hbox}es with no
+% paragraph and no structure around them.
+% The obvious alternative --- \textsf{varwidth}, which sets the content and then
+% re-boxes it to its natural width --- was tried and taken out again: it
+% unpacks and repacks the lines it has already set, and what came out had a
+% \texttt{P} outside \texttt{Document} and no \texttt{Recipient} at all.
+% Measuring text is cheap; measuring it twice is cheaper than a broken tree.
+%    \begin{macrocode}
+  \ifua@asideshrink
+    \ua@widestreset
+    \ifua@haslogo
+      \ua@widest{\ualetteraddressfont\bfseries}{\ua@sendername}%
+      \ua@widest{\ualetteraddressfont}{\ua@senderaddress}%
+    \fi
+    \ua@widest{\ualetteraddressfont\small}{\ua@sendercontact}%
+    \ifdim\ua@widest@dim<\@tempdima \@tempdima=\ua@widest@dim \fi
+  \fi
+  \setbox\ua@headright\vtop{%
+    \hsize\@tempdima
+    \linewidth\hsize \parindent\z@ \ua@topalign \ualetteraddressfont
+    \ualetterasidealign
+    \ifua@hashead
+      \ifua@haslogo\ua@senderblock\fi
+      \ifx\ua@sendercontact\@empty\else
+        \ua@block[title={Sender contact}]{Aside}{%
+          \small\ua@lines{\ua@sendercontact}}%
+      \fi
+    \fi}%
+  \xdef\ua@headwd{\the\wd\ua@headleft}%
+  \xdef\ua@headht{\the\dimexpr\ht\ua@headleft+\dp\ua@headleft\relax}%
+  \xdef\ua@asidewd{\the\wd\ua@headright}%
+  \xdef\ua@asideht{\the\dimexpr\ht\ua@headright+\dp\ua@headright\relax}}
+
+%    \end{macrocode}
+%
+% \begin{macro}{\ua@topalign}
+% A \cs{vtop} is aligned on the baseline of its first line, and two of them in
+% an \cs{hbox} therefore meet on \emph{their} first baselines --- which is not
+% the top of either when one of them starts with a 15\,mm logo.  The contact
+% column then began 15\,mm down the page, level with the bottom of the mark.
+%
+% A zero-height rule as the first item makes the \cs{vtop}'s height zero, so
+% its reference point is its top edge and the two columns meet there instead.
+% \TeX\ does not ship a rule with no height and no depth, so nothing is drawn
+% and there is no untagged mark on the page either.
+%
+% \cs{prevdepth} is then set to \cs{maxdimen}, which is neither tidying up nor
+% arbitrary.  A rule leaves it at $-1000$\,pt, which means \emph{no interline
+% glue at all}: the first line goes in with its baseline on the box's top edge
+% and its ascenders above it, so the content sticks out of the top and
+% \cs{ht} plus \cs{dp} is that much short of what is drawn.
+% Zero is no better --- it asks for a full \cs{baselineskip} before the first
+% line, and the column then opens with a blank line's worth of air.
+%
+% \cs{maxdimen} asks for an impossible amount of room, so \TeX\ gives up on
+% \cs{baselineskip} and uses \cs{lineskip}: one point above the first
+% ascender.  The column starts where its text starts and the box still covers
+% what is in it.
+%    \begin{macrocode}
+\newcommand\ua@topalign{\hrule height\z@\relax\prevdepth\maxdimen}
+%    \end{macrocode}
+% \end{macro}
+%
+%    \begin{macrocode}
+\newcommand\ua@senderblock{%
+  \ua@block[title={Sender}]{Div}{%
+    \ifx\ua@sendername\@empty\else
+      \ua@flat{P}{\textbf{\ua@sendername}}%
+    \fi
+    \ifx\ua@senderaddress\@empty\else
+      \ua@lines{\ua@senderaddress}%
+    \fi}}
+
+\newcommand\ua@logoblock{%
+  \par\tagpdfparaOff
+  \noindent\expandafter\ua@logoinc\expandafter{\ua@logoalt}%
+  \par\tagpdfparaOn}
+\newcommand\ua@logoinc[1]{%
+  \includegraphics[alt={#1},height=\ualetterlogoheight]{\ua@logo}}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@addressgap}
+% The distance from the top edge of the paper down to the current point is
+% everything \texttt{geometry} put above the text block; the rest is the gap.
+% When the sum comes out negative --- a letterhead taller than the address
+% position allows --- the gap is dropped rather than applied, because a
+% negative \cs{vspace} would silently overprint the sender block.
+%    \begin{macrocode}
+%    \end{macrocode}
+% Both cases place the sender block in a zone of a computed height, and differ
+% only in what the height is computed from: the window when there is one, and
+% the block itself plus a gap when there is not.
+%
+% Doing it the same way twice is what lets \cs{ua@fieldtopy} exist.  The proof
+% needs the address field's place on the page, and a branch that simply set the
+% block down and skipped could not say where the field ended up --- so the
+% \texttt{window=false} proof drew the field box at the window position, in a
+% letter that has no window.
+%    \begin{macrocode}
+\newcommand\ua@fieldtopy{0pt}
+%    \end{macrocode}
+%
+% \begin{macro}{\ua@headerframe}
+% The header is measured from the paper, not from the text block.
+% An envelope window does not know what margins the body was set with, so
+% \cs{ualetterheaderleft} and \cs{ualetterheaderwidth} fix the header where the
+% envelope wants it and \cs{geometry} is left to the letter: change
+% \texttt{left} or \texttt{right} and the body moves while the address stays in
+% the window.
+%
+% Vertically this was already true --- the sender block is set in a zone whose
+% height is computed from \cs{ualetterwindowtop}, so \texttt{geometry}'s
+% \texttt{top} is absorbed --- and this is the other half of it.
+%
+% \cs{ualetterheaderwidth} at zero means \emph{the paper less
+% \cs{ualetterheaderleft} and \cs{ualetterheaderright}}, worked out once at
+% \texttt{begindocument} rather than written down as a number that would be
+% wrong on US Letter.
+% Resolved there and not at \cs{opening}, so that a document can measure it and
+% so that \texttt{examples/class-options} can assert what it comes to.
+%    \begin{macrocode}
+\AddToHook{begindocument/before}{%
+  \ifdim\ualetterheaderwidth=\z@
+    \setlength\ualetterheaderwidth
+      {\dimexpr\paperwidth-\ualetterheaderleft-\ualetterheaderright\relax}%
+  \fi
+%    \end{macrocode}
+% The aside's margin defaults to the header's margin on the side the aside is
+% on, which is not one number: the header is 25\,mm in from the left and
+% 20\,mm in from the right.  One value for both put the aside 5\,mm outside the
+% header frame whenever \texttt{window=right} moved it to the other side ---
+% visible in the proof, and nowhere else.
+%    \begin{macrocode}
+  \ifdim\ualetterasidemargin=\maxdimen
+    \ifua@windowright
+      \ua@asidem=\ualetterheaderleft
+    \else
+      \ua@asidem=\ualetterheaderright
+    \fi
+  \else
+    \ua@asidem=\ualetterasidemargin
+  \fi}
+\newcommand\ua@headerframe{%
+  \ua@headershift=\dimexpr\ualetterheaderleft-1in-\oddsidemargin\relax}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@placehead}
+%    \begin{macrocode}
+\newcommand\ua@placehead{%
+  \null\vskip-\topskip\nointerlineskip
+%    \end{macrocode}
+% The header starts at \cs{ualetterheadertop} from the paper's top edge, which
+% is the vertical half of the same idea: \cs{geometry}'s \texttt{top} is for
+% the body and the envelope does not care about it.  The skip is whatever it
+% takes to get from the text block's top to there, and it is happily negative
+% when the body has been given a deeper margin than the header wants.
+%    \begin{macrocode}
+  \@tempdimc=\dimexpr1in+\voffset+\topmargin+\headheight+\headsep\relax
+  \vskip\dimexpr\ualetterheadertop-\@tempdimc\relax
+  \nointerlineskip
+  \@tempdimc=\ualetterheadertop
+  \@tempdimb=\ua@headht
+  \ifua@window
+    \xdef\ua@fieldtopy{%
+      \the\dimexpr\ualetterwindowtop+\ualetterwindowinset\relax}%
+  \else
+    \xdef\ua@fieldtopy{%
+      \the\dimexpr\@tempdimc+\@tempdimb+2\baselineskip\relax}%
+  \fi
+  \@tempdima=\ua@fieldtopy
+  \advance\@tempdima -\@tempdimc
+  \advance\@tempdima -\baselineskip
+  \advance\@tempdima \ht\ua@addrbox
+  \ifdim\@tempdimb>\@tempdima
+    \ifua@window \ua@overfullhead \fi
+    \@tempdima=\@tempdimb
+  \fi
+%    \end{macrocode}
+% The aside is an overlay: a box of no declared height whose content is drawn
+% anyway, so the column beside the window costs the vertical flow nothing and
+% the address field lands where \cs{ua@fieldtopy} says regardless of how long
+% the contact details are.
+%
+% Where it \emph{starts} is the whole of what \texttt{topmatter} decides:
+% before the sender block, level with the top of the page, or after it.
+%    \begin{macrocode}
+%    \end{macrocode}
+% The aside starts level with the topmatter only when they are in different
+% columns, which is the default arrangement and nothing else: a centred
+% topmatter spans both, and a window on the right leaves the sender and the
+% aside sharing the left-hand one.
+%    \begin{macrocode}
+  \ua@asidebelowfalse
+  \ifua@headcenter\ua@asidebelowtrue\fi
+  \ifua@windowright\ua@asidebelowtrue\fi
+  \moveright\ua@headershift\vbox to \@tempdima{%
+    \hsize\ualetterheaderwidth
+    \ifua@asidebelow
+      \box\ua@headleft
+      \nointerlineskip\vskip\ualetterheadgap\nointerlineskip
+      \xdef\ua@asidetopy{%
+        \the\dimexpr\@tempdimc+\ua@headht+\ualetterheadgap\relax}%
+      \ua@asideoverlay
+    \else
+      \xdef\ua@asidetopy{\the\@tempdimc}%
+      \nointerlineskip
+      \ua@asideoverlay
+      \box\ua@headleft
+    \fi
+    \vss}}
+
+%    \end{macrocode}
+% The overlay is an \cs{hbox} put straight into the vertical list, and the
+% column's depth is zeroed before it goes in.
+% Its height is already zero, from \cs{ua@topalign}, so the \cs{hbox} measures
+% $0\times0$ vertically and the material inside it is drawn downwards from
+% exactly the current point.
+%
+% The first attempt wrapped it in \cs{noindent} and a \cs{raisebox}, which
+% starts a paragraph --- and a paragraph beginning in a non-empty vertical list
+% gets \cs{parskip} glue before it.  \cs{nointerlineskip} does not suppress
+% that.  So the aside was set 6\,pt below the position its box was drawn at,
+% and the last line fell outside a rectangle that was otherwise the right size:
+% the frame was honest about the box and the box was in the wrong place.
+%    \begin{macrocode}
+\newcommand\ua@asidetopy{0pt}
+\newcommand\ua@asideoverlay{%
+  \nointerlineskip
+  \dp\ua@headright\z@
+%    \end{macrocode}
+% The aside is placed from the paper edge and not from the header frame, so it
+% can run out to wherever the printer stops: \cs{ualetterasidemargin} at 5\,mm
+% puts it against the edge of what most printers will put ink on, without
+% touching \cs{geometry} and without anything on the page being positioned by
+% hand.
+%
+% The shift is relative to the enclosing zone, which starts at
+% \cs{ualetterheaderleft}, so that is subtracted back off.
+%    \begin{macrocode}
+  \ifua@windowright
+    \ua@asidex=\dimexpr\ua@asidem-\ualetterheaderleft\relax
+  \else
+    \ua@asidex=\dimexpr\paperwidth-\ua@asidem-\wd\ua@headright
+                       -\ualetterheaderleft\relax
+  \fi
+  \moveright\ua@asidex\hbox{\box\ua@headright}%
+  \nointerlineskip}
+%    \end{macrocode}
+% \end{macro}
+%
+%    \begin{macrocode}
+\newcommand\ua@overfullhead{%
+  \ClassWarning{ua-letter}{%
+    The topmatter is taller than the space above
+    \MessageBreak \string\ualetterwindowtop, so the recipient address
+    \MessageBreak will not sit in an envelope window. Shorten it,
+    \MessageBreak raise \string\ualetterwindowtop, or set window=false}}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@recipientblock}
+% \DescribeMacro{\ua@dateline}
+% \DescribeMacro{\ua@refblock}
+% \DescribeMacro{\ua@subjectline}
+%
+% Four macros, one \texttt{macro} environment and three \cs{DescribeMacro}:
+% \textsf{doc}'s \texttt{macro} is built on a list, \LaTeX\ permits six nested
+% lists, and a family stacked four deep leaves room for one more thing inside
+% it before the manual stops with \emph{Too deeply nested}.
+% \cs{DescribeMacro} gives the same index entries without the list.
+%    \begin{macrocode}
+\newsavebox\ua@addrbox
+\newsavebox\ua@tmpbox
+\newcommand\ua@fieldheight{0pt}
+\newcommand\ua@fieldbox{0pt}
+\newcommand\ua@fieldrise{0pt}
+\newcommand\ua@fieldwidth{0pt}
+\newcommand\ua@headwd{0pt}
+\newcommand\ua@headht{0pt}
+\newcommand\ua@asidewd{0pt}
+\newcommand\ua@asideht{0pt}
+\newcommand\ua@buildfield{%
+  \ifua@window
+    \ifdim\ualetteraddresswidth>\ualetterwindowwidth
+      \ClassWarning{ua-letter}{%
+        \string\ualetteraddresswidth\space is \ua@mm\ualetteraddresswidth,
+        \MessageBreak wider than the envelope window at
+        \MessageBreak \ua@mm\ualetterwindowwidth}%
+    \fi
+  \fi
+%    \end{macrocode}
+% The field is \cs{ualetteraddresswidth} wide whether or not there is a window.
+% \texttt{window} says where the address sits and what it is measured against,
+% not how wide an address is: a letter that is not going in a window envelope
+% still has a four-line address and no reason to set it across 165\,mm.
+%    \begin{macrocode}
+  \setbox\ua@addrbox\vbox{%
+    \hsize\ualetteraddresswidth
+    \linewidth\hsize \columnwidth\hsize
+    \parindent\z@ \parskip\z@ \raggedright \ualetteraddressfont
+    \ua@returnline
+    \ua@recipientblock
+    \ua@kixblock
+%    \end{macrocode}
+% That last \cs{vskip} is the \cs{vfill} after the KIX code.
+% It is a length rather than the word, so that it can be made rigid to pin the
+% barcode to the bottom of the window --- which also means \verb+\vfill+ does
+% not appear anywhere in the generated class, and looking for it there finds
+% nothing.
+%    \begin{macrocode}
+    \par\nointerlineskip\vskip\ualetterfieldfill}%
+%    \end{macrocode}
+% Built as a \cs{vbox} so that \cs{dp} is the depth of the \emph{last} item,
+% which the stretch has to account for.
+% \cs{vtop to X} makes a box \meta{X} tall to its last baseline and then hangs
+% the last item's depth below that, so asking for the window height gives a
+% field the KIX code's descender bars stick out of --- 1.9\,mm past the bottom
+% of the window, on the one element of the letter that is read by a machine.
+%    \begin{macrocode}
+  \@tempdimc=\dp\ua@addrbox
+  \@tempdima=\ht\ua@addrbox \advance\@tempdima\@tempdimc
+  \xdef\ua@fieldheight{\the\@tempdima}%
+%    \end{macrocode}
+% The box is measured at its natural height and then re-set to the height of
+% the window, which is what gives \cs{ualetterreturnsep} and
+% \cs{ualetterkixgap} something to stretch into: the return address stays at
+% the top of the window and the addressee and its barcode go to the bottom,
+% wherever the window's bottom happens to be.
+%
+% \cs{unvbox} rather than building it twice.  Building it twice would emit the
+% structure elements twice, and a second \texttt{Recipient} in the tree is not
+% something the page would show.
+%
+% A field taller than the window is left at its natural height: stretching it
+% is impossible and shrinking it is not wanted, and the warning has already
+% said what the real problem is.
+%    \begin{macrocode}
+  \ua@stretchfield
+%    \end{macrocode}
+% Two heights are recorded, because after the stretch they are different things
+% and the proof needs both: what the field occupies, which is what to draw, and
+% what its content comes to, which is what the slack is measured from.
+%    \begin{macrocode}
+  \@tempdimb=\ht\ua@addrbox \advance\@tempdimb\dp\ua@addrbox
+  \xdef\ua@fieldbox{\the\@tempdimb}%
+  \xdef\ua@fieldrise{\the\ht\ua@addrbox}%
+  \xdef\ua@fieldwidth{\the\wd\ua@addrbox}%
+  \ifua@window
+    \ifdim\@tempdima>\ua@fieldroom \ua@overfullwindow \fi
+  \fi
+}
+%    \end{macrocode}
+%
+% \begin{macro}{\ua@placefield}
+% The field is set to \cs{ualetteraddresswidth} and then pushed to the side the
+% window is on.
+% Wrapping it in an \cs{hbox} rather than shifting it with \cs{hspace} keeps
+% the vertical arithmetic: the \cs{vtop}'s reference point is the baseline of
+% its first line, an \cs{hbox} around it inherits that baseline, and
+% \cs{ualetterwindowtop} goes on meaning what it says.
+%    \begin{macrocode}
+\newcommand\ua@fieldroom{%
+  \dimexpr\ualetterwindowheight-2\ualetterwindowinset\relax}
+\newcommand\ua@stretchfield{%
+  \ifua@window
+    \ifdim\@tempdima<\ua@fieldroom
+      \setbox\ua@addrbox
+        \vtop to \dimexpr\ua@fieldroom-\@tempdimc\relax
+          {\unvbox\ua@addrbox}%
+    \else
+      \setbox\ua@addrbox\vtop{\unvbox\ua@addrbox}%
+    \fi
+  \else
+    \setbox\ua@addrbox\vtop{\unvbox\ua@addrbox}%
+  \fi}
+\newcommand\ua@placefield{%
+  \ifua@window
+    \ifua@windowright
+      \moveright\ua@headershift
+        \hbox to \ualetterheaderwidth{\hfil\box\ua@addrbox}%
+    \else
+      \moveright\ua@headershift
+        \hbox to \ualetterheaderwidth{\box\ua@addrbox\hfil}%
+    \fi
+  \else
+    \box\ua@addrbox
+  \fi}
+%    \end{macrocode}
+% \end{macro}
+%
+%    \begin{macrocode}
+
+\newcommand\ua@overfullwindow{%
+  \ClassWarning{ua-letter}{%
+    The address field is \ua@mm\ua@fieldheight\space tall, which is
+    \MessageBreak \ua@mm{\dimexpr\ua@fieldheight-\ua@fieldroom\relax}
+    \MessageBreak more than it has room for: the window is
+    \MessageBreak \ua@mm\ualetterwindowheight\space less
+    \MessageBreak \ua@mm\ualetterwindowinset\space of margin at each edge.
+    \MessageBreak Shorten the address, drop a line from the return
+    \MessageBreak address, or lower \string\ualetterwindowinset}}
+
+\newcommand\ua@returnline{%
+  \ifx\ua@returnaddress\@empty\else
+    \setbox\ua@headleft\hbox{\ualetteraddressfont\ualetterreturnfont
+                             \ua@returnaddress}%
+    \ifdim\wd\ua@headleft>\hsize \ua@longreturn \fi
+    \ua@block[title={Return address}]{Aside}{%
+      \ua@flat{P}{\ualetterreturnfont\ua@returnaddress}}%
+    \par\nointerlineskip
+    \ifua@returnrule
+      \vskip\ualetterrulesep
+      \tagpdfparaOff
+      \noindent\tagmcbegin{artifact=layout}%
+        \rule{\hsize}{\ualetterrulewidth}%
+      \tagmcend
+      \par\tagpdfparaOn
+      \nointerlineskip
+    \fi
+    \vskip\ualetterreturnsep\nointerlineskip
+  \fi}
+\newcommand\ua@longreturn{%
+  \ClassWarning{ua-letter}{%
+    The return address is \ua@mm{\wd\ua@headleft} wide, more than
+    \MessageBreak \string\ualetteraddresswidth\space at \ua@mm\hsize, so it
+    \MessageBreak wraps and pushes the recipient down. A return address
+    \MessageBreak needs no company name: the street and the postcode are
+    \MessageBreak what it is for}}
+
+\newcommand\ua@recipientblock{%
+  \ifx\ua@recipient\@empty
+    \ua@require
+      {The letter has no recipient}%
+      {Set \string\recipient{...} in the preamble.}%
+  \else
+    \ua@block[title={Recipient}]{Div}{%
+      \raggedright\ualetterrecipientfont
+      \ifua@caps
+        \let\ua@linesnow\ua@linescaps
+      \else
+        \let\ua@linesnow\ua@lines
+      \fi
+      \ua@linesnow{\ua@recipient}}%
+  \fi}
+
+%    \end{macrocode}
+% The date and the reference fields get the width that is free where they are,
+% which is the header unless the aside is still beside them.
+%
+% The aside is an overlay, so it is not something the date can be set around:
+% right-aligned across the whole header it came out on top of the contact
+% details of any letterhead with more than a few lines.  Fixing that by always
+% using the window's column costs the date its place at the margin on every
+% letter, for a collision most of them do not have.  So it is measured: the
+% aside's extent is known, the date's position is \cs{pagetotal}, and the date
+% takes the header when the two do not meet.
+%    \begin{macrocode}
+\newcommand\ua@dateline{%
+  \par
+  \@tempdima=\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
+                   +\pagetotal\relax
+  \ifdim\@tempdima<\dimexpr\ua@asidetopy+\ua@asideht\relax
+    \@tempdimb=\ualetterwindowwidth
+  \else
+    \@tempdimb=\ualetterheaderwidth
+  \fi
+  \moveright\ua@headershift\vbox{%
+  \hsize\@tempdimb \linewidth\hsize \parindent\z@
+  \ua@flat[title={Date line}]{P}{%
+    \hfill
+    \ifx\ua@place\@empty\else\ua@place,\ \fi
+    \@date}%
+  \par}}
+
+\newcommand\ua@refblock{%
+  \ifx\ua@yourref\@empty\ifx\ua@ourref\@empty\else\ua@refblock@\fi\else
+    \ua@refblock@\fi}
+\newcommand\ua@refblock@{%
+  \moveright\ua@headershift\vbox{%
+  \hsize\ualetterwindowwidth \linewidth\hsize \parindent\z@
+  \par\tagstructbegin{tag=L,attribute-class=ualetter-desc-list,
+                      title={References}}%
+  \begingroup
+    \setlength\parskip{0pt}\setlength\parindent{0pt}\raggedright
+    \ifx\ua@yourref\@empty\else
+      \ua@refitem{\ua@lbl@yourref}{\ua@yourref}\fi
+    \ifx\ua@ourref\@empty\else
+      \ua@refitem{\ua@lbl@ourref}{\ua@ourref}\fi
+  \endgroup
+  \par\tagstructend}%
+  \par\vspace{\baselineskip}}
+\newcommand\ua@refitem[2]{\ua@item{#1}{#2}}
+
+%    \end{macrocode}
+%
+% \begin{macro}{\ua@foldbreak}
+% Nothing important may land on a fold.
+% The date and the reference fields go above the first one and the subject goes
+% below it, which is where DIN 5008 puts them and why: a crease through the
+% subject line is the one crease a reader cannot work around, and a letter is
+% folded by whoever posts it rather than by whoever wrote it.
+%
+% The fold positions exist whether or not a mark is printed for them, so
+% \cs{ua@foldmarklist} has a value by default and \texttt{foldmarks} decides
+% only whether it is drawn.  \texttt{foldmarks=none} clears it, and
+% \texttt{foldsafe=false} keeps the marks and stops the class moving anything
+% for them --- both are for a letter that is not folded.
+%
+% The rule is that the crease must not fall on the subject or the salutation,
+% and \emph{then} the subject goes below the fold.  Stating it the other way
+% round --- the subject always goes below the first fold --- costs a whole page
+% on a letter folded in two: that crease is at 148.5\,mm, in the middle of the
+% body where nothing can be done about it, and moving the subject down to meet
+% it would leave the top half of the page empty for a fold it was never going
+% to touch.
+%
+% A letter folded in three creases at 99 or 105\,mm, which is exactly where a
+% subject and a salutation fall, so those move below it and the crease lands in
+% the white space that is left.
+%
+% The subject is measured to decide this, in a plain \cs{vbox} with nothing
+% tagged in it, since it is about to be set for real a moment later.  Three
+% \cs{baselineskip}s are added for the salutation and the air around it.
+%
+% \cs{pagetotal} is the other measurement: the height of what has reached the
+% page so far, which is exactly the question being asked.  It is read after a
+% \cs{par}, when the page builder has seen the material.
+%    \begin{macrocode}
+\newcommand\ua@headerbottom{0pt}
+\newcommand\ua@foldbreak{%
+  \par
+%    \end{macrocode}
+% The bottom of the header, recorded before anything is moved: everything from
+% the top of the text block down to the end of the reference fields.
+% The proof draws a frame around that, because the four boxes inside it answer
+% where each part is and not whether the whole arrangement clears the window.
+%    \begin{macrocode}
+  \xdef\ua@headerbottom{%
+    \the\dimexpr1in+\voffset+\topmargin+\headheight+\headsep+\pagetotal\relax}%
+%    \end{macrocode}
+% An overlay costs the vertical flow nothing, which is what makes the aside a
+% column beside the window and is also how it can reach silently into the
+% letter.  This is where that is noticed: the header's bottom is known here,
+% and so is how far down the aside got.
+%    \begin{macrocode}
+  \ifdim\dimexpr\ua@asidetopy+\ua@asideht\relax>\ua@headerbottom\relax
+    \ua@asideoverruns
+  \fi
+  \ifua@foldsafe
+    \ifx\ua@foldmarklist\@empty\else
+      \@tempdima=\ua@firstfold\relax
+      \@tempdimb=\ua@headerbottom\relax
+      \setbox\ua@tmpbox\vbox{%
+        \hsize\textwidth \parindent\z@ \ualetterasidealign
+        \textbf{\ua@subject}\par}%
+      \@tempdimc=\dimexpr\ht\ua@tmpbox+\dp\ua@tmpbox+3\baselineskip\relax
+      \ifdim\@tempdimb>\@tempdima
+        \ua@pastfold
+      \else
+        \ifdim\@tempdima<\dimexpr\@tempdimb+\@tempdimc\relax
+          \vskip\dimexpr\@tempdima-\@tempdimb+\ualetterfoldclearance\relax
+        \fi
+      \fi
+    \fi
+  \fi}
+\newcommand\ua@asideoverruns{%
+  \ClassWarning{ua-letter}{%
+    The aside reaches \ua@mm{\dimexpr\ua@asidetopy+\ua@asideht
+      -\ua@headerbottom\relax} past the header,
+    \MessageBreak so it runs over the body of the letter. Shorten it,
+    \MessageBreak or set \string\ualetterasidewidth\space wider so it
+    \MessageBreak takes fewer lines}}
+\newcommand\ua@pastfold{%
+  \ClassWarning{ua-letter}{%
+    The date and reference fields reach \ua@mm{\dimexpr\@tempdimb-\@tempdima
+      \relax} past the
+    \MessageBreak first fold at \ua@mm\@tempdima, so the subject cannot be
+    \MessageBreak put below it. Shorten the address field, raise
+    \MessageBreak \string\ualetterwindowtop, or set foldsafe=false}}
+\ExplSyntaxOn
+\cs_new:Npn \ua_first_fold: { \clist_item:en { \ua@foldmarklist } {1} }
+\cs_new_eq:NN \ua@firstfold \ua_first_fold:
+\ExplSyntaxOff
+%    \end{macrocode}
+% \end{macro}
+%
+%    \begin{macrocode}
+\newcommand\ua@subjectline{%
+  \ifx\ua@subject\@empty\else
+    \ua@flat[title={Subject}]{H1}{\textbf{\ua@subject}}%
+    \par\vspace{\baselineskip}%
+  \fi}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\closing}
+% \begin{macro}{\ua@signatureblock}
+%
+% \cs{closing} closes the sectioning first, which is the whole reason it does
+% anything before \cs{medskip}.
+% A \cs{section} in the body leaves its \texttt{Sect} element open until the
+% next one or until the end of the document, so without this the closing, the
+% signature and the enclosures all end up \emph{inside} the last section of the
+% letter --- a reader navigating by section finds the signature filed under
+% \emph{Recommendations}.
+% \cs{UseTaggingSocket}\texttt{\{sec/end\}\{-10\}} is what \cs{frontmatter} and
+% \cs{appendix} use for the same purpose; the level $-10$ closes every open
+% level rather than one.
+% Nothing on the page moves, and nothing in the log mentions it, which is why
+% \texttt{examples/continuation} asserts the nesting.
+%    \begin{macrocode}
+\newcommand\closing[1]{%
+  \par
+  \ifua@tagging\UseTaggingSocket{sec/end}{-10}\fi
+  \medskip
+  \ua@block[title={Closing}]{Div}{%
+    \ua@flat{P}{#1}%
+    \ua@signatureblock}%
+  \par\medskip}
+
+\newcommand\ua@signatureblock{%
+  \ifx\ua@signaturegraphic\@empty
+    \vspace*{\ualettersignaturegap}%
+  \else
+    \expandafter\ua@signaturegraphic@\ua@signaturegraphic
+  \fi
+  \ifx\ua@signature\@empty\else
+    \ua@block[title={Signatory}]{Div}{%
+      \raggedright\ua@lines{\ua@signature}}%
+  \fi}
+\newcommand\ua@signaturegraphic@[2]{%
+  \par\tagpdfparaOff
+  \noindent\includegraphics[alt={#1},height=\ualettersignaturegap]{#2}%
+  \par\tagpdfparaOn}
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+%
+% \begin{macro}{\encl}
+% \begin{macro}{\cc}
+% \begin{macro}{\ps}
+%    \begin{macrocode}
+\newcommand\encl[1]{%
+  \ua@labelledlist{Enclosures}{\ua@lbl@encl}{#1}\par\medskip}
+\newcommand\cc[1]{%
+  \ua@labelledlist{Copies}{\ua@lbl@cc}{#1}\par\medskip}
+\newcommand\ps[1]{%
+  \ua@block[title={Postscript}]{Div}{\ua@flat{P}{\ua@lbl@ps\ #1}}\par\medskip}
+%    \end{macrocode}
+% \end{macro}
+% \end{macro}
+% \end{macro}
+%
+%    \begin{macrocode}
+\endinput
+%</class>
+%    \end{macrocode}
+%
+% \Finale
+\endinput

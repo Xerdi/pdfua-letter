@@ -1,0 +1,14 @@
+% Negative case: no \DocumentMetadata at all.
+%
+% This is the failure the class exists to make loud. Without the metadata line
+% the letter compiles, looks right and carries no structure tree whatsoever --
+% and a conformance claim made about it would be about a file that never had a
+% chance of holding it.
+\documentclass{ua-letter}
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{A letter with no metadata line}
+\begin{document}
+\opening{Dear reader,}
+This document should not have compiled cleanly.
+\closing{Kind regards,}
+\end{document}

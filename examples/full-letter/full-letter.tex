@@ -1,0 +1,48 @@
+% A complete letter: every part of the furniture the class knows about, so the
+% structure report has something to assert against.  The values are invented.
+\DocumentMetadata{
+    lang=en,
+    pdfversion=2.0,
+    pdfstandard=ua-2,
+    tagging=on
+}
+\documentclass[a4paper,11pt,foldmarks,proof]{ua-letter}
+
+% A 45mm window at 45mm from the top ends at 90mm, and the DIN fold is at 105.
+% That leaves 15mm for the date line and the reference fields, and two
+% reference fields do not fit in it -- the class says so, and this letter has
+% two. A 35mm window is what a real envelope turned out to have (see
+% examples/envelope), and it is what makes the arithmetic work out here.
+\setlength\ualetterwindowheight{35mm}
+
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede\\Netherlands}
+\sendercontact{+31 6 0000 0000\\post@example.org}
+
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
+\place{Enschede}
+\date{22 September 2026}
+\yourref{AC/2026/118}
+\ourref{2026-0042}
+\subject{Renewal of the maintenance agreement}
+\signature{E. Nijenhuis\\Director}
+
+\begin{document}
+\opening{Dear Ms Example,}
+
+The maintenance agreement we signed last year runs to the end of this
+quarter. We would like to renew it on the same terms for another twelve
+months, with the price list attached to this letter.
+
+Nothing in the scope of the work changes. The response times, the covered
+systems and the escalation path stay as they are in the current annex.
+
+If the terms are acceptable, the enclosed draft needs only a signature; we
+will counter-sign and return a copy within a week.
+
+\closing{Kind regards,}
+\encl{Draft agreement\\Price list 2027}
+\cc{Finance department}
+\ps{The price list supersedes the one sent in March.}
+\end{document}

@@ -1,0 +1,136 @@
+% Assertion helpers.
+%
+% A \GenericError sets a nonzero exit status even under
+% --interaction=nonstopmode, so an assertion that fails here fails the build.
+% That is why the checking lives in the document rather than in a script that
+% reads the PDF afterwards: there is no tool to be missing, and no way to run
+% the example without running the check.
+\makeatletter
+
+% \uaassertdimen{<what>}{<dimen>}{<expected>}
+\newcommand\uaassertdimen[3]{%
+    \ifdim#2=#3\relax
+        \typeout{UA-CHECK PASS: #1 is \the#2}%
+    \else
+        \typeout{UA-CHECK FAIL: #1 is \the#2, expected #3}%
+        \GenericError{}{UA-CHECK FAIL: #1 is \the#2, expected #3}{}{}%
+    \fi
+}
+
+% \uaassertdimennear{<what>}{<dimen>}{<expected>}{<tolerance>}
+% For a dimension the class worked out rather than one it was handed. TeX
+% converts mm to scaled points with rounding, so 52mm-11mm is not bit-identical
+% to 41mm, and \ifdim= on such a value tests the rounding rather than the
+% class. The tolerance says how much of the answer is actually being asserted.
+\newcommand\uaassertdimennear[4]{%
+    \dimen@=#2\relax \advance\dimen@-#3\relax
+    \ifdim\dimen@<\z@ \dimen@=-\dimen@ \fi
+    \ifdim\dimen@<#4\relax
+        \typeout{UA-CHECK PASS: #1 is \the#2 (#3 within #4)}%
+    \else
+        \typeout{UA-CHECK FAIL: #1 is \the#2, expected #3 within #4}%
+        \GenericError{}{UA-CHECK FAIL: #1 is \the#2, expected #3}{}{}%
+    \fi
+}
+
+% \uaassertfontsize{<expected, in pt without the unit>}
+% Compared as a dimension, not as an integer: the 11pt option yields 10.95.
+\newcommand\uaassertfontsize[1]{%
+    \ifdim\f@size pt=#1pt\relax
+        \typeout{UA-CHECK PASS: font size is \f@size}%
+    \else
+        \typeout{UA-CHECK FAIL: font size is \f@size, expected #1}%
+        \GenericError{}{UA-CHECK FAIL: font size is \f@size, expected #1}{}{}%
+    \fi
+}
+
+% \uaassertswitch{<what>}{<\ifua@... switch>}{true|false}
+\newcommand\uaassertswitch[3]{%
+    \def\ua@expected{#3}\def\ua@true{true}%
+    #2\def\ua@actual{true}\else\def\ua@actual{false}\fi
+    \ifx\ua@actual\ua@expected
+        \typeout{UA-CHECK PASS: #1 is \ua@actual}%
+    \else
+        \typeout{UA-CHECK FAIL: #1 is \ua@actual, expected #3}%
+        \GenericError{}{UA-CHECK FAIL: #1 is \ua@actual, expected #3}{}{}%
+    \fi
+}
+
+% \uaassertmacro{<what>}{<macro>}{<expected text>}
+% Compared after one expansion of each side, so that a list built from an
+% option and a list written here are compared as text rather than as tokens.
+\newcommand\uaassertmacro[3]{%
+    \edef\ua@actual{#2}\edef\ua@expected{#3}%
+    \ifx\ua@actual\ua@expected
+        \typeout{UA-CHECK PASS: #1 is \ua@actual}%
+    \else
+        \typeout{UA-CHECK FAIL: #1 is \ua@actual, expected \ua@expected}%
+        \GenericError{}{UA-CHECK FAIL: #1 is \ua@actual, expected \ua@expected}{}{}%
+    \fi
+}
+
+\newcommand\uaassertAfour{%
+    \uaassertdimen{paper width}{\paperwidth}{210mm}%
+    \uaassertdimen{paper height}{\paperheight}{297mm}%
+}
+
+\makeatother
+
+% \uaassertkixinvariant
+% Every character of a Royal Mail 4-state code is four bars with exactly two
+% reaching up (ascender or full) and exactly two reaching down (descender or
+% full). Asserted over the whole table, so that a typo in it is caught by the
+% code's own design rather than by a second copy of the same table.
+\ExplSyntaxOn
+\int_new:N \l__ua_bad_int
+\int_new:N \l__ua_up_int
+\int_new:N \l__ua_down_int
+\newcommand\uaassertkixinvariant
+  {
+    \int_zero:N \l__ua_bad_int
+    \prop_map_inline:Nn \g__ua_kix_prop
+      {
+        \int_zero:N \l__ua_up_int
+        \int_zero:N \l__ua_down_int
+        \str_map_inline:nn {##2}
+          {
+            \str_if_in:nnT { ul } {####1} { \int_incr:N \l__ua_up_int }
+            \str_if_in:nnT { dl } {####1} { \int_incr:N \l__ua_down_int }
+          }
+        \bool_lazy_and:nnF
+          { \int_compare_p:nNn \l__ua_up_int = 2 }
+          { \int_compare_p:nNn \l__ua_down_int = 2 }
+          {
+            \int_incr:N \l__ua_bad_int
+            \typeout{ UA-CHECK~FAIL:~KIX~##1~is~##2,~
+              \int_use:N \l__ua_up_int \c_space_tl up~and~
+              \int_use:N \l__ua_down_int \c_space_tl down,~expected~2~and~2 }
+            \GenericError{}{ UA-CHECK~FAIL:~KIX~##1~is~##2 }{}{}
+          }
+      }
+    \int_compare:nNnT \l__ua_bad_int = 0
+      {
+        \typeout{ UA-CHECK~PASS:~all~\prop_count:N \g__ua_kix_prop \c_space_tl
+          KIX~characters~are~two~up~and~two~down }
+      }
+  }
+\ExplSyntaxOff
+
+% \uaassertkixbars{<expected pattern>}
+% The bars the class actually drew, in its own recording. Kept here rather than
+% written with \uaassertmacro because the recording lives in an expl3 name and
+% a document cannot spell one without \ExplSyntaxOn.
+\ExplSyntaxOn
+\str_new:N \l__ua_bars_str
+\newcommand\uaassertkixbars[1]
+  {
+    \str_set:Ne \l__ua_bars_str { \g__ua_kix_pattern_tl }
+    \str_if_eq:VnTF \l__ua_bars_str {#1}
+      { \typeout{ UA-CHECK~PASS:~KIX~bars~are~\str_use:N \l__ua_bars_str } }
+      {
+        \typeout{ UA-CHECK~FAIL:~KIX~bars~are~\str_use:N \l__ua_bars_str,~
+          expected~#1 }
+        \GenericError{}{ UA-CHECK~FAIL:~KIX~bars~differ~from~the~encoding }{}{}
+      }
+  }
+\ExplSyntaxOff

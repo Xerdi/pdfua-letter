@@ -1,0 +1,20 @@
+% An address field that does not fit, and has to say so.
+%
+% Eight address lines plus a return address, a rule and a barcode come to more
+% than 45 mm. This is the negative case: without it the measurement in the
+% class could stop working and every letter would still look right.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass{ua-letter}
+
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme Holding B.V.\\Group Procurement\\Contract Administration\\
+           Attn. A. Example\\Anna van Buerenplein 1\\Postbus 1234\\
+           2595 DA Den Haag\\Netherlands}
+\kixcode{2595DA1}
+\subject{An address field that does not fit}
+
+\begin{document}
+\opening{Dear reader,}
+This address field reaches past the window.
+\closing{Kind regards,}
+\end{document}

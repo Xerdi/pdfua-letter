@@ -1,0 +1,44 @@
+% The layout proof, for an envelope with the window on the right.
+%
+% The window takes the right-hand column, so the whole left-hand one is free:
+% the sender goes at the top of it and the aside follows underneath, to the
+% left of the addressee. That the aside starts below the sender rather than
+% level with it is the one thing that changes -- it is level with it only when
+% the two are in different columns, which is what the default arrangement is.
+%
+% The class can say the address field is 5.7 mm too tall; it cannot say whether
+% the window it is measuring against is the window on your envelopes. The proof
+% option draws both, with their measurements, so the answer to that is a sheet
+% of paper you hold against an envelope rather than an argument.
+%
+% The window is drawn with its top level with the top of the address field and
+% centred on it. That is the assumption the height check makes, drawn rather
+% than described -- the class does not know where the window on a given
+% envelope is, and a proof sheet that pretended otherwise would be worse than
+% one that says nothing.
+%
+% Everything the option draws is a Page artifact, so this is still a conformant
+% PDF/UA-2 letter. The check below is what says so.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[proof,window=right,foldmarks=thirds]{ua-letter}
+
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede}
+\sendercontact{+31 6 0000 0000\\post@example.org\\www.example.org\\
+              KvK 12345678\\BTW NL001234567B01}
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
+\kixcode{1000AA1}
+\subject{A layout proof, window on the right}
+
+\begin{document}
+\opening{Dear reader,}
+
+Hold this page against the envelope.
+
+If the address sits outside the window, move
+\verb+\ualetterwindowtop+. If the blue box is not the window you
+have, set the two window lengths to the ones you measured.
+
+\closing{Kind regards,}
+\end{document}

@@ -1,0 +1,67 @@
+% A letter that runs over two pages, with a scanned signature.
+%
+% Two things here are invisible in the output and checked rather than assumed.
+% The running head repeats the subject and the page count on every page after
+% the first: as content it would interrupt the letter twice per page, so it is
+% a Pagination artifact and must not appear in the reading order at all. And
+% the signature is a Figure, which is unreachable without /Alt however good the
+% scan is.
+\DocumentMetadata{
+    lang=en,
+    pdfversion=2.0,
+    pdfstandard=ua-2,
+    tagging=on
+}
+\documentclass[proof]{ua-letter}
+
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede}
+\sendercontact{post@example.org}
+
+\recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
+\place{Enschede}
+\date{22 September 2026}
+\subject{Findings of the annual review}
+\signature{E. Nijenhuis\\Director}
+\signaturegraphic[Handwritten signature of E. Nijenhuis]{signature}
+
+\begin{document}
+\opening{Dear Ms Example,}
+
+The annual review of the service has finished and this letter sets out what it
+found. The detail is in the report enclosed with this letter; what follows is
+the summary the contract asks for.
+
+\section{Availability}
+
+The service met its availability target in every month of the year. Two
+incidents exceeded the agreed response time, both in the same week in March,
+and both are covered in section four of the report.
+
+\section{Capacity}
+
+Storage use grew by roughly a third over the year, which is faster than the
+growth the current agreement was sized for. Nothing is at risk this quarter.
+The next renewal should either raise the allocation or move the archive to
+colder storage, and the report puts numbers on both.
+
+\section{Security}
+
+No incident was recorded. The two findings from last year's review are closed:
+the first by the change of authentication route in June, the second by the
+retirement of the last unmanaged host in September.
+
+\section{Recommendations}
+
+Three, in the order the report argues them. Raise the storage allocation
+before the next renewal. Bring the escalation path into line with the one the
+support contract describes, which it has drifted from. And schedule the next
+review a month earlier, so that its findings land before the renewal rather
+than after it.
+
+The rest of the detail, including the measurements behind each of these, is in
+the enclosed report.
+
+\closing{Kind regards,}
+\encl{Annual review report 2026}
+\end{document}

@@ -1,0 +1,21 @@
+% The class's own keys and article's options in one list. Each kind has to
+% reach the place that understands it: nothing may be consumed by the wrong
+% one and nothing may be dropped.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[a4paper,12pt,window=false,foldmarks,caps=false,proof]{ua-letter}
+\input{ua-assert}
+\makeatletter
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{Class keys beside article options}
+\begin{document}
+\uaassertAfour
+\uaassertfontsize{12}
+\uaassertswitch{window}{\ifua@window}{false}
+\uaassertswitch{window on the right}{\ifua@windowright}{false}
+\uaassertswitch{foldmarks}{\ifua@foldmarks}{true}
+\uaassertswitch{caps}{\ifua@caps}{false}
+\uaassertswitch{strict}{\ifua@strict}{true}
+\opening{Dear reader,}
+Both kinds of option arrived where they belong.
+\closing{Kind regards,}
+\end{document}

@@ -1,0 +1,50 @@
+% An envelope measured with a ruler.
+%
+% A window envelope for an A4 folded in three: 219 x 110 mm, window 35 mm
+% tall starting 52 mm from the top edge and 18 mm from the left. The window
+% width is not given here because it was not measured; the class keeps its
+% default and the proof sheet is what settles it.
+%
+% \ualetterenvelope does the one piece of arithmetic that is easy to get wrong
+% by hand: an A4 folded in three leaves a 99 mm panel, the envelope is 110 mm,
+% so a letter resting on the bottom sits 11 mm below the envelope's top edge --
+% and the window therefore shows the page from 41 mm to 76 mm down.
+%
+% That it lands within a few millimetres of the DIN 5008 convention of 45 mm is
+% the check on the model rather than a coincidence.
+%
+% The aside carries the sort of thing a Dutch letterhead carries, and it does
+% not compete with the window for room: it is the column beside it, drawn as an
+% overlay, so it can be as long as it likes while the address field stays the
+% 0.4 mm inside a 35 mm window that this envelope leaves it.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[proof,foldmarks=thirds]{ua-letter}
+\input{ua-assert}
+
+\ualetterenvelope{
+    height        = 110mm,
+    window-top    = 52mm,
+    window-height = 35mm,
+}
+
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede}
+\sendercontact{+31 6 0000 0000\\post@example.org\\www.example.org\\
+              KvK 12345678\\BTW NL001234567B01\\
+              IBAN NL00 BANK 0123 4567 89\\
+              Open ma--vr 9.00--17.00}
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
+\kixcode{1000AA1}
+\subject{An envelope measured with a ruler}
+
+\begin{document}
+% 52mm from the envelope top, less 11mm of slack.
+\uaassertdimennear{window top}{\ualetterwindowtop}{41mm}{0.05mm}
+\uaassertdimen{window height}{\ualetterwindowheight}{35mm}
+\opening{Dear reader,}
+
+Fold this in three, put it in the envelope, and look.
+
+\closing{Kind regards,}
+\end{document}

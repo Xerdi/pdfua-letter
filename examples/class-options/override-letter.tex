@@ -1,0 +1,16 @@
+% The case that keeps the fix honest: A4 is a default, not a hardcode. This
+% document asks for US Letter and 12pt, and both have to win over the baseline
+% the class passed first.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[letterpaper,12pt,proof]{ua-letter}
+\input{ua-assert}
+\recipient{Acme Inc.\\PO Box 1\\Springfield}
+\subject{Paper size named by the document}
+\begin{document}
+\uaassertdimen{paper width}{\paperwidth}{8.5in}
+\uaassertdimen{paper height}{\paperheight}{11in}
+\uaassertfontsize{12}
+\opening{Dear reader,}
+A letter that names US Letter gets US Letter.
+\closing{Kind regards,}
+\end{document}

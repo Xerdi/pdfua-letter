@@ -1,0 +1,21 @@
+% The smallest letter the class will typeset.
+%
+% Four declarations and a body. Everything else -- the structure tree, the
+% reading order, the title in the metadata, the page style -- follows from
+% them. This example has no Makefile on purpose: it is the one that proves the
+% plain compile path still works, and `make test' falls back to compiling any
+% example that brings no check of its own.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[proof]{ua-letter}
+
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{A letter with nothing in it}
+\signature{E. Nijenhuis}
+
+\begin{document}
+\opening{Dear reader,}
+
+This is the whole letter.
+
+\closing{Kind regards,}
+\end{document}
