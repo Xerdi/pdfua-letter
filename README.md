@@ -280,11 +280,14 @@ address, rule, addressee and KIX code together — and warns, in millimetres,
 when it is taller than the window:
 
 ```
-Class pdfua-letter Warning: The address field is 50.7mm tall, which is
-(pdfua-letter)              5.7mm
-(pdfua-letter)              more than the envelope window at
-(pdfua-letter)              45mm. Shorten the address, or
-(pdfua-letter)              drop a line from the return address
+Class pdfua-letter Warning: The address field is 47.5mm tall, which is
+(pdfua-letter)              6.5mm
+(pdfua-letter)              more than it has room for: the window is
+(pdfua-letter)              45mm less
+(pdfua-letter)              2mm of margin at each edge.
+(pdfua-letter)              Shorten the address, drop a line from the return
+(pdfua-letter)              address, or lower \pdfualetterwindowinset on input
+line 17.
 ```
 
 That is a necessary condition, not a sufficient one — where the window sits

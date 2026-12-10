@@ -27,6 +27,10 @@
 \makeatletter
 \renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{3.2em}}
 \makeatother
+% The class's own commands are long, unbreakable typewriter words, and a
+% line that ends on one has nowhere to go but the margin.  Extra stretch lets
+% TeX move the word down instead.
+\setlength\emergencystretch{3em}
 
 % The manual states a version and the class states a version.  They are two
 % places, so `make version-check' compares them rather than trusting them.
@@ -804,9 +808,14 @@
 % rectangle on the sheet the class did not choose, and the one the header is
 % deliberately not measured against.
 %
-% The colours are \cs{pdfualetterlayoutframecolor},
-% \cs{pdfualetterlayoutwindowcolor}, \cs{pdfualetterlayoutfieldcolor},
-% \cs{pdfualetterlayoutheadcolor} and \cs{pdfualetterlayoutasidecolor}.
+% The colours are:
+% \begin{itemize}\setlength\itemsep{0pt}\setlength\parskip{0pt}
+% \item \cs{pdfualetterlayoutframecolor}
+% \item \cs{pdfualetterlayoutwindowcolor}
+% \item \cs{pdfualetterlayoutfieldcolor}
+% \item \cs{pdfualetterlayoutheadcolor}
+% \item \cs{pdfualetterlayoutasidecolor}
+% \end{itemize}
 %
 % The class can tell you the address field is 3.7\,mm too tall.
 % It cannot tell you whether the window it measured against is the window on
@@ -1227,7 +1236,8 @@
         \ClassError{pdfua-letter}
           { Unknown~foldmarks~value~`#1' }
           { Use~din,~thirds,~half~or~false,~or~give~the~distances~from~the
-            \MessageBreak top~edge~with~\string\pdfualetterfoldmarks{99mm,198mm}. }
+            \MessageBreak top~edge~with~
+            \string\pdfualetterfoldmarks{99mm,198mm}. }
       }
   }
 \cs_new_eq:NN \ua@setfoldmarks \ua_set_foldmarks:n
@@ -1411,7 +1421,8 @@
 % once per list, and passes with it.
 %
 %    \begin{macrocode}
-\tagpdfsetup{newattribute={pdfualetter-desc-list}{/O /List /ListNumbering /Description}}
+\tagpdfsetup{newattribute=%
+  {pdfualetter-desc-list}{/O /List /ListNumbering /Description}}
 %    \end{macrocode}
 %
 % \subsection{Heading levels}
@@ -2272,7 +2283,8 @@
       {\pdfualetterwindowwidth}{\pdfualetterwindowheight}%
     \ua@layoutlabel{\ua@dimv}
       {\dimexpr\ua@dimy+\pdfualetterwindowheight+3.5mm\relax}
-      {window \ua@mm\pdfualetterwindowwidth\ \texttimes \ua@mm\pdfualetterwindowheight}%
+      {window \ua@mm\pdfualetterwindowwidth\ \texttimes
+        \ua@mm\pdfualetterwindowheight}%
   \endgroup
   \fi
 %    \end{macrocode}
@@ -2343,7 +2355,8 @@
         {\ua@artifact[page]{\rule{\dimexpr\paperwidth-\ua@dimx-\ua@fieldwidth
            \relax}{\pdfualetterlayoutrule}}}%
       \ua@layoutlabel{\dimexpr\ua@dimx+\ua@fieldwidth+1.5mm\relax}
-        {\dimexpr\pdfualetterwindowtop-1.2mm\relax}{top \ua@mm\pdfualetterwindowtop}%
+        {\dimexpr\pdfualetterwindowtop-1.2mm\relax}%
+        {top \ua@mm\pdfualetterwindowtop}%
     \else
       \put(0pt,-\pdfualetterwindowtop)
         {\ua@artifact[page]{\rule{\ua@dimx}{\pdfualetterlayoutrule}}}%
@@ -2733,8 +2746,9 @@
 % touching \cs{geometry} and without anything on the page being positioned by
 % hand.
 %
-% The shift is relative to the enclosing zone, which starts at
-% \cs{pdfualetterheaderleft}, so that is subtracted back off.
+% The shift is relative to the enclosing zone.
+% That zone starts at \cs{pdfualetterheaderleft}, so that is subtracted
+% back off.
 %    \begin{macrocode}
   \ifua@windowright
     \ua@asidex=\dimexpr\ua@asidem-\pdfualetterheaderleft\relax
