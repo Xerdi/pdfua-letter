@@ -5,7 +5,7 @@
 % right up to the moment the letter is in the envelope and the address is not
 % in the window. So the class measures the field and this asserts the silence.
 \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-\documentclass{ua-letter}
+\documentclass{pdfua-letter}
 \input{ua-assert}
 
 \sendername{Example Works}
@@ -16,8 +16,8 @@
 \subject{An address field that fits}
 
 \begin{document}
-\uaassertdimen{window width}{\ualetterwindowwidth}{90mm}
-\uaassertdimen{window height}{\ualetterwindowheight}{45mm}
+\uaassertdimen{window width}{\pdfualetterwindowwidth}{90mm}
+\uaassertdimen{window height}{\pdfualetterwindowheight}{45mm}
 \opening{Dear reader,}
 This address field is inside the window.
 \closing{Kind regards,}

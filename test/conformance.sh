@@ -30,7 +30,7 @@ VERAPDF_IMAGE=${VERAPDF_IMAGE:-verapdf/cli@sha256:d5ee329657cf9bc4b2400392dd54c7
 CONFORMANCE_TABLE=${CONFORMANCE_TABLE:-$HERE/conformance.tex}
 
 TAGGED='tagging=on'
-LENIENT='\PassOptionsToClass{strict=false}{ua-letter}'
+LENIENT='\PassOptionsToClass{strict=false}{pdfua-letter}'
 
 # name | \DocumentMetadata options | flavour:expectation,... | preamble
 #
@@ -57,7 +57,7 @@ untagged|lang=en,pdfversion=2.0|ua2:fail|$LENIENT
 # itself.  The hash travels with the table, so staleness can be established
 # without a validator and without building anything.
 inputs_hash() {
-    LC_ALL=C cat "$PROJECT"/src/ua-letter.dtx "$PROJECT"/src/ua-letter.ins \
+    LC_ALL=C cat "$PROJECT"/src/pdfua-letter.dtx "$PROJECT"/src/pdfua-letter.ins \
                  "$HERE"/conformance-letter.tex "$HERE"/conformance.sh 2>/dev/null |
     sha256sum | cut -d' ' -f1
 }

@@ -1,7 +1,7 @@
 % The aside run out to 5 mm from the paper's edge, which is about as far as
 % most printers will put ink.
 %
-% \ualetterasidemargin is measured from the paper and not from the header
+% \pdfualetterasidemargin is measured from the paper and not from the header
 % frame, so this needs no \geometry of its own, no separate margins for the
 % first page, and nothing positioned by hand. The Makefile reads the column's
 % left edge back out of the shipped PDF and checks it against the paper width,
@@ -9,7 +9,7 @@
 %
 % What reaches the edge is the column, not necessarily the ink: the aside is
 % set ragged-right, so a 55 mm column whose longest line is shorter stops short
-% of its own right edge. Narrow the column, or set \ualetterasidealign to
+% of its own right edge. Narrow the column, or set \pdfualetterasidealign to
 % \raggedleft, if it is the ink that has to reach.
 %
 % The class can say the address field is 5.7 mm too tall; it cannot say whether
@@ -47,12 +47,12 @@
 % Everything the option draws is a Page artifact, so this is still a conformant
 % PDF/UA-2 letter. The check below is what says so.
 \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-\documentclass[proof,foldmarks=thirds]{ua-letter}
+\documentclass[proof,foldmarks=thirds]{pdfua-letter}
 
 \sendername{Example Works}
 \senderaddress{Straatweg 1\\7500 AA Enschede}
-\setlength\ualetterasidewidth{55mm}
-\setlength\ualetterasidemargin{5mm}
+\setlength\pdfualetterasidewidth{55mm}
+\setlength\pdfualetterasidemargin{5mm}
 \sendercontact{+31 6 0000 0000\\post@example.org\\www.example.org\\
               [\bigskipamount]\textbf{KvK}\\12345678\\
               [\bigskipamount]\textbf{BTW}\\NL001234567B01\\

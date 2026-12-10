@@ -15,10 +15,10 @@
 % -- so the subject stays where it falls, and a rule stated as "the subject
 % goes below the first fold" would have pushed it past the middle of the page.
 \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-\documentclass[proof,foldmarks=half]{ua-letter}
+\documentclass[proof,foldmarks=half]{pdfua-letter}
 \input{ua-assert}
 
-\ualetterenvelope{
+\pdfualetterenvelope{
     height        = 161mm,
     window-top    = 56mm,
     window-height = 45mm,
@@ -38,9 +38,9 @@
 
 \begin{document}
 % 56mm from the envelope top, less 12.5mm of slack.
-\uaassertdimennear{window top}{\ualetterwindowtop}{43.5mm}{0.05mm}
-\uaassertdimen{window height}{\ualetterwindowheight}{45mm}
-\uaassertdimen{window width}{\ualetterwindowwidth}{110mm}
+\uaassertdimennear{window top}{\pdfualetterwindowtop}{43.5mm}{0.05mm}
+\uaassertdimen{window height}{\pdfualetterwindowheight}{45mm}
+\uaassertdimen{window width}{\pdfualetterwindowwidth}{110mm}
 \opening{Dear reader,}
 
 Fold this in two, put it in the envelope, and look.

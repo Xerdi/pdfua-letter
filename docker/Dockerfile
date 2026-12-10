@@ -1,4 +1,4 @@
-# Test image for ua-letter: veraPDF with a minimal TeX Live on top.
+# Test image for pdfua-letter: veraPDF with a minimal TeX Live on top.
 #
 # It is built FROM the veraPDF image the conformance matrix is measured with,
 # pinned by the same digest, so a matrix measured in here is the same

@@ -35,11 +35,11 @@
 % Everything the option draws is a Page artifact, so this is still a conformant
 % PDF/UA-2 letter. The check below is what says so.
 \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-\documentclass[proof,foldmarks=thirds]{ua-letter}
+\documentclass[proof,foldmarks=thirds]{pdfua-letter}
 
 \sendername{Example Works}
 \senderaddress{Straatweg 1\\7500 AA Enschede}
-\setlength\ualetterasidewidth{55mm}
+\setlength\pdfualetterasidewidth{55mm}
 \sendercontact{+31 6 0000 0000\\post@example.org\\www.example.org\\
               [\bigskipamount]\textbf{KvK}\\12345678\\
               [\bigskipamount]\textbf{BTW}\\NL001234567B01\\
@@ -57,7 +57,7 @@
 Hold this page against the envelope.
 
 If the address sits outside the window, move
-\verb+\ualetterwindowtop+. If the blue box is not the window you
+\verb+\pdfualetterwindowtop+. If the blue box is not the window you
 have, set the two window lengths to the ones you measured.
 
 \closing{Kind regards,}

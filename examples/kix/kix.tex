@@ -13,14 +13,14 @@
 % pst-barcode.pro rather than from this class -- so a transcription error would
 % have had to happen twice, in two directions, to survive both.
 \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-\documentclass[proof]{ua-letter}
+\documentclass[proof]{pdfua-letter}
 \input{ua-assert}
 \makeatletter
 
 \sendername{Example Works}
-\senderaddress{Heyendaalseweg 127\\6525 AJ Nijmegen}
-\returnaddress{Heyendaalseweg 127, 6525 AJ Nijmegen}
-\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\senderaddress{Postbus 1\\1000 AA Amsterdam}
+\returnaddress{Postbus 1, 1000 AA Amsterdam}
+\recipient{Acme B.V.\\Heyendaalseweg 127\\6525 AJ Nijmegen}
 \subject{A letter with a KIX code}
 \kixcode{6525AJ127XE2X08}
 
@@ -28,7 +28,7 @@
 \uaassertkixinvariant
 \opening{Dear reader,}
 
-The barcode under the address is the KIX code for this letter's return
+The barcode under the address is the KIX code for the recipient's
 address, drawn as rules and marked as a Page artifact.
 
 \closing{Kind regards,}

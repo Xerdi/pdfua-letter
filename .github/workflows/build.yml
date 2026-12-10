@@ -105,10 +105,10 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: ua-letter
+          name: pdfua-letter
           path: |
-            ua-letter-*.tar.gz
-            doc/ua-letter.pdf
+            pdfua-letter-*.tar.gz
+            doc/pdfua-letter.pdf
 
       - if: failure()
         uses: actions/upload-artifact@v7

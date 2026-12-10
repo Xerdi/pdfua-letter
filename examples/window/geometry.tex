@@ -41,12 +41,12 @@
 % Everything the option draws is a Page artifact, so this is still a conformant
 % PDF/UA-2 letter. The check below is what says so.
 \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-\documentclass[proof,foldmarks=thirds]{ua-letter}
+\documentclass[proof,foldmarks=thirds]{pdfua-letter}
 \geometry{left=30mm,right=30mm,top=35mm}
 
 \sendername{Example Works}
 \senderaddress{Straatweg 1\\7500 AA Enschede}
-\setlength\ualetterasidewidth{55mm}
+\setlength\pdfualetterasidewidth{55mm}
 \sendercontact{+31 6 0000 0000\\post@example.org\\www.example.org\\
               [\bigskipamount]\textbf{KvK}\\12345678\\
               [\bigskipamount]\textbf{BTW}\\NL001234567B01\\
@@ -75,7 +75,7 @@ from its first is a letter nobody proof-reads twice.
 
 The header belongs to the opening and nothing else. It is set once, inside
 \verb+\opening+, in a zone whose height is computed from
-\verb+\ualetterwindowtop+; what follows it is ordinary vertical material in an
+\verb+\pdfualetterwindowtop+; what follows it is ordinary vertical material in an
 ordinary text block. So the page that comes after the break is a plain page
 with the margins the document asked for, with the running head and the page
 number the class puts on every page after the first.

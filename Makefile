@@ -1,7 +1,7 @@
-# ua-letter -- a letter class that targets PDF/UA-2.
+# pdfua-letter -- a letter class that targets PDF/UA-2.
 #
-#   make generate    write tex/ua-letter.cls from src/ua-letter.dtx
-#   make doc         build doc/ua-letter.pdf (the class manual)
+#   make generate    write tex/pdfua-letter.cls from src/pdfua-letter.dtx
+#   make doc         build doc/pdfua-letter.pdf (the class manual)
 #   make test        compile every example and run its check
 #   make conformance validate the matrix with veraPDF (needs docker)
 #   make package     a CTAN tarball
@@ -15,9 +15,9 @@
 # skipped, and the whole point of this class is that what it delivers is
 # invisible in the output.
 
-PROJECT   := ua-letter
+PROJECT   := pdfua-letter
 PROJECT_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
-VERSION   := $(shell git describe --tags --always 2>/dev/null || echo v0.1.0)
+VERSION   := $(shell git describe --tags --always 2>/dev/null || echo v0.1.1)
 TAR_BALL  := $(PROJECT)-$(VERSION).tar.gz
 
 CLASS     := tex/$(PROJECT).cls
@@ -118,7 +118,7 @@ $(TAR_BALL): doc
 # docker/texlive.packages is all it takes to get a new image; an image that
 # exists is not rebuilt.  DOCKER_TARGETS is what runs in it.
 DOCKER_TAG     := $(shell cat docker/* | sha256sum | cut -c1-12)
-DOCKER_IMAGE   ?= ua-letter-test:$(DOCKER_TAG)
+DOCKER_IMAGE   ?= pdfua-letter-test:$(DOCKER_TAG)
 DOCKER_TARGETS ?= test conformance-check doc
 TL_REPOSITORY  ?= https://mirror.ctan.org/systems/texlive/tlnet
 

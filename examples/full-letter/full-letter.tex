@@ -6,14 +6,14 @@
     pdfstandard=ua-2,
     tagging=on
 }
-\documentclass[a4paper,11pt,foldmarks,proof]{ua-letter}
+\documentclass[a4paper,11pt,foldmarks,proof]{pdfua-letter}
 
 % A 45mm window at 45mm from the top ends at 90mm, and the DIN fold is at 105.
 % That leaves 15mm for the date line and the reference fields, and two
 % reference fields do not fit in it -- the class says so, and this letter has
 % two. A 35mm window is what a real envelope turned out to have (see
 % examples/envelope), and it is what makes the arithmetic work out here.
-\setlength\ualetterwindowheight{35mm}
+\setlength\pdfualetterwindowheight{35mm}
 
 \sendername{Example Works}
 \senderaddress{Straatweg 1\\7500 AA Enschede\\Netherlands}

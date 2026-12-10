@@ -1,13 +1,13 @@
-# ua-letter
+# pdfua-letter
 
 A LaTeX document class for business letters whose target conformance is
 **PDF/UA-2** (ISO 14289-2:2024).
 
-Source, examples and test suite: <https://github.com/Xerdi/ua-letter>
+Source, examples and test suite: <https://github.com/Xerdi/pdfua-letter>
 
 ```latex
 \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-\documentclass{ua-letter}
+\documentclass{pdfua-letter}
 
 \sendername{Example Works}
 \senderaddress{Straatweg 1\\7500 AA Enschede}
@@ -37,7 +37,7 @@ envelope rather than for a reader. None of that reaches the structure tree on
 its own: a tagged PDF records the order in which structure elements were
 opened, not the order in which ink landed on the page.
 
-`ua-letter` emits the letter's furniture — sender block, return address,
+`pdfua-letter` emits the letter's furniture — sender block, return address,
 recipient address, date line, reference fields, subject, salutation, closing,
 signature, enclosures — as named structure elements in reading order, and
 refuses to typeset a letter whose document cannot carry the claim.
@@ -61,7 +61,7 @@ this class exists to avoid.
 ## What it refuses
 
 Tagging is turned on by `\DocumentMetadata`, which has to be the first line of
-the file and is therefore out of reach of any class. `ua-letter` checks that
+the file and is therefore out of reach of any class. `pdfua-letter` checks that
 you wrote it and stops if you did not. It also stops when the document has no
 title, because PDF/UA-2 requires a `dc:title` in the XMP metadata and a letter
 has no `\maketitle` to supply one — it fills that from `\subject`.
@@ -86,14 +86,14 @@ Where a letter folds is a property of the envelope, not of the letter, so
 leaves panels of 105/105/87 mm, `thirds` three of 99 mm. A 105 mm panel fits a
 C5/6 with room to spare and an EA5/6 with 5 mm — which is the difference
 between a letter that slides in and one the post room fights with.
-`\ualetterfoldmarks{100mm,200mm}` takes the distances directly.
+`\pdfualetterfoldmarks{100mm,200mm}` takes the distances directly.
 
 ### A fixed header, a free body
 
 The header — topmatter, window, aside, date line — is measured from the paper
-and not from the text block: `\ualetterheaderleft` (25 mm),
-`\ualetterheaderright` (20 mm), `\ualetterheadertop` (20 mm) and
-`\ualetterheaderwidth` (the paper less the first two).
+and not from the text block: `\pdfualetterheaderleft` (25 mm),
+`\pdfualetterheaderright` (20 mm), `\pdfualetterheadertop` (20 mm) and
+`\pdfualetterheaderwidth` (the paper less the first two).
 
 Those are the class's own `geometry` margins, so a letter that leaves
 `geometry` alone has a header and a body that line up exactly. Being measured
@@ -114,13 +114,13 @@ on each.
 ### The envelope window
 
 ```latex
-\documentclass[proof]{ua-letter}
+\documentclass[proof]{pdfua-letter}
 ```
 
 draws six boxes with their measurements beside them — the envelope window in
 blue, the address field inside it in red, the topmatter in green, the aside in
 orange, a grey frame around the whole header and a paler one around the text
-block `geometry` gave the body — plus a tick at `\ualetterwindowtop`. The last
+block `geometry` gave the body — plus a tick at `\pdfualetterwindowtop`. The last
 is the one rectangle on the sheet the class did not choose, and the one the
 header is deliberately not measured against.
 
@@ -141,7 +141,7 @@ is a `Page` artifact, so the proof is still a conformant PDF/UA-2 letter and
 
 `window=left` (the default), `window=right` or `window=false`. It says where
 the address sits and what it is measured against, not how wide an address is:
-the field is `\ualetteraddresswidth` either way, because a letter that is not
+the field is `\pdfualetteraddresswidth` either way, because a letter that is not
 going in a window envelope still has a four-line address and no reason to set
 it across the whole text width. Dutch window
 envelopes come both ways round, and a letter built for the wrong side looks
@@ -151,7 +151,7 @@ sheet for each.
 ### A brand mark
 
 ```latex
-\ualetterlogo[Example Works logo]{logo}
+\pdfualetterlogo[Example Works logo]{logo}
 ```
 
 `examples/logo/` uses `example-image-16x10` from the `mwe` package, so it needs
@@ -180,7 +180,7 @@ gives them the full width and starts the aside below them.
 
 The aside is **not** a second column of the letterhead. It is the column beside
 the *window*, running down the side of the page the address does not use — the
-DIN 5008 information block. Its width is what `\ualetterwindowwidth` leaves,
+DIN 5008 information block. Its width is what `\pdfualetterwindowwidth` leaves,
 and the topmatter above the window is the other side of that split.
 `topmatter` chooses where the aside begins, not how wide it is — and so does
 `window`. The aside is level with the topmatter only when the two are in
@@ -191,9 +191,9 @@ and to the left of the addressee.
 
 The aside is set `\raggedright` — left, even when the column is the right-hand
 one. It is a column and not a right-hand margin note: a line too long for
-`\ualetterasidewidth` wraps in it, and a wrapped line set `\raggedleft` is read
+`\pdfualetterasidewidth` wraps in it, and a wrapped line set `\raggedleft` is read
 from a ragged left edge, which is the one edge a reader's eye returns to.
-`\ualetterasidealign` is the knob if you want the block hanging off the right
+`\pdfualetterasidealign` is the knob if you want the block hanging off the right
 margin instead.
 
 The date and the reference fields get the width that is free where they are:
@@ -208,13 +208,13 @@ An overlay costs the vertical flow nothing, which is also how it can reach
 silently into the letter — so the class measures how far down it got and warns
 when it passes the header.
 
-`\ualetterasidemargin` is how far the aside stops from the paper's edge. Unset,
+`\pdfualetterasidemargin` is how far the aside stops from the paper's edge. Unset,
 it is the header's own margin on the side the aside is on — which is not one
 number, since the header is 25 mm in from the left and 20 mm in from the right
 — so the column is flush with the header frame whichever side `window` puts it
 on. It is measured from the paper and not from the header frame — so it can be set
 to the margin the printer imposes rather than the one the letter uses:
-`\setlength\ualetterasidemargin{5mm}` runs the column out to about as far as
+`\setlength\pdfualetterasidemargin{5mm}` runs the column out to about as far as
 most printers will put ink. Nothing else moves for it: not `geometry`, not the
 first page, and nothing positioned by hand.
 `examples/window/aside-edge.tex` is that letter, and the check reads the
@@ -224,15 +224,15 @@ is not evidence that it landed there.
 The column reaching the edge is not the same as the text reaching it: the aside
 is set `\raggedright`, so a 55 mm column whose longest line is 45 mm stops
 10 mm short of its own right edge. Narrow the column or set
-`\ualetterasidealign` to `\raggedleft` if the ink is what has to reach.
+`\pdfualetterasidealign` to `\raggedleft` if the ink is what has to reach.
 
-It wraps at `\ualetterasidewidth` and is no wider than it has to be — two
+It wraps at `\pdfualetterasidewidth` and is no wider than it has to be — two
 different widths, and the box is set to the smaller: the widest line it holds,
 or the column. A block of short lines is as narrow as its longest one and sits
 against the margin with its text still set from the left; a line longer than
 the column wraps in it.
 
-`\ualetterasidewidth` is capped at that room; its default is `\maxdimen` — not
+`\pdfualetterasidewidth` is capped at that room; its default is `\maxdimen` — not
 a width, but *as wide as there is room for, and then as narrow as the content
 allows*. Give it a width instead and that width is used exactly, which is what
 prose in the aside needs: something has to decide where the lines break, and
@@ -242,7 +242,7 @@ honoured and reported rather than silently capped. The cap applies with
 whether an envelope shows anything through it.
 
 The topmatter zone is as tall as the space above the window, so its height
-follows `\ualetterwindowtop` rather than being a length of its own. The aside
+follows `\pdfualetterwindowtop` rather than being a length of its own. The aside
 is placed as an overlay and costs that zone nothing, however long the contact
 details are.
 
@@ -252,7 +252,7 @@ details are.
 class the envelope instead:
 
 ```latex
-\ualetterenvelope{
+\pdfualetterenvelope{
     height        = 110mm,   % the envelope's short side
     window-top    = 52mm,    % or window-bottom
     window-height = 35mm,
@@ -262,7 +262,7 @@ class the envelope instead:
 It does the one piece of arithmetic that is easy to get wrong by hand. An A4
 folded in three leaves a 99 mm panel; the envelope is 110 mm; a letter resting
 on the bottom therefore sits 11 mm below the envelope's top edge, so the window
-shows the page from **41 mm to 76 mm** down and `\ualetterwindowtop` comes out
+shows the page from **41 mm to 76 mm** down and `\pdfualetterwindowtop` comes out
 at 43 mm. The model is one sentence, and it is the part to disagree with rather
 than the arithmetic: *the letter is folded at the first fold mark, the top panel
 faces the window, and it rests on the bottom of the envelope.*
@@ -280,11 +280,11 @@ address, rule, addressee and KIX code together — and warns, in millimetres,
 when it is taller than the window:
 
 ```
-Class ua-letter Warning: The address field is 50.7mm tall, which is
-(ua-letter)              5.7mm
-(ua-letter)              more than the envelope window at
-(ua-letter)              45mm. Shorten the address, or
-(ua-letter)              drop a line from the return address
+Class pdfua-letter Warning: The address field is 50.7mm tall, which is
+(pdfua-letter)              5.7mm
+(pdfua-letter)              more than the envelope window at
+(pdfua-letter)              45mm. Shorten the address, or
+(pdfua-letter)              drop a line from the return address
 ```
 
 That is a necessary condition, not a sufficient one — where the window sits
@@ -314,36 +314,36 @@ So the class sets the capitals on the page and the line as it was written in
 honest: two documents that produce the same page, one of which `ua-check` has
 to report.
 
-The letterhead, return address and addressee are set in `\ualetteraddressfont`,
+The letterhead, return address and addressee are set in `\pdfualetteraddressfont`,
 `\sffamily` by default. The return address is set smaller again
-(`\ualetterreturnfont`, `\footnotesize`): it is the one line in the field that
+(`\pdfualetterreturnfont`, `\footnotesize`): it is the one line in the field that
 is not for the postman, and setting it small buys the two things the field is
 short of — a millimetre of height and the width that keeps it on one line. The
-addressee is `\ualetterrecipientfont`, `\small`; it does not go smaller than
+addressee is `\pdfualetterrecipientfont`, `\small`; it does not go smaller than
 that on its own, because it is the line the reading machines care about.
 
 The address field is set to the height of the window, so one of the three gaps
 inside it has to be rubber. Which one decides where the slack goes, and that is
-settled by their order of infinity, not their size: `\ualetterreturnsep` (5 mm),
-`\ualetterkixgap` (`5pt plus 1fil`) and `\ualetterfieldfill` (`0pt plus 1fill`,
+settled by their order of infinity, not their size: `\pdfualetterreturnsep` (5 mm),
+`\pdfualetterkixgap` (`5pt plus 1fil`) and `\pdfualetterfieldfill` (`0pt plus 1fill`,
 after the KIX code).
 
 | to get | make stretch |
 |---|---|
-| everything at the top of the window | `\ualetterfieldfill` |
-| everything at the bottom | `\ualetterreturnsep` |
+| everything at the top of the window | `\pdfualetterfieldfill` |
+| everything at the bottom | `\pdfualetterreturnsep` |
 | the return address up, the rest down | both |
 
-As shipped only `\ualetterfieldfill` stretches, so the whole block sits at the
+As shipped only `\pdfualetterfieldfill` stretches, so the whole block sits at the
 top of the window at its natural height and the slack is underneath it. That is
 what makes a letter survive being wrong about the window: a field laid out for
 the 45 mm default comes to about 30 mm of content, and 30 mm from the top of a
 45 mm window is still inside a 35 mm one — so the same letter goes in the
 envelope that was measured and the one that was guessed.
 
-The `fil` on `\ualetterkixgap` gets nothing while a `fill` is present, which is
+The `fil` on `\pdfualetterkixgap` gets nothing while a `fill` is present, which is
 the point of it: it keeps the barcode against the address rather than giving it
-a share of the space. `\ualetterfieldfill` is also what keeps the box fillable
+a share of the space. `\pdfualetterfieldfill` is also what keeps the box fillable
 at all — a letter with neither a return address nor a KIX code has neither of
 the other two gaps, and a `\vtop to` with nothing to stretch is an *Underfull
 \vbox* and a field that does not reach the bottom of the window it was set to.
@@ -354,7 +354,7 @@ With `window=false` there is no fixed height to stretch into and the natural
 ### Nothing important lands on a fold
 
 The rule is that the crease must not fall on the subject or the salutation, and
-*then* the subject goes below the first fold, at `\ualetterfoldclearance`
+*then* the subject goes below the first fold, at `\pdfualetterfoldclearance`
 (3 mm). A letter is folded by whoever posts it, and a crease through the
 subject line is the one crease a reader cannot work around.
 
@@ -385,7 +385,7 @@ whoever folds it. On page two the same rule is ink in the margin of a sheet
 nobody folds by. Fold marks are rules rather than text, so neither `pdftotext`
 nor `show-pdf-tags` can see them — `examples/window` renders both pages of
 `geometry.pdf` and counts the ink in the strip of margin they live in, between
-90 mm and 210 mm so that the proof's own tick at `\ualetterwindowtop` cannot
+90 mm and 210 mm so that the proof's own tick at `\pdfualetterwindowtop` cannot
 stand in for a fold mark that was never drawn.
 
 This is where the shipped defaults argue with each other, and the class says so
@@ -412,8 +412,8 @@ one thing on a letter nobody proof-reads, and KIX has no checksum, so
 `examples/kix` checks both the design invariant (every character is two bars up
 and two down) and one full code against a pattern derived from BWIPP's numbers.
 
-The window itself is not standardised. `\ualetterwindowtop` (45 mm) and
-`\ualetteraddresswidth` (85 mm) default to DIN 5008 form B; that is a
+The window itself is not standardised. `\pdfualetterwindowtop` (45 mm) and
+`\pdfualetteraddresswidth` (85 mm) default to DIN 5008 form B; that is a
 convention, not a measurement of your envelopes. Print one, fold it, hold it
 against the envelope.
 
@@ -428,18 +428,18 @@ number in the middle of a sentence.
 On the page it has the opposite problem. The head is a line of the letter's own
 prose, in the letter's own font, at the top of a page of prose, and it reads as
 the continuation of the sentence that broke over the page. So the class draws a
-rule under it, `\ualetterheadrulesep` (1 mm) below the baseline and
-`\ualetterheadrulewidth` (0.4 pt) thick. The rule is `\llap`ped and raised in a
+rule under it, `\pdfualetterheadrulesep` (1 mm) below the baseline and
+`\pdfualetterheadrulewidth` (0.4 pt) thick. The rule is `\llap`ped and raised in a
 box of no height, so it costs the head neither width nor height and nothing
-below it moves. Setting `\ualetterheadrulewidth` to zero is how you lose it:
+below it moves. Setting `\pdfualetterheadrulewidth` to zero is how you lose it:
 TeX does not ship a rule with no height, so there is nothing else to switch
 off.
 
 ## Requirements
 
-- LuaLaTeX. Interword spacing in a tagged PDF is a LuaTeX-side callback; under
-  pdfTeX the words of a paragraph reach a reader without the spaces between
-  them.
+- LuaLaTeX. The class loads `fontspec`, which needs XeTeX or LuaTeX, and of
+  those only LuaTeX gets interword spaces from `tagpdf`: under XeTeX the words
+  of a paragraph reach a reader without the spaces between them.
 - TeX Live 2026, LaTeX 2026-06-01 or later. `tagging=on` is older than that,
   but 2026-06-01 is the kernel the conformance matrix was measured on, and the
   class asks for it rather than for one nobody validated.
@@ -452,30 +452,30 @@ off.
 TeX Live and MiKTeX install the class from CTAN. By hand, run
 
 ```bash
-luatex ua-letter.ins
+luatex pdfua-letter.ins
 ```
 
-which writes `ua-letter.cls`, and put that where TeX looks for classes, e.g.
-`TEXMFHOME/tex/lualatex/ua-letter/`. `ua-letter.pdf` is the manual.
+which writes `pdfua-letter.cls`, and put that where TeX looks for classes, e.g.
+`TEXMFHOME/tex/lualatex/pdfua-letter/`. `pdfua-letter.pdf` is the manual.
 
 The CTAN bundle holds the source, the manual and this README. The examples,
 the test suite and the conformance harness that the sections below refer to
-are in the source repository, <https://github.com/Xerdi/ua-letter>.
+are in the source repository, <https://github.com/Xerdi/pdfua-letter>.
 
 ## Building
 
 From the source repository:
 
 ```bash
-make generate      # write tex/ua-letter.cls from src/ua-letter.dtx
-make doc           # build doc/ua-letter.pdf, the class manual
+make generate      # write tex/pdfua-letter.cls from src/pdfua-letter.dtx
+make doc           # build doc/pdfua-letter.pdf, the class manual
 make test          # compile every example and run its check
 make conformance   # validate the matrix with veraPDF (needs docker)
 make package       # a CTAN tarball
 make docker-test   # test, conformance-check and doc in the test image
 ```
 
-`tex/ua-letter.cls` is generated and gitignored. Edit `src/ua-letter.dtx`.
+`tex/pdfua-letter.cls` is generated and gitignored. Edit `src/pdfua-letter.dtx`.
 
 ### In docker
 
@@ -499,8 +499,8 @@ make -C examples/envelope WATCH=1 WATCH_DOC=folded-in-three
 `latexmk --pvc`: change a length, save, look. `VIEW=none` watches without
 opening a viewer.
 
-It watches the class source, not just the class. `tex/ua-letter.cls` is
-generated, so editing `src/ua-letter.dtx` changes nothing latexmk is looking
+It watches the class source, not just the class. `tex/pdfua-letter.cls` is
+generated, so editing `src/pdfua-letter.dtx` changes nothing latexmk is looking
 at — `examples/latexmkrc` puts the `.dtx` into the dependency list and
 regenerates the class before each run, so a change to the source wakes the
 watch and the letter that comes out is built with it.

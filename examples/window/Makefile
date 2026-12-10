@@ -20,11 +20,11 @@
 #
 # The strip runs from 90mm to 210mm rather than down the whole page, to hold
 # the marks this letter has -- 99mm, the punch mark at 148.5mm, 198mm -- and
-# nothing else. The proof draws a tick at \ualetterwindowtop, 45mm, in the same
+# nothing else. The proof draws a tick at \pdfualetterwindowtop, 45mm, in the same
 # column of margin, and a band that reached it would report ink on page one
 # whether or not a fold mark was ever drawn.
 #
-# aside-edge.pdf is the fifth: \ualetterasidemargin at 5mm, checked by reading
+# aside-edge.pdf is the fifth: \pdfualetterasidemargin at 5mm, checked by reading
 # the column's left edge back out of the shipped page. The arithmetic that
 # placed it is not evidence that it landed there.
 #
@@ -49,16 +49,16 @@ fits.pdf: ../ua-assert.tex
 .PHONY: check
 check: all
 	@fail=0; \
-	if grep -q 'ua-letter Warning' fits.log; then \
+	if grep -q 'pdfua-letter Warning' fits.log; then \
 	    echo "FAIL fits: warned about a field that fits"; \
-	    grep -A3 'ua-letter Warning' fits.log | sed 's/^/  /'; fail=1; \
+	    grep -A3 'pdfua-letter Warning' fits.log | sed 's/^/  /'; fail=1; \
 	else \
 	    grep -h 'UA-CHECK' fits.log; \
 	    echo "ok   fits: inside the window, and silent about it"; \
 	fi; \
 	if grep -qF 'more than it has room for' overflows.log; then \
 	    echo "ok   overflows: measured and reported"; \
-	    grep -A4 'ua-letter Warning' overflows.log | sed 's/^/     /'; \
+	    grep -A4 'pdfua-letter Warning' overflows.log | sed 's/^/     /'; \
 	else \
 	    echo "FAIL overflows: the field is taller than the window and"; \
 	    echo "     nothing said so"; fail=1; \

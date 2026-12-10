@@ -2,7 +2,7 @@
 #
 # Every example resolves the class through TEXINPUTS, and TEXMFHOME is pointed
 # at the project rather than at a personal texmf tree, so what fails here fails
-# for everyone: a ua-letter.cfg or a hyperref.cfg of your own cannot change the
+# for everyone: a pdfua-letter.cfg or a hyperref.cfg of your own cannot change the
 # result.
 #
 # Two passes, always. tagpdf writes the structure tree through the .aux, and
@@ -45,9 +45,9 @@ LATEXMK   := latexmk --norc -r $(EXAMPLES_DIR)/latexmkrc -lualatex \
 # edit to the source could be tested against the version before it and pass.
 # That is the same failure the class itself is about -- a generated file is
 # only wrong once it is rebuilt.
-CLASS := $(PROJECT_ROOT)/tex/ua-letter.cls
+CLASS := $(PROJECT_ROOT)/tex/pdfua-letter.cls
 
-$(CLASS): $(PROJECT_ROOT)/src/ua-letter.dtx $(PROJECT_ROOT)/src/ua-letter.ins
+$(CLASS): $(PROJECT_ROOT)/src/pdfua-letter.dtx $(PROJECT_ROOT)/src/pdfua-letter.ins
 	$(MAKE) -C $(PROJECT_ROOT) generate
 
 .PHONY: all check report clean watch

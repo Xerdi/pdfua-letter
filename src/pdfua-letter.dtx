@@ -11,7 +11,7 @@
 %
 % \iffalse
 %<*driver>
-\ProvidesFile{ua-letter.dtx}
+\ProvidesFile{pdfua-letter.dtx}
 \DocumentMetadata{
     lang=en,
     pdfversion=2.0,
@@ -21,7 +21,7 @@
 \documentclass{ltxdoc}
 \usepackage{hyperref}
 \usepackage{xltabular}
-\hypersetup{hidelinks,pdftitle={The ua-letter class}}
+\hypersetup{hidelinks,pdftitle={The pdfua-letter class}}
 % The Implementation section runs past nine subsections, and article leaves
 % room in the contents for a number like 2.1, not 13.10.
 \makeatletter
@@ -30,8 +30,8 @@
 
 % The manual states a version and the class states a version.  They are two
 % places, so `make version-check' compares them rather than trusting them.
-\def\fileversion{0.1.0}
-\def\filedate{2026/12/09}
+\def\fileversion{0.1.1}
+\def\filedate{2026/12/10}
 
 % The conformance matrix is measured by test/conformance.sh and committed, so
 % the manual can print what veraPDF actually said.  A manual built without it
@@ -58,21 +58,21 @@
 \CodelineIndex
 \RecordChanges
 \begin{document}
-\DocInput{ua-letter.dtx}
+\DocInput{pdfua-letter.dtx}
 \PrintChanges
 \PrintIndex
 \end{document}
 %</driver>
 % \fi
 %
-% \title{The \textsf{ua-letter} class}
+% \title{The \textsf{pdfua-letter} class}
 % \author{Erik Nijenhuis}
 % \date{\filedate\ \fileversion}
 %
 % \maketitle
 %
 % \begin{abstract}
-% \textsf{ua-letter} typesets a business letter whose target conformance is
+% \textsf{pdfua-letter} typesets a business letter whose target conformance is
 % PDF/UA-2 (ISO 14289-2:2024).
 % What separates it from a letter class that merely compiles under
 % \texttt{tagging=on} is that the letter's furniture --- the sender block, the
@@ -82,7 +82,7 @@
 % typeset a letter whose document cannot carry the claim.
 %
 % The source, the examples and the test suite are at
-% \url{https://github.com/Xerdi/ua-letter}.
+% \url{https://github.com/Xerdi/pdfua-letter}.
 % \end{abstract}
 %
 % \tableofcontents
@@ -118,7 +118,7 @@
 % Tagging is turned on by \cs{DocumentMetadata}, which has to be the first line
 % of the file --- before \cs{documentclass}, and therefore out of reach of any
 % class.
-% \textsf{ua-letter} cannot switch it on for you, so it checks that you did and
+% \textsf{pdfua-letter} cannot switch it on for you, so it checks that you did and
 % stops if you did not:
 %
 % \begin{verbatim}
@@ -128,7 +128,7 @@
 %     pdfstandard=ua-2,
 %     tagging=on
 % }
-% \documentclass{ua-letter}
+% \documentclass{pdfua-letter}
 % \end{verbatim}
 %
 % The refusal is the point.
@@ -148,7 +148,7 @@
 %
 % \begin{verbatim}
 % \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-% \documentclass{ua-letter}
+% \documentclass{pdfua-letter}
 %
 % \sendername{Xerdi}
 % \senderaddress{Straatweg 1\\7500 AA Enschede\\Netherlands}
@@ -192,15 +192,15 @@
 % \texttt{foldmarks} take a value.
 %
 % The zone the sender block is set in is as tall as the space above the window,
-% so its height follows \cs{ualetterwindowtop} rather than being a length of
+% so its height follows \cs{pdfualetterwindowtop} rather than being a length of
 % its own: what is above the window is what there is.
 %
 % \begin{description}
 % \item[\texttt{strict}] (default \texttt{true}) makes a missing PDF/UA
 %   prerequisite an error rather than a warning.
 % \item[\texttt{window}] (default \texttt{left}) positions the address field
-%   for a window envelope: at \cs{ualetterwindowtop} from the top edge of the
-%   paper, \cs{ualetteraddresswidth} wide, and on the side the window is on.
+%   for a window envelope: at \cs{pdfualetterwindowtop} from the top edge of the
+%   paper, \cs{pdfualetteraddresswidth} wide, and on the side the window is on.
 %   Dutch window envelopes come both ways round, so the values are
 %   \texttt{left}, \texttt{right} and \texttt{false}; bare \texttt{window}
 %   means \texttt{left}.  A letter built for the wrong side looks entirely
@@ -251,8 +251,8 @@
 %
 % The aside is not a second column of the letterhead: it is the column beside
 % the \emph{window}, running down the side of the page the address does not
-% use.  It is \cs{ualetterasidewidth} wide, capped at what
-% \cs{ualetterwindowwidth} leaves, and the topmatter above the window is the
+% use.  It is \cs{pdfualetterasidewidth} wide, capped at what
+% \cs{pdfualetterwindowwidth} leaves, and the topmatter above the window is the
 % other side of that split.
 %
 % \texttt{topmatter=center} moves where the aside \emph{starts} --- below the
@@ -265,12 +265,12 @@
 % A reader follows the structure tree, and the structure tree follows the order
 % the boxes were built in --- not the order they were placed.
 %
-% \DescribeMacro{\ualetterlogo}
-% \DescribeMacro{\ualetterlogoheight}
+% \DescribeMacro{\pdfualetterlogo}
+% \DescribeMacro{\pdfualetterlogoheight}
 % A brand mark for the topmatter, as an image file, at
-% \cs{ualetterlogoheight} (15\,mm):
+% \cs{pdfualetterlogoheight} (15\,mm):
 % \begin{verbatim}
-% \ualetterlogo[Example Works logo]{logo}
+% \pdfualetterlogo[Example Works logo]{logo}
 % \end{verbatim}
 %
 % Setting one changes what goes where.
@@ -303,7 +303,7 @@
 % It is one line by construction, not by convention.
 % The whole point of it is that it fits in the window above the addressee, so
 % the class measures it and warns when it is wider than
-% \cs{ualetteraddresswidth} --- a return address that wraps takes a line the
+% \cs{pdfualetteraddresswidth} --- a return address that wraps takes a line the
 % addressee needed and pushes the address out of the window, which is a defect
 % that shows up in the post room rather than in the log.
 %
@@ -324,7 +324,7 @@
 % \DescribeMacro{\recipient}
 % The addressee, lines separated by |\\|.
 % Together with the return address it forms the address field, which is set to
-% \cs{ualetteraddresswidth} when the \texttt{window} option is on, so that
+% \cs{pdfualetteraddresswidth} when the \texttt{window} option is on, so that
 % nothing in it can reach past the edge of the window.
 %
 % \DescribeMacro{\kixcode}
@@ -375,10 +375,10 @@
 % The five commands that typeset.  \cs{encl} and \cs{cc} take |\\|-separated
 % lines and emit a labelled list; \cs{ps} takes a paragraph.
 %
-% \DescribeMacro{\ualetterlabels}
+% \DescribeMacro{\pdfualetterlabels}
 % Overrides the visible labels, which default to English:
 % \begin{verbatim}
-% \ualetterlabels{
+% \pdfualetterlabels{
 %     subject  = Betreft,
 %     yourref  = Uw kenmerk,
 %     ourref   = Ons kenmerk,
@@ -392,10 +392,10 @@
 %
 % \subsection{Lengths}
 %
-% \DescribeMacro{\ualetterheaderleft}
-% \DescribeMacro{\ualetterheaderright}
-% \DescribeMacro{\ualetterheadertop}
-% \DescribeMacro{\ualetterheaderwidth}
+% \DescribeMacro{\pdfualetterheaderleft}
+% \DescribeMacro{\pdfualetterheaderright}
+% \DescribeMacro{\pdfualetterheadertop}
+% \DescribeMacro{\pdfualetterheaderwidth}
 % The header --- topmatter, window, aside, date line --- is measured from the
 % paper and not from the text block: 25\,mm in from the left edge, 20\,mm in
 % from the right, 20\,mm down from the top.
@@ -413,16 +413,16 @@
 % \texttt{examples/window/geometry.tex} is the same letter as the proof with
 % its margins changed, and the check compares where the addressee came out.
 %
-% \DescribeMacro{\ualetterwindowwidth}
-% \DescribeMacro{\ualetterwindowheight}
-% \DescribeMacro{\ualetterenvelope}
-% \DescribeMacro{\ualetterwindowinset}
+% \DescribeMacro{\pdfualetterwindowwidth}
+% \DescribeMacro{\pdfualetterwindowheight}
+% \DescribeMacro{\pdfualetterenvelope}
+% \DescribeMacro{\pdfualetterwindowinset}
 % The envelope window, 90 by 45\,mm by default --- which is a convention and
-% not a measurement of anything, so \cs{ualetterenvelope} takes the envelope as
+% not a measurement of anything, so \cs{pdfualetterenvelope} takes the envelope as
 % measured with a ruler and works the rest out:
 %
 % \begin{verbatim}
-% \ualetterenvelope{
+% \pdfualetterenvelope{
 %     height        = 110mm,   % the envelope's short side
 %     window-top    = 52mm,    % or window-bottom
 %     window-height = 35mm,
@@ -430,47 +430,47 @@
 % }
 % \end{verbatim}
 %
-% It sets \cs{ualetterwindowheight}, \cs{ualetterwindowwidth} and
-% \cs{ualetterwindowtop} --- the last one \cs{ualetterwindowinset} (2\,mm)
+% It sets \cs{pdfualetterwindowheight}, \cs{pdfualetterwindowwidth} and
+% \cs{pdfualetterwindowtop} --- the last one \cs{pdfualetterwindowinset} (2\,mm)
 % below the top of the window --- and reports in the log what the window covers
 % on the page.
 % See \emph{\nameref{sec:envelopes}}.
 % The class measures the whole address field --- return address, rule,
 % addressee and KIX code together --- and warns when it is taller than the
-% window or when \cs{ualetteraddresswidth} is wider than it.
+% window or when \cs{pdfualetteraddresswidth} is wider than it.
 % That is a necessary condition rather than a sufficient one: it says the field
 % \emph{could} fit, not that it lands in the window, because where the window
 % sits depends on the fold and on the envelope.
 % It is still worth having, because a field one line too tall looks exactly
 % like one that fits, right up to the moment the letter is in the envelope.
 %
-% \DescribeMacro{\ualetterwindowtop}
-% \DescribeMacro{\ualetteraddresswidth}
-% \DescribeMacro{\ualettersignaturegap}
-% \DescribeMacro{\ualetterlabelwidth}
+% \DescribeMacro{\pdfualetterwindowtop}
+% \DescribeMacro{\pdfualetteraddresswidth}
+% \DescribeMacro{\pdfualettersignaturegap}
+% \DescribeMacro{\pdfualetterlabelwidth}
 % The distance from the top edge of the paper to the top edge of the
 % \emph{window} (default 45\,mm, DIN 5008 form~B), the width of the address
 % field (default 85\,mm), the vertical space left for a handwritten signature
 % (default 15\,mm), and the width of the label column in the reference,
 % enclosure and copy lists (default 28\,mm).
 %
-% \DescribeMacro{\ualetterkixbarwidth}
-% \DescribeMacro{\ualetterkixtracker}
-% \DescribeMacro{\ualetterkixreach}
-% \DescribeMacro{\ualetterkixgap}
+% \DescribeMacro{\pdfualetterkixbarwidth}
+% \DescribeMacro{\pdfualetterkixtracker}
+% \DescribeMacro{\pdfualetterkixreach}
+% \DescribeMacro{\pdfualetterkixgap}
 % The KIX geometry: bar width 0.505\,mm on twice that pitch, tracker 1.27\,mm,
 % ascender and descender reaching 3.15\,mm, and 5\,pt of air between the
 % address and the code.
 % The first three are PostNL's; the last is not.
 % How much clear space the code needs around it is a figure in PostNL's
-% specification rather than in this class, and \cs{ualetterkixgap} is the knob
+% specification rather than in this class, and \cs{pdfualetterkixgap} is the knob
 % for it.
 %
-% \cs{ualetterwindowtop} locates the \emph{window}, not the address field ---
+% \cs{pdfualetterwindowtop} locates the \emph{window}, not the address field ---
 % which is the thing you can put a ruler on.
-% The field then sits inside the window, one \cs{ualetterwindowinset} down from
+% The field then sits inside the window, one \cs{pdfualetterwindowinset} down from
 % its top edge and the same distance up from its bottom, and is set to what is
-% left: \cs{ualetterwindowheight} less twice the inset.
+% left: \cs{pdfualetterwindowheight} less twice the inset.
 %
 % That margin is the point.
 % A barcode that merely happens to end above the bottom of the window ends
@@ -486,7 +486,7 @@
 % the field where the window is --- and the structure tree is unaffected,
 % because both are built in reading order and only placed afterwards.
 %
-% \DescribeMacro{\ualetterasidemargin}
+% \DescribeMacro{\pdfualetterasidemargin}
 % How far the aside stops from the paper's edge.
 % Unset it is the header's own margin on the side the aside is on --- which is
 % not one number, since the header is 25\,mm in from the left and 20\,mm in
@@ -495,25 +495,25 @@
 % It is measured from the paper and not from the header frame, so it can be set
 % to the margin the printer imposes rather than the one the letter uses:
 % \begin{verbatim}
-% \setlength\ualetterasidemargin{5mm}
+% \setlength\pdfualetterasidemargin{5mm}
 % \end{verbatim}
 % runs the column out to 5\,mm from the edge, which is about as far as most
 % printers will put ink.
 % Nothing else moves for it --- not \cs{geometry}, not the first page, and
 % nothing on the page is positioned by hand.
 %
-% \DescribeMacro{\ualetterasidealign}
+% \DescribeMacro{\pdfualetterasidealign}
 % How the aside is set inside its column, \cs{raggedright} by default.
 %
 % Left, even when the column is the right-hand one.
 % The aside is a column and not a right-hand margin note: a line too long for
-% \cs{ualetterasidewidth} wraps in it, and a wrapped line that is set
+% \cs{pdfualetterasidewidth} wraps in it, and a wrapped line that is set
 % \cs{raggedleft} is read from a ragged left edge --- the one edge a reader's
 % eye returns to.  \cs{renewcommand} it to \cs{raggedleft} for a block that
 % hangs off the right margin instead, at the cost of that.
 %
-% \DescribeMacro{\ualetterasidewidth}
-% \DescribeMacro{\ualetterheadgap}
+% \DescribeMacro{\pdfualetterasidewidth}
+% \DescribeMacro{\pdfualetterheadgap}
 % The most the contact column may be (default \cs{maxdimen}) and the gap
 % between it and the sender's column (5\,mm).
 % \cs{maxdimen} is not a width, it is \emph{as wide as there is room for}:
@@ -521,26 +521,26 @@
 % value cannot push the contact lines over the part of the page the envelope
 % shows.
 %
-% \DescribeMacro{\ualetterheadrulesep}
-% \DescribeMacro{\ualetterheadrulewidth}
+% \DescribeMacro{\pdfualetterheadrulesep}
+% \DescribeMacro{\pdfualetterheadrulewidth}
 % The air under the running head and the rule beneath it (1\,mm, 0.4\,pt).
 % The head is a line of the letter's own prose in the letter's own font at the
 % top of a page of prose, and without a rule it reads as the continuation of
 % the sentence before the break.
 % A width of zero loses the rule, since \TeX\ does not ship one with no height.
 %
-% \DescribeMacro{\ualetterrulesep}
-% \DescribeMacro{\ualetterreturnsep}
-% \DescribeMacro{\ualetterrulewidth}
+% \DescribeMacro{\pdfualetterrulesep}
+% \DescribeMacro{\pdfualetterreturnsep}
+% \DescribeMacro{\pdfualetterrulewidth}
 % The rule belongs to the return address and sits tight under it, so the two
 % gaps around it are not the same thing and are not one length:
-% \cs{ualetterrulesep} (0.5\,mm) is the air between the return address and its
-% rule, and \cs{ualetterreturnsep} is the space from the rule down to the
-% addressee.  \cs{ualetterrulewidth} (0.4\,pt) is the rule.
+% \cs{pdfualetterrulesep} (0.5\,mm) is the air between the return address and its
+% rule, and \cs{pdfualetterreturnsep} is the space from the rule down to the
+% addressee.  \cs{pdfualetterrulewidth} (0.4\,pt) is the rule.
 %
-% \DescribeMacro{\ualetterfieldfill}
-% \cs{ualetterreturnsep} is 5\,mm, \cs{ualetterkixgap} is
-% \texttt{5pt plus 1fil}, and \cs{ualetterfieldfill} --- the glue after the KIX
+% \DescribeMacro{\pdfualetterfieldfill}
+% \cs{pdfualetterreturnsep} is 5\,mm, \cs{pdfualetterkixgap} is
+% \texttt{5pt plus 1fil}, and \cs{pdfualetterfieldfill} --- the glue after the KIX
 % code, at the bottom of the field --- is \texttt{0pt plus 1fill}.
 % The field is set to the height of the window, so one of them has to be
 % rubber; which one decides where the slack goes, and that is settled by their
@@ -549,13 +549,13 @@
 % \begin{center}
 % \begin{tabular}{@{}ll@{}}
 % \textbf{to get} & \textbf{make stretch} \\
-% everything at the top of the window & \cs{ualetterfieldfill} \\
-% everything at the bottom            & \cs{ualetterreturnsep} \\
+% everything at the top of the window & \cs{pdfualetterfieldfill} \\
+% everything at the bottom            & \cs{pdfualetterreturnsep} \\
 % the return address up, the rest down & both \\
 % \end{tabular}
 % \end{center}
 %
-% As shipped only \cs{ualetterfieldfill} stretches, so the whole block sits at
+% As shipped only \cs{pdfualetterfieldfill} stretches, so the whole block sits at
 % the top of the window at its natural height and the slack is underneath it.
 % That is what makes a letter survive being wrong about the window.
 % A field laid out for the 45\,mm default comes to about 30\,mm of content, and
@@ -563,14 +563,14 @@
 % the same letter goes in the envelope that was measured and the one that was
 % guessed.
 % Sharing the slack between the two, which is what a stretchable
-% \cs{ualetterreturnsep} does, floats the addressee down to a position that is
+% \cs{pdfualetterreturnsep} does, floats the addressee down to a position that is
 % only right for the window it was computed for.
 %
-% The \texttt{fil} on \cs{ualetterkixgap} gets nothing while a \texttt{fill} is
+% The \texttt{fil} on \cs{pdfualetterkixgap} gets nothing while a \texttt{fill} is
 % present, which is the point of it: it keeps the barcode against the address
 % rather than giving it a share of the space.
 %
-% \cs{ualetterfieldfill} is also what keeps the box fillable at all.
+% \cs{pdfualetterfieldfill} is also what keeps the box fillable at all.
 % A letter with neither a return address nor a KIX code has neither of the
 % other two gaps, and a \cs{vtop to} with nothing to stretch is an
 % \emph{Underfull \cs{vbox}} and a field that does not reach the bottom of the
@@ -583,9 +583,9 @@
 % against a window, so every millimetre in it is one the addressee does not
 % get.
 %
-% \DescribeMacro{\ualetteraddressfont}
-% \DescribeMacro{\ualetterreturnfont}
-% \DescribeMacro{\ualetterrecipientfont}
+% \DescribeMacro{\pdfualetteraddressfont}
+% \DescribeMacro{\pdfualetterreturnfont}
+% \DescribeMacro{\pdfualetterrecipientfont}
 % The font of the letterhead, the return address and the addressee, which is
 % \cs{sffamily} by default: sans-serif is what postal reading machines are
 % given the best chance by, and what a letterhead usually wants anyway.
@@ -598,7 +598,7 @@
 % Setting it small buys two things the field is short of, a millimetre of
 % height and the width that keeps it on one line.
 %
-% The addressee is set in \cs{ualetterrecipientfont}, \cs{small}.
+% The addressee is set in \cs{pdfualetterrecipientfont}, \cs{small}.
 % It is the line the reading machines care about, so it does not go smaller
 % than that on its own; if your envelope wants it smaller still, that is the
 % length to change and the proof sheet is how to decide.
@@ -673,7 +673,7 @@
 % standard still fails validation on \texttt{ISO 14289-2:2024, 8.11.1-1} ---
 % \emph{the metadata stream shall contain a \texttt{dc:title} entry} --- and
 % nothing in the compile says so.
-% \textsf{ua-letter} fills it from \cs{subject}, which a business letter has
+% \textsf{pdfua-letter} fills it from \cs{subject}, which a business letter has
 % anyway.
 %
 % \section{Claiming PDF/A as well}
@@ -689,7 +689,7 @@
 %     pdfstandard=a-4,
 %     tagging=on
 % }
-% \documentclass{ua-letter}
+% \documentclass{pdfua-letter}
 % \end{verbatim}
 %
 % It needs nothing from the class.
@@ -789,12 +789,12 @@
 % \label{sec:proof}
 %
 % \begin{verbatim}
-% \documentclass[proof]{ua-letter}
+% \documentclass[proof]{pdfua-letter}
 % \end{verbatim}
 %
 % draws four boxes with their measurements beside them: the envelope window in
 % blue, the address field inside it in red, the topmatter in green and the
-% aside in orange, plus a tick at \cs{ualetterwindowtop}.
+% aside in orange, plus a tick at \cs{pdfualetterwindowtop}.
 % Print it and hold it against an envelope.
 %
 % A fifth, grey frame encloses the lot --- topmatter, window, aside and date
@@ -804,9 +804,9 @@
 % rectangle on the sheet the class did not choose, and the one the header is
 % deliberately not measured against.
 %
-% The colours are \cs{ualetterlayoutframecolor},
-% \cs{ualetterlayoutwindowcolor}, \cs{ualetterlayoutfieldcolor},
-% \cs{ualetterlayoutheadcolor} and \cs{ualetterlayoutasidecolor}.
+% The colours are \cs{pdfualetterlayoutframecolor},
+% \cs{pdfualetterlayoutwindowcolor}, \cs{pdfualetterlayoutfieldcolor},
+% \cs{pdfualetterlayoutheadcolor} and \cs{pdfualetterlayoutasidecolor}.
 %
 % The class can tell you the address field is 3.7\,mm too tall.
 % It cannot tell you whether the window it measured against is the window on
@@ -820,8 +820,8 @@
 % That is exactly the assumption the height check makes, drawn rather than
 % described.
 % It is not a claim about where the window is --- move
-% \cs{ualetterwindowtop} until the address sits in it, and set
-% \cs{ualetterwindowheight} and \cs{ualetterwindowwidth} to the window you
+% \cs{pdfualetterwindowtop} until the address sits in it, and set
+% \cs{pdfualetterwindowheight} and \cs{pdfualetterwindowwidth} to the window you
 % actually have.
 %
 % \paragraph{The proof is still a conformant letter.}
@@ -868,20 +868,20 @@
 % \texttt{thirds} is the safe choice for the Dutch EA5/6 and \texttt{din} the
 % classic one for C5/6.
 %
-% For an envelope no preset covers, \cs{ualetterfoldmarks} takes the distances
+% For an envelope no preset covers, \cs{pdfualetterfoldmarks} takes the distances
 % from the top edge:
 % \begin{verbatim}
-% \ualetterfoldmarks{100mm,200mm}
+% \pdfualetterfoldmarks{100mm,200mm}
 % \end{verbatim}
 %
 % \paragraph{Measuring one instead.}
 % A window envelope for an A4 folded in three, measured: 219 by 110\,mm,
 % window 35\,mm tall starting 52\,mm from the top edge.
-% \cs{ualetterenvelope} folds that in three for you: the panel is 99\,mm, the
+% \cs{pdfualetterenvelope} folds that in three for you: the panel is 99\,mm, the
 % envelope is 110, so a letter resting on the bottom sits 11\,mm below the
 % envelope's top edge, and the window therefore shows the page from 41\,mm to
 % 76\,mm down.
-% \cs{ualetterwindowtop} comes out at 43\,mm.
+% \cs{pdfualetterwindowtop} comes out at 43\,mm.
 %
 % Landing within two millimetres of the DIN 5008 convention is the check on the
 % model rather than a coincidence: two quite different routes to the same
@@ -895,7 +895,7 @@
 %
 % \paragraph{Nothing important lands on a fold.}
 % The date and the reference fields go above the first fold mark and the
-% subject goes below it, at \cs{ualetterfoldclearance} (3\,mm).
+% subject goes below it, at \cs{pdfualetterfoldclearance} (3\,mm).
 % A letter is folded by whoever posts it, and a crease through the subject line
 % is the one crease a reader cannot work around.
 %
@@ -918,8 +918,8 @@
 % measurement somebody has to take rather than a default anyone can choose.
 %
 % \paragraph{The window, though, is not standardised.}
-% The class places the address field with \cs{ualetterwindowtop} and
-% \cs{ualetteraddresswidth} and defaults them to DIN 5008 form~B, at 45\,mm
+% The class places the address field with \cs{pdfualetterwindowtop} and
+% \cs{pdfualetteraddresswidth} and defaults them to DIN 5008 form~B, at 45\,mm
 % and 85\,mm.
 % That is a convention, not a measurement of your envelopes: window position
 % varies by manufacturer, and the only reliable method is to print one letter,
@@ -935,7 +935,7 @@
 % metadata: a letter with all of them and a letter with none of them look
 % identical on paper and differ entirely to a reader who cannot see the paper.
 % So \emph{it compiled} proves nothing here, and the source repository,
-% \url{https://github.com/Xerdi/ua-letter}, carries three ways of proving
+% \url{https://github.com/Xerdi/pdfua-letter}, carries three ways of proving
 % something instead.
 %
 % \paragraph{Reading it by eye.}
@@ -974,8 +974,8 @@
 % \end{verbatim}
 % is \texttt{latexmk -{}-pvc}: change a length, save, look.
 % It watches the class \emph{source} and not just the class, which is a
-% distinction with a consequence --- \texttt{tex/ua-letter.cls} is generated,
-% so editing \texttt{src/ua-letter.dtx} changes nothing latexmk is looking at.
+% distinction with a consequence --- \texttt{tex/pdfua-letter.cls} is generated,
+% so editing \texttt{src/pdfua-letter.dtx} changes nothing latexmk is looking at.
 % \texttt{examples/latexmkrc} puts the \texttt{.dtx} into the dependency list
 % and regenerates the class before each run.
 %
@@ -1045,20 +1045,32 @@
 % never asked of it.
 % \cs{NeedsTeXFormat} only warns, so an older kernel still gets to try.
 %
+% \changes{v0.1.1}{2026/12/10}{Renamed from \textsf{ua-letter} to
+%   \textsf{pdfua-letter}, the commands from \cs{ualetter\ldots} to
+%   \cs{pdfualetter\ldots}, on CTAN's advice: ``ua'' alone is ambiguous.}
+% \changes{v0.1.1}{2026/12/10}{Engine: the reason given for LuaLaTeX was
+%   wrong. pdf\TeX\ does have interword spaces; it is \textsf{fontspec} that
+%   rules it out.}
+% \changes{v0.1.1}{2026/12/10}{The KIX example printed the sender's code under
+%   the recipient's address; it now encodes the recipient.}
+%
 %    \begin{macrocode}
 %<*class>
 \NeedsTeXFormat{LaTeX2e}[2026-06-01]
-\ProvidesClass{ua-letter}
-  [2026/12/09 v0.1.0 A letter class targeting PDF/UA-2]
+\ProvidesClass{pdfua-letter}
+  [2026/12/10 v0.1.1 A letter class targeting PDF/UA-2]
 %    \end{macrocode}
 %
 % \subsection{Engine}
 %
-% LuaLaTeX only, and not out of preference.
-% Interword spacing in a tagged PDF is a LuaTeX-side callback; under
-% pdf\TeX\ the words of a paragraph arrive at a reader without the spaces
-% between them, which is a defect PDF/UA-2 has a rule for and a letter has no
-% way to work around.
+% LuaLaTeX only.
+% The class loads \textsf{fontspec}, so that a letter is set in OpenType fonts
+% chosen with \cs{setmainfont}, and \textsf{fontspec} needs Xe\TeX\ or
+% Lua\TeX.
+% Of those two, only Lua\TeX\ gets real interword spaces from
+% \textsf{tagpdf}; under Xe\TeX\ the words of a paragraph reach a reader
+% without the spaces between them, which PDF/UA-2 does not allow.
+% pdf\TeX\ would give the spaces, but not \textsf{fontspec}.
 %
 %    \begin{macrocode}
 \RequirePackage{iftex}
@@ -1083,7 +1095,7 @@
 \newif\ifua@asideshrink \ua@asideshrinktrue
 \newif\ifua@foldsafe    \ua@foldsafetrue
 
-\DeclareKeys[ua-letter]
+\DeclareKeys[pdfua-letter]
   {
     strict     .if = ua@strict,
     window     .code = {\ua@setwindow{#1}},
@@ -1150,7 +1162,7 @@
         {right} { \ua@windowtrue  \ua@windowrighttrue  }
       }
       {
-        \ClassError{ua-letter}
+        \ClassError{pdfua-letter}
           { Unknown~window~value~`#1' }
           { Use~left,~right~or~false.~The~window~is~the~one~in~the
             \MessageBreak envelope,~so~this~is~which~side~of~the~page~the
@@ -1176,7 +1188,7 @@
         {centre} { \ua@headcentertrue  }
       }
       {
-        \ClassError{ua-letter}
+        \ClassError{pdfua-letter}
           { Unknown~topmatter~value~`#1' }
           { Use~left~or~center. }
       }
@@ -1186,14 +1198,14 @@
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\ualetterfoldmarks}
+% \begin{macro}{\pdfualetterfoldmarks}
 % Where the letter is folded is a property of the envelope it goes into, not of
 % the letter, so \texttt{foldmarks} names an envelope family rather than a
 % boolean.
 % An A4 sheet reaches a 110\,mm envelope in three panels and a 162\,mm one in
 % two, and a mark in the wrong place is worse than no mark: it is followed.
 %
-% \cs{ualetterfoldmarks} takes the distances from the top edge directly, for an
+% \cs{pdfualetterfoldmarks} takes the distances from the top edge directly, for an
 % envelope no preset covers.  It works in the preamble as well, because the
 % marks are drawn from a shipout hook that reads the list rather than from one
 % installed when the option was read.
@@ -1212,15 +1224,15 @@
         {half}   { \ua@foldmarkstrue \gdef\ua@foldmarklist{148.5mm} }
       }
       {
-        \ClassError{ua-letter}
+        \ClassError{pdfua-letter}
           { Unknown~foldmarks~value~`#1' }
           { Use~din,~thirds,~half~or~false,~or~give~the~distances~from~the
-            \MessageBreak top~edge~with~\string\ualetterfoldmarks{99mm,198mm}. }
+            \MessageBreak top~edge~with~\string\pdfualetterfoldmarks{99mm,198mm}. }
       }
   }
 \cs_new_eq:NN \ua@setfoldmarks \ua_set_foldmarks:n
 \ExplSyntaxOff
-\newcommand\ualetterfoldmarks[1]{\ua@foldmarkstrue\gdef\ua@foldmarklist{#1}}
+\newcommand\pdfualetterfoldmarks[1]{\ua@foldmarkstrue\gdef\ua@foldmarklist{#1}}
 %    \end{macrocode}
 % \end{macro}
 %
@@ -1232,7 +1244,7 @@
 % \texttt{examples/class-options} is the case that keeps this honest.
 %
 %    \begin{macrocode}
-\DeclareUnknownKeyHandler[ua-letter]
+\DeclareUnknownKeyHandler[pdfua-letter]
   {\PassOptionsToClass{\CurrentOption}{article}}
 %    \end{macrocode}
 %
@@ -1243,7 +1255,7 @@
 %    \begin{macrocode}
 \PassOptionsToClass{a4paper}{article}
 \PassOptionsToClass{11pt}{article}
-\ProcessKeyOptions[ua-letter]
+\ProcessKeyOptions[pdfua-letter]
 \LoadClass{article}
 %    \end{macrocode}
 %
@@ -1290,9 +1302,9 @@
 %    \begin{macrocode}
 \newcommand\ua@require[2]{%
   \ifua@strict
-    \ClassError{ua-letter}{#1}{#2}%
+    \ClassError{pdfua-letter}{#1}{#2}%
   \else
-    \ClassWarning{ua-letter}{#1\MessageBreak#2}%
+    \ClassWarning{pdfua-letter}{#1\MessageBreak#2}%
   \fi}
 %    \end{macrocode}
 % \end{macro}
@@ -1399,7 +1411,7 @@
 % once per list, and passes with it.
 %
 %    \begin{macrocode}
-\tagpdfsetup{newattribute={ualetter-desc-list}{/O /List /ListNumbering /Description}}
+\tagpdfsetup{newattribute={pdfualetter-desc-list}{/O /List /ListNumbering /Description}}
 %    \end{macrocode}
 %
 % \subsection{Heading levels}
@@ -1430,7 +1442,7 @@
 % \subsection{Labels}
 %
 %    \begin{macrocode}
-\DeclareKeys[ua-letter/labels]
+\DeclareKeys[pdfua-letter/labels]
   {
     subject .store = \ua@lbl@subject,
     yourref .store = \ua@lbl@yourref,
@@ -1442,8 +1454,8 @@
     pageof  .store = \ua@lbl@pageof,
     return  .store = \ua@lbl@return,
   }
-\newcommand\ualetterlabels[1]{\SetKeys[ua-letter/labels]{#1}}
-\ualetterlabels{
+\newcommand\pdfualetterlabels[1]{\SetKeys[pdfua-letter/labels]{#1}}
+\pdfualetterlabels{
   subject = Subject,
   yourref = Your reference,
   ourref  = Our reference,
@@ -1459,34 +1471,34 @@
 % \subsection{Lengths and page layout}
 %
 %    \begin{macrocode}
-\newlength\ualetterwindowtop   \setlength\ualetterwindowtop{45mm}
-\newlength\ualetteraddresswidth \setlength\ualetteraddresswidth{85mm}
-\newlength\ualetterwindowwidth  \setlength\ualetterwindowwidth{90mm}
-\newlength\ualetterwindowheight \setlength\ualetterwindowheight{45mm}
-\newlength\ualetterrulesep      \setlength\ualetterrulesep{0.5mm}
-\newlength\ualetterreturnsep    \setlength\ualetterreturnsep{5mm}
-\newlength\ualetterrulewidth    \setlength\ualetterrulewidth{0.4pt}
-\newlength\ualetterheadrulesep   \setlength\ualetterheadrulesep{1mm}
-\newlength\ualetterheadrulewidth \setlength\ualetterheadrulewidth{0.4pt}
-\newlength\ualetterlayoutrule   \setlength\ualetterlayoutrule{0.2pt}
-\newcommand\ualetterlayoutwindowcolor{blue!55}
-\newcommand\ualetterlayoutfieldcolor{red!60}
-\newcommand\ualetterlayoutheadcolor{green!45!black}
-\newcommand\ualetterlayoutasidecolor{orange!85!black}
-\newcommand\ualetterlayoutframecolor{black!45}
-\newcommand\ualetterlayoutpagecolor{black!22}
-\newcommand\ualetteraddressfont{\sffamily}
-\newcommand\ualetterreturnfont{\footnotesize}
-\newcommand\ualetterrecipientfont{\small}
-\newcommand\ualetterasidealign{\raggedright}
-\newlength\ualettersignaturegap \setlength\ualettersignaturegap{15mm}
-\newlength\ualetterlabelwidth   \setlength\ualetterlabelwidth{28mm}
+\newlength\pdfualetterwindowtop   \setlength\pdfualetterwindowtop{45mm}
+\newlength\pdfualetteraddresswidth \setlength\pdfualetteraddresswidth{85mm}
+\newlength\pdfualetterwindowwidth  \setlength\pdfualetterwindowwidth{90mm}
+\newlength\pdfualetterwindowheight \setlength\pdfualetterwindowheight{45mm}
+\newlength\pdfualetterrulesep      \setlength\pdfualetterrulesep{0.5mm}
+\newlength\pdfualetterreturnsep    \setlength\pdfualetterreturnsep{5mm}
+\newlength\pdfualetterrulewidth    \setlength\pdfualetterrulewidth{0.4pt}
+\newlength\pdfualetterheadrulesep   \setlength\pdfualetterheadrulesep{1mm}
+\newlength\pdfualetterheadrulewidth \setlength\pdfualetterheadrulewidth{0.4pt}
+\newlength\pdfualetterlayoutrule   \setlength\pdfualetterlayoutrule{0.2pt}
+\newcommand\pdfualetterlayoutwindowcolor{blue!55}
+\newcommand\pdfualetterlayoutfieldcolor{red!60}
+\newcommand\pdfualetterlayoutheadcolor{green!45!black}
+\newcommand\pdfualetterlayoutasidecolor{orange!85!black}
+\newcommand\pdfualetterlayoutframecolor{black!45}
+\newcommand\pdfualetterlayoutpagecolor{black!22}
+\newcommand\pdfualetteraddressfont{\sffamily}
+\newcommand\pdfualetterreturnfont{\footnotesize}
+\newcommand\pdfualetterrecipientfont{\small}
+\newcommand\pdfualetterasidealign{\raggedright}
+\newlength\pdfualettersignaturegap \setlength\pdfualettersignaturegap{15mm}
+\newlength\pdfualetterlabelwidth   \setlength\pdfualetterlabelwidth{28mm}
 
-\newlength\ualetterkixbarwidth \setlength\ualetterkixbarwidth{0.505mm}
-\newlength\ualetterkixtracker  \setlength\ualetterkixtracker{1.27mm}
-\newlength\ualetterkixreach    \setlength\ualetterkixreach{3.15mm}
-\newlength\ualetterkixgap      \setlength\ualetterkixgap{5pt plus 1fil}
-\newlength\ualetterfieldfill  \setlength\ualetterfieldfill{0pt plus 1fill}
+\newlength\pdfualetterkixbarwidth \setlength\pdfualetterkixbarwidth{0.505mm}
+\newlength\pdfualetterkixtracker  \setlength\pdfualetterkixtracker{1.27mm}
+\newlength\pdfualetterkixreach    \setlength\pdfualetterkixreach{3.15mm}
+\newlength\pdfualetterkixgap      \setlength\pdfualetterkixgap{5pt plus 1fil}
+\newlength\pdfualetterfieldfill  \setlength\pdfualetterfieldfill{0pt plus 1fill}
 
 \geometry{left=25mm,right=20mm,top=20mm,bottom=25mm,
           headheight=14pt,headsep=8mm,footskip=12mm}
@@ -1521,12 +1533,12 @@
 \newcommand\sendername[1]{\renewcommand\ua@sendername{#1}}
 \newcommand\senderaddress[1]{\renewcommand\ua@senderaddress{#1}}
 \newcommand\sendercontact[1]{\renewcommand\ua@sendercontact{#1}}
-\newcommand\ualetterlogo[2][]{%
+\newcommand\pdfualetterlogo[2][]{%
   \def\ua@logoalt{#1}%
   \ifx\ua@logoalt\@empty
     \ua@require
-      {\string\ualetterlogo\space has no alternative text}%
-      {Write \string\ualetterlogo[Example Works logo]{#2}.
+      {\string\pdfualetterlogo\space has no alternative text}%
+      {Write \string\pdfualetterlogo[Example Works logo]{#2}.
        \MessageBreak ISO 14289-2 clause 8.5 requires /Alt on a Figure,
        \MessageBreak and a logo is the first thing in the reading order.}%
   \fi
@@ -1791,12 +1803,12 @@
   {
     \par \tagpdfparaOff
     \tagstructbegin{tag=LI}
-    \hangindent \ualetterlabelwidth \hangafter \c_one_int \noindent
+    \hangindent \pdfualetterlabelwidth \hangafter \c_one_int \noindent
     \tl_if_blank:nTF {#1}
-      { \hbox_to_wd:nn { \ualetterlabelwidth } { } }
+      { \hbox_to_wd:nn { \pdfualetterlabelwidth } { } }
       {
         \tagstructbegin{tag=Lbl}\tagmcbegin{}
-        \hbox_to_wd:nn { \ualetterlabelwidth } { #1 \hfil }
+        \hbox_to_wd:nn { \pdfualetterlabelwidth } { #1 \hfil }
         \tagmcend \tagstructend
       }
     \tagstructbegin{tag=LBody}\tagmcbegin{}
@@ -1825,7 +1837,7 @@
 \cs_new_protected:Npn \ua_labelled_list:nnn #1#2#3 % title, label, lines
   {
     \par
-    \tagstructbegin{tag=L,attribute-class=ualetter-desc-list,title={#1}}
+    \tagstructbegin{tag=L,attribute-class=pdfualetter-desc-list,title={#1}}
     \group_begin:
       \dim_zero:N \parskip \dim_zero:N \parindent \raggedright
       \seq_set_split:Nnn \l__ua_lines_seq { \\ } {#3}
@@ -1902,15 +1914,15 @@
   {
     \str_case:nn {#1}
       {
-        {s} { \rule{\ualetterkixbarwidth}{\ualetterkixtracker} }
-        {u} { \rule{\ualetterkixbarwidth}{\ualetterkixreach} }
-        {d} { \rule[\dimexpr\ualetterkixtracker-\ualetterkixreach\relax]
-                   {\ualetterkixbarwidth}{\ualetterkixreach} }
-        {l} { \rule[\dimexpr\ualetterkixtracker-\ualetterkixreach\relax]
-                   {\ualetterkixbarwidth}
-                   {\dimexpr2\ualetterkixreach-\ualetterkixtracker\relax} }
+        {s} { \rule{\pdfualetterkixbarwidth}{\pdfualetterkixtracker} }
+        {u} { \rule{\pdfualetterkixbarwidth}{\pdfualetterkixreach} }
+        {d} { \rule[\dimexpr\pdfualetterkixtracker-\pdfualetterkixreach\relax]
+                   {\pdfualetterkixbarwidth}{\pdfualetterkixreach} }
+        {l} { \rule[\dimexpr\pdfualetterkixtracker-\pdfualetterkixreach\relax]
+                   {\pdfualetterkixbarwidth}
+                   {\dimexpr2\pdfualetterkixreach-\pdfualetterkixtracker\relax} }
       }
-    \kern\ualetterkixbarwidth
+    \kern\pdfualetterkixbarwidth
   }
 \cs_new_protected:Npn \__ua_kix_bars:n #1
   { \str_map_function:nN {#1} \__ua_kix_bar:n }
@@ -1922,7 +1934,7 @@
         \exp_args:NV \__ua_kix_bars:n \l__ua_kix_tmp_tl
       }
       {
-        \ClassError{ua-letter}
+        \ClassError{pdfua-letter}
           { The~KIX~code~contains~`#1' }
           { A~KIX~code~is~digits~and~capital~letters~only:~the~postcode
             \MessageBreak without~its~space,~the~house~number,~and~any
@@ -1934,14 +1946,14 @@
   {
     \tl_gclear:N \g__ua_kix_pattern_tl
     \dim_compare:nNnT
-      { \int_eval:n { 8 * \str_count:n {#1} } \ualetterkixbarwidth }
-      > { \ualetteraddresswidth }
+      { \int_eval:n { 8 * \str_count:n {#1} } \pdfualetterkixbarwidth }
+      > { \pdfualetteraddresswidth }
       {
-        \ClassWarning{ua-letter}
+        \ClassWarning{pdfua-letter}
           { The~KIX~code~is~\ua@mm { \int_eval:n { 8 * \str_count:n {#1} }
-              \ualetterkixbarwidth } ~wide,~more~than
-            \MessageBreak \string\ualetteraddresswidth\space at~
-              \ua@mm\ualetteraddresswidth,~so~it~reaches
+              \pdfualetterkixbarwidth } ~wide,~more~than
+            \MessageBreak \string\pdfualetteraddresswidth\space at~
+              \ua@mm\pdfualetteraddresswidth,~so~it~reaches
             \MessageBreak past~the~edge~of~the~window~and~will~not~scan }
       }
     \str_map_function:nN {#1} \__ua_kix_char:n
@@ -1965,7 +1977,7 @@
 %    \begin{macrocode}
 \newcommand\ua@kixblock{%
   \ifx\ua@kix\@empty\else
-    \par\nointerlineskip\vskip\ualetterkixgap
+    \par\nointerlineskip\vskip\pdfualetterkixgap
     \tagpdfparaOff
     \noindent\tagmcbegin{artifact=page}%
       \ua@kixdraw
@@ -1984,7 +1996,7 @@
 % A rule under it, because the head is a line of the letter's own prose set in
 % the letter's own font at the top of a page of prose, and reads as the
 % continuation of the sentence before the break.  Set
-% \cs{ualetterheadrulewidth} to zero to lose it: \TeX\ does not ship a rule
+% \cs{pdfualetterheadrulewidth} to zero to lose it: \TeX\ does not ship a rule
 % with no height, so there is nothing else to switch off.
 %
 % The rule is \cs{llap}ped, so it hangs from the right edge leftwards and costs
@@ -1995,18 +2007,18 @@
 \newcommand\ua@artifact[2][pagination]{%
   \tagpdfparaOff\tagmcbegin{artifact=#1}#2\tagmcend\tagpdfparaOn}
 
-\newcommand\ps@ualetter{%
+\newcommand\ps@pdfualetter{%
   \renewcommand\@oddhead{%
     \ifnum\value{page}>\@ne
       \ua@artifact{\small\ua@subject\hfill
         \ua@lbl@page\ \thepage\ \ua@lbl@pageof\ \pageref{LastPage}%
-        \llap{\raisebox{-\ualetterheadrulesep}[\z@][\z@]{%
-          \rule{\textwidth}{\ualetterheadrulewidth}}}}%
+        \llap{\raisebox{-\pdfualetterheadrulesep}[\z@][\z@]{%
+          \rule{\textwidth}{\pdfualetterheadrulewidth}}}}%
     \fi}%
   \let\@evenhead\@oddhead
   \renewcommand\@oddfoot{}%
   \let\@evenfoot\@oddfoot}
-\pagestyle{ualetter}
+\pagestyle{pdfualetter}
 %    \end{macrocode}
 %
 % \subsection{Fold marks}
@@ -2034,7 +2046,7 @@
 % fails PDF/UA-2 however small it is.
 %
 % The hook is installed unconditionally and tests inside itself, so that a
-% preamble \cs{ualetterfoldmarks} still reaches it.
+% preamble \cs{pdfualetterfoldmarks} still reaches it.
 %
 % Only on the first page.  The sheets of a letter are folded as one stack, so
 % there is one crease to mark and one sheet it can be marked on: the one facing
@@ -2058,31 +2070,31 @@
 %
 % \subsection{Envelopes measured rather than assumed}
 %
-% \begin{macro}{\ualetterenvelope}
-% \cs{ualetterwindowtop} is a number somebody has to arrive at, and arriving
+% \begin{macro}{\pdfualetterenvelope}
+% \cs{pdfualetterwindowtop} is a number somebody has to arrive at, and arriving
 % at it by hand means folding an A4 in three in your head and then subtracting.
-% \cs{ualetterenvelope} takes the envelope as measured with a ruler and does
+% \cs{pdfualetterenvelope} takes the envelope as measured with a ruler and does
 % the subtraction.
 %
 % The model is one sentence, and it is the part to disagree with rather than
 % the arithmetic: \emph{the letter is folded at the first fold mark, the top
 % panel faces the window, and the letter rests on the bottom of the envelope.}
 % Everything else follows.
-% The panel that shows is \cs{ualetterfoldmarks}'s first distance tall; the
+% The panel that shows is \cs{pdfualetterfoldmarks}'s first distance tall; the
 % envelope is taller than that by the slack; resting on the bottom puts the
 % panel's top edge that slack below the envelope's top edge; so a point
 % \meta{y} below the top of the A4 appears \meta{slack}${}+{}$\meta{y} below
 % the top of the envelope.
 %
-% \cs{ualetterenvelope} reports the window's extent on the page in the log,
+% \cs{pdfualetterenvelope} reports the window's extent on the page in the log,
 % which is the number to sanity-check.
-% If it comes out less than \cs{ualetterheadroom} (20\,mm) down the page the
+% If it comes out less than \cs{pdfualetterheadroom} (20\,mm) down the page the
 % window was measured from the wrong edge:
 % give \texttt{window-bottom} instead of \texttt{window-top}, or the other way
 % round.
 %    \begin{macrocode}
-\newlength\ualetterwindowinset \setlength\ualetterwindowinset{2mm}
-\newlength\ualetterheadroom    \setlength\ualetterheadroom{20mm}
+\newlength\pdfualetterwindowinset \setlength\pdfualetterwindowinset{2mm}
+\newlength\pdfualetterheadroom    \setlength\pdfualetterheadroom{20mm}
 \ExplSyntaxOn
 \dim_new:N \l__ua_env_height_dim
 \dim_new:N \l__ua_env_wintop_dim
@@ -2094,7 +2106,7 @@
 \bool_new:N \l__ua_env_frombottom_bool
 \clist_new:N \l__ua_env_folds_clist
 
-\keys_define:nn { ua-letter / envelope }
+\keys_define:nn { pdfua-letter / envelope }
   {
     height        .dim_set:N = \l__ua_env_height_dim,
     window-height .dim_set:N = \l__ua_env_winheight_dim,
@@ -2126,17 +2138,17 @@
   {
     \dim_zero:N \l__ua_env_panel_dim
     \dim_zero:N \l__ua_env_winwidth_dim
-    \keys_set:nn { ua-letter / envelope } {#1}
+    \keys_set:nn { pdfua-letter / envelope } {#1}
     \dim_compare:nNnT \l__ua_env_panel_dim = \c_zero_dim
       {
         \clist_set:No \l__ua_env_folds_clist { \ua@foldmarklist }
         \clist_if_empty:NTF \l__ua_env_folds_clist
           {
             \dim_set:Nn \l__ua_env_panel_dim { \paperheight }
-            \ClassWarning{ua-letter}
+            \ClassWarning{pdfua-letter}
               { No~fold~marks,~so~the~whole~sheet~is~taken~to~go~in~flat.
                 \MessageBreak Set~foldmarks=thirds~(or~din,~or~half),~or~give
-                \MessageBreak fold=<distance>~to~\string\ualetterenvelope. }
+                \MessageBreak fold=<distance>~to~\string\pdfualetterenvelope. }
           }
           {
             \dim_set:Nn \l__ua_env_panel_dim
@@ -2155,7 +2167,7 @@
     \dim_set:Nn \l_tmpa_dim { \l__ua_env_height_dim - \l__ua_env_panel_dim }
     \dim_compare:nNnT \l_tmpa_dim < \c_zero_dim
       {
-        \ClassWarning{ua-letter}
+        \ClassWarning{pdfua-letter}
           { The~folded~letter~is~\ua@mm{-\l_tmpa_dim}~taller~than~the
             \MessageBreak envelope.~Fold~it~smaller~or~post~it~in~a~bigger~one }
         \dim_zero:N \l_tmpa_dim
@@ -2166,30 +2178,30 @@
 % sits below the envelope's.
 %    \begin{macrocode}
     \dim_set:Nn \l_tmpb_dim { \l__ua_env_wintop_dim - \l_tmpa_dim }
-    \setlength \ualetterwindowheight { \l__ua_env_winheight_dim }
+    \setlength \pdfualetterwindowheight { \l__ua_env_winheight_dim }
     \dim_compare:nNnT \l__ua_env_winwidth_dim > \c_zero_dim
-      { \setlength \ualetterwindowwidth { \l__ua_env_winwidth_dim } }
+      { \setlength \pdfualetterwindowwidth { \l__ua_env_winwidth_dim } }
 %    \end{macrocode}
 % \cs{setlength} and not |\dim_set:Nn|, and \cs{dimexpr} inside it: these
 % lengths are \cs{newlength} registers, which are skips, and \cs{setlength}
 % with a sum in it assigns the first term and leaves the rest in the input.
 %    \begin{macrocode}
-    \setlength \ualetterwindowtop { \l_tmpb_dim }
-    \ClassInfo{ua-letter}
+    \setlength \pdfualetterwindowtop { \l_tmpb_dim }
+    \ClassInfo{pdfua-letter}
       { The~envelope~window~shows~the~page~from~\ua@mm\l_tmpb_dim\space to~
         \ua@mm{\l_tmpb_dim+\l__ua_env_winheight_dim}.
-        \MessageBreak \string\ualetterwindowtop\space set~to~
-        \ua@mm\ualetterwindowtop }
-    \dim_compare:nNnT { \l_tmpb_dim } < { \ualetterheadroom }
+        \MessageBreak \string\pdfualetterwindowtop\space set~to~
+        \ua@mm\pdfualetterwindowtop }
+    \dim_compare:nNnT { \l_tmpb_dim } < { \pdfualetterheadroom }
       {
-        \ClassWarning{ua-letter}
+        \ClassWarning{pdfua-letter}
           { The~window~works~out~at~\ua@mm\l_tmpb_dim\space down~the~page,
             \MessageBreak which~is~above~the~letterhead.~That~usually~means
             \MessageBreak the~window~was~measured~from~the~other~edge:~try
             \MessageBreak window-bottom~where~you~gave~window-top }
       }
   }
-\NewDocumentCommand \ualetterenvelope { m } { \ua_envelope:n {#1} }
+\NewDocumentCommand \pdfualetterenvelope { m } { \ua_envelope:n {#1} }
 \ExplSyntaxOff
 %    \end{macrocode}
 % \end{macro}
@@ -2208,7 +2220,7 @@
 % That is the assumption the height check makes, drawn rather than described:
 % the class does not know where the window on \emph{your} envelope is, and
 % pretending otherwise on a proof sheet would be worse than saying nothing.
-% Hold the proof against the envelope and move \cs{ualetterwindowtop}.
+% Hold the proof against the envelope and move \cs{pdfualetterwindowtop}.
 %
 % Everything here is a \texttt{Page} artifact, so a layout proof is still a
 % conformant PDF/UA-2 letter and can be run through veraPDF like any other.
@@ -2230,7 +2242,7 @@
 \newdimen\ua@dimv
 \newcommand\ua@layoutrect[4]{% x, y of the top edge, width, height
   \put(#1,-\dimexpr#2+#4\relax)
-    {\ua@artifact[page]{\fboxsep\z@\fboxrule\ualetterlayoutrule
+    {\ua@artifact[page]{\fboxsep\z@\fboxrule\pdfualetterlayoutrule
        \fbox{\vbox to #4{\hbox to #3{}\vfil}}}}}
 %    \end{macrocode}
 % \cs{texttimes} in the labels, and not \verb+$\times$+.
@@ -2245,32 +2257,32 @@
   \put(#1,-#2){\ua@artifact[page]{\sffamily\tiny #3}}}
 
 \newcommand\ua@layoutproof{%
-  \ua@dimx=\ualetterheaderleft                    % left edge of the header
+  \ua@dimx=\pdfualetterheaderleft                    % left edge of the header
   \ifua@windowright
-    \advance\ua@dimx \dimexpr\ualetterheaderwidth-\ua@fieldwidth\relax
+    \advance\ua@dimx \dimexpr\pdfualetterheaderwidth-\ua@fieldwidth\relax
   \fi
-  \ua@dimy=\ualetterwindowtop                     % top edge of the window
+  \ua@dimy=\pdfualetterwindowtop                     % top edge of the window
   % The window is centred on the field, which is the only horizontal relation
   % between the two that the class knows anything about.
-  \ua@dimv=\dimexpr\ua@dimx-(\ualetterwindowwidth-\ua@fieldwidth)/2\relax
+  \ua@dimv=\dimexpr\ua@dimx-(\pdfualetterwindowwidth-\ua@fieldwidth)/2\relax
   \ifua@window
   \begingroup
-    \color{\ualetterlayoutwindowcolor}%
+    \color{\pdfualetterlayoutwindowcolor}%
     \ua@layoutrect{\ua@dimv}{\ua@dimy}
-      {\ualetterwindowwidth}{\ualetterwindowheight}%
+      {\pdfualetterwindowwidth}{\pdfualetterwindowheight}%
     \ua@layoutlabel{\ua@dimv}
-      {\dimexpr\ua@dimy+\ualetterwindowheight+3.5mm\relax}
-      {window \ua@mm\ualetterwindowwidth\ \texttimes \ua@mm\ualetterwindowheight}%
+      {\dimexpr\ua@dimy+\pdfualetterwindowheight+3.5mm\relax}
+      {window \ua@mm\pdfualetterwindowwidth\ \texttimes \ua@mm\pdfualetterwindowheight}%
   \endgroup
   \fi
 %    \end{macrocode}
 % The topmatter and the aside, in the arrangement they were actually set in:
-% side by side, or stacked with \cs{ualetterheadgap} between them.
+% side by side, or stacked with \cs{pdfualetterheadgap} between them.
 % Their widths and heights were recorded when the boxes were built, because by
 % now they are on the page and there is nothing left to measure.
 %    \begin{macrocode}
-  \ua@dimt=\ualetterheadertop
-  \ua@dimh=\ualetterheaderleft
+  \ua@dimt=\pdfualetterheadertop
+  \ua@dimh=\pdfualetterheaderleft
 %    \end{macrocode}
 % The page layout first: the text block \cs{geometry} gave the body.
 % It is the one rectangle on the sheet the class did not choose, and seeing it
@@ -2279,7 +2291,7 @@
 % questions and the page is where they meet.
 %    \begin{macrocode}
   \begingroup
-    \color{\ualetterlayoutpagecolor}%
+    \color{\pdfualetterlayoutpagecolor}%
     \ua@layoutrect{\dimexpr1in+\oddsidemargin\relax}
       {\dimexpr1in+\voffset+\topmargin+\headheight+\headsep\relax}
       {\textwidth}{\textheight}%
@@ -2291,22 +2303,22 @@
        \ua@mm{\dimexpr1in+\voffset+\topmargin+\headheight+\headsep\relax}}%
   \endgroup
   \begingroup
-    \color{\ualetterlayoutframecolor}%
-    \ua@layoutrect{\ua@dimh}{\ua@dimt}{\ualetterheaderwidth}
+    \color{\pdfualetterlayoutframecolor}%
+    \ua@layoutrect{\ua@dimh}{\ua@dimt}{\pdfualetterheaderwidth}
       {\dimexpr\ua@headerbottom-\ua@dimt\relax}%
     \ua@layoutlabel{\ua@dimh}
       {\dimexpr\ua@headerbottom+3.5mm\relax}
-      {header \ua@mm\ualetterheaderwidth\ \texttimes
+      {header \ua@mm\pdfualetterheaderwidth\ \texttimes
        \ua@mm{\dimexpr\ua@headerbottom-\ua@dimt\relax}}%
   \endgroup
   \begingroup
-    \color{\ualetterlayoutheadcolor}%
+    \color{\pdfualetterlayoutheadcolor}%
     \ua@layoutrect{\ua@dimh}{\ua@dimt}{\ua@headwd}{\ua@headht}%
     \ua@layoutlabel{\ua@dimh}{\dimexpr\ua@dimt-1.2mm\relax}
       {topmatter \ua@mm\ua@headwd\ \texttimes \ua@mm\ua@headht}%
   \endgroup
   \begingroup
-    \color{\ualetterlayoutasidecolor}%
+    \color{\pdfualetterlayoutasidecolor}%
     \ifua@windowright
       \ua@dimw=\ua@asidem
     \else
@@ -2317,26 +2329,26 @@
       {aside \ua@mm\ua@asidewd\ \texttimes \ua@mm\ua@asideht}%
   \endgroup
   \begingroup
-    \color{\ualetterlayoutfieldcolor}%
+    \color{\pdfualetterlayoutfieldcolor}%
     \ua@layoutrect{\ua@dimx}{\ua@fieldtopy}{\ua@fieldwidth}{\ua@fieldbox}%
     \ua@layoutlabel{\ua@dimv}
-      {\dimexpr\ua@dimy+\ualetterwindowheight+6.5mm\relax}
+      {\dimexpr\ua@dimy+\pdfualetterwindowheight+6.5mm\relax}
       {field \ua@mm\ua@fieldwidth\ \texttimes \ua@mm\ua@fieldbox\ in
        \ua@mm\ua@fieldroom\ of room, content \ua@mm\ua@fieldheight,
        \ua@mm{\dimexpr\ua@fieldbox-\ua@fieldheight\relax} spread,
-       \ua@mm\ualetterwindowinset\ margin}%
+       \ua@mm\pdfualetterwindowinset\ margin}%
     \ifua@window
     \ifua@windowright
-      \put(\dimexpr\ua@dimx+\ua@fieldwidth\relax,-\ualetterwindowtop)
+      \put(\dimexpr\ua@dimx+\ua@fieldwidth\relax,-\pdfualetterwindowtop)
         {\ua@artifact[page]{\rule{\dimexpr\paperwidth-\ua@dimx-\ua@fieldwidth
-           \relax}{\ualetterlayoutrule}}}%
+           \relax}{\pdfualetterlayoutrule}}}%
       \ua@layoutlabel{\dimexpr\ua@dimx+\ua@fieldwidth+1.5mm\relax}
-        {\dimexpr\ualetterwindowtop-1.2mm\relax}{top \ua@mm\ualetterwindowtop}%
+        {\dimexpr\pdfualetterwindowtop-1.2mm\relax}{top \ua@mm\pdfualetterwindowtop}%
     \else
-      \put(0pt,-\ualetterwindowtop)
-        {\ua@artifact[page]{\rule{\ua@dimx}{\ualetterlayoutrule}}}%
-      \ua@layoutlabel{1.5mm}{\dimexpr\ualetterwindowtop-1.2mm\relax}
-        {window top \ua@mm\ualetterwindowtop}%
+      \put(0pt,-\pdfualetterwindowtop)
+        {\ua@artifact[page]{\rule{\ua@dimx}{\pdfualetterlayoutrule}}}%
+      \ua@layoutlabel{1.5mm}{\dimexpr\pdfualetterwindowtop-1.2mm\relax}
+        {window top \ua@mm\pdfualetterwindowtop}%
     \fi
     \fi
   \endgroup}
@@ -2351,7 +2363,7 @@
 % the sender block and never reorders the tree.
 %    \begin{macrocode}
 \newcommand\opening[1]{%
-  \thispagestyle{ualetter}%
+  \thispagestyle{pdfualetter}%
   \ua@headerframe
   \ua@letterhead
   \ua@buildfield
@@ -2384,27 +2396,27 @@
 %    \begin{macrocode}
 \newcommand\ua@asideroom{%
   \dimexpr\paperwidth-\ua@asidem
-          -\ifua@windowright\ualetterheaderright\else\ualetterheaderleft\fi
-          -\ualetterwindowwidth-\ualetterheadgap\relax}
-\newlength\ualetterasidewidth  \setlength\ualetterasidewidth{\maxdimen}
-\newlength\ualetterheadgap     \setlength\ualetterheadgap{5mm}
-\newlength\ualetterfoldclearance \setlength\ualetterfoldclearance{3mm}
-\newlength\ualetterheaderleft   \setlength\ualetterheaderleft{25mm}
-\newlength\ualetterheaderright  \setlength\ualetterheaderright{20mm}
-\newlength\ualetterheadertop    \setlength\ualetterheadertop{20mm}
-\newlength\ualetterasidemargin \setlength\ualetterasidemargin{\maxdimen}
+          -\ifua@windowright\pdfualetterheaderright\else\pdfualetterheaderleft\fi
+          -\pdfualetterwindowwidth-\pdfualetterheadgap\relax}
+\newlength\pdfualetterasidewidth  \setlength\pdfualetterasidewidth{\maxdimen}
+\newlength\pdfualetterheadgap     \setlength\pdfualetterheadgap{5mm}
+\newlength\pdfualetterfoldclearance \setlength\pdfualetterfoldclearance{3mm}
+\newlength\pdfualetterheaderleft   \setlength\pdfualetterheaderleft{25mm}
+\newlength\pdfualetterheaderright  \setlength\pdfualetterheaderright{20mm}
+\newlength\pdfualetterheadertop    \setlength\pdfualetterheadertop{20mm}
+\newlength\pdfualetterasidemargin \setlength\pdfualetterasidemargin{\maxdimen}
 \newdimen\ua@asidex
 \newdimen\ua@asidem
-\newlength\ualetterheaderwidth  \setlength\ualetterheaderwidth{\z@}
+\newlength\pdfualetterheaderwidth  \setlength\pdfualetterheaderwidth{\z@}
 \newdimen\ua@headershift
-\newlength\ualetterlogoheight  \setlength\ualetterlogoheight{15mm}
+\newlength\pdfualetterlogoheight  \setlength\pdfualetterlogoheight{15mm}
 \newcommand\ua@letterhead{%
   \ua@hasheadfalse
   \ifx\ua@sendername\@empty\else\ua@hasheadtrue\fi
   \ifx\ua@senderaddress\@empty\else\ua@hasheadtrue\fi
   \ifx\ua@sendercontact\@empty\else\ua@hasheadtrue\fi
 %    \end{macrocode}
-% \cs{ualetterasidewidth} is capped at the room beside the window rather than
+% \cs{pdfualetterasidewidth} is capped at the room beside the window rather than
 % used as given, so that setting it wide cannot push the contact details over
 % the window.  \cs{maxdimen} as its default therefore means \emph{as wide as
 % there is room for}, which is the tight answer without a number in it.
@@ -2421,15 +2433,15 @@
 % plainly, and the class has no business knowing better about someone else's
 % envelope.
 %    \begin{macrocode}
-  \@tempdima=\ualetterasidewidth
+  \@tempdima=\pdfualetterasidewidth
   \ifdim\@tempdima=\maxdimen
     \@tempdima=\ua@asideroom
     \ua@asideshrinktrue
   \else
     \ua@asideshrinkfalse
     \ifdim\@tempdima>\ua@asideroom
-      \ClassWarning{ua-letter}{%
-        \string\ualetterasidewidth\space is \ua@mm\ualetterasidewidth,
+      \ClassWarning{pdfua-letter}{%
+        \string\pdfualetterasidewidth\space is \ua@mm\pdfualetterasidewidth,
         \MessageBreak more than the \ua@mm\ua@asideroom\space beside the
         \MessageBreak window. Honoured as given}%
     \fi
@@ -2455,7 +2467,7 @@
 %    \end{macrocode}
 % The topmatter is as wide as the column it is in, and which column that is
 % depends on the window.  With the window on the left it sits above it and gets
-% \cs{ualetterwindowwidth}; with the window on the right the whole left-hand
+% \cs{pdfualetterwindowwidth}; with the window on the right the whole left-hand
 % column is free, so the sender goes there and the aside follows underneath it
 % --- one column, one width.
 %    \begin{macrocode}
@@ -2463,11 +2475,11 @@
     \ifua@headcenter
       \hsize\textwidth
     \else
-      \ifua@windowright\hsize\@tempdima\else\hsize\ualetterwindowwidth\fi
+      \ifua@windowright\hsize\@tempdima\else\hsize\pdfualetterwindowwidth\fi
     \fi
     \linewidth\hsize \parindent\z@ \ua@topalign
     \ifua@headcenter\centering\else\raggedright\fi
-    \ualetteraddressfont
+    \pdfualetteraddressfont
     \ifua@hashead
       \ifua@haslogo
         \ua@logoblock
@@ -2476,7 +2488,7 @@
       \fi
     \fi}%
 %    \end{macrocode}
-% The aside wraps at \cs{ualetterasidewidth} and is no wider than it has to be.
+% The aside wraps at \cs{pdfualetterasidewidth} and is no wider than it has to be.
 % Those are two different widths, and the box is set to the smaller: the widest
 % line it holds, or the column, whichever comes first.  A block of short lines
 % is then as narrow as its longest one and can be pushed against the margin
@@ -2494,16 +2506,16 @@
   \ifua@asideshrink
     \ua@widestreset
     \ifua@haslogo
-      \ua@widest{\ualetteraddressfont\bfseries}{\ua@sendername}%
-      \ua@widest{\ualetteraddressfont}{\ua@senderaddress}%
+      \ua@widest{\pdfualetteraddressfont\bfseries}{\ua@sendername}%
+      \ua@widest{\pdfualetteraddressfont}{\ua@senderaddress}%
     \fi
-    \ua@widest{\ualetteraddressfont\small}{\ua@sendercontact}%
+    \ua@widest{\pdfualetteraddressfont\small}{\ua@sendercontact}%
     \ifdim\ua@widest@dim<\@tempdima \@tempdima=\ua@widest@dim \fi
   \fi
   \setbox\ua@headright\vtop{%
     \hsize\@tempdima
-    \linewidth\hsize \parindent\z@ \ua@topalign \ualetteraddressfont
-    \ualetterasidealign
+    \linewidth\hsize \parindent\z@ \ua@topalign \pdfualetteraddressfont
+    \pdfualetterasidealign
     \ifua@hashead
       \ifua@haslogo\ua@senderblock\fi
       \ifx\ua@sendercontact\@empty\else
@@ -2561,7 +2573,7 @@
   \noindent\expandafter\ua@logoinc\expandafter{\ua@logoalt}%
   \par\tagpdfparaOn}
 \newcommand\ua@logoinc[1]{%
-  \includegraphics[alt={#1},height=\ualetterlogoheight]{\ua@logo}}
+  \includegraphics[alt={#1},height=\pdfualetterlogoheight]{\ua@logo}}
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2589,26 +2601,26 @@
 % \begin{macro}{\ua@headerframe}
 % The header is measured from the paper, not from the text block.
 % An envelope window does not know what margins the body was set with, so
-% \cs{ualetterheaderleft} and \cs{ualetterheaderwidth} fix the header where the
+% \cs{pdfualetterheaderleft} and \cs{pdfualetterheaderwidth} fix the header where the
 % envelope wants it and \cs{geometry} is left to the letter: change
 % \texttt{left} or \texttt{right} and the body moves while the address stays in
 % the window.
 %
 % Vertically this was already true --- the sender block is set in a zone whose
-% height is computed from \cs{ualetterwindowtop}, so \texttt{geometry}'s
+% height is computed from \cs{pdfualetterwindowtop}, so \texttt{geometry}'s
 % \texttt{top} is absorbed --- and this is the other half of it.
 %
-% \cs{ualetterheaderwidth} at zero means \emph{the paper less
-% \cs{ualetterheaderleft} and \cs{ualetterheaderright}}, worked out once at
+% \cs{pdfualetterheaderwidth} at zero means \emph{the paper less
+% \cs{pdfualetterheaderleft} and \cs{pdfualetterheaderright}}, worked out once at
 % \texttt{begindocument} rather than written down as a number that would be
 % wrong on US Letter.
 % Resolved there and not at \cs{opening}, so that a document can measure it and
 % so that \texttt{examples/class-options} can assert what it comes to.
 %    \begin{macrocode}
 \AddToHook{begindocument/before}{%
-  \ifdim\ualetterheaderwidth=\z@
-    \setlength\ualetterheaderwidth
-      {\dimexpr\paperwidth-\ualetterheaderleft-\ualetterheaderright\relax}%
+  \ifdim\pdfualetterheaderwidth=\z@
+    \setlength\pdfualetterheaderwidth
+      {\dimexpr\paperwidth-\pdfualetterheaderleft-\pdfualetterheaderright\relax}%
   \fi
 %    \end{macrocode}
 % The aside's margin defaults to the header's margin on the side the aside is
@@ -2617,17 +2629,17 @@
 % header frame whenever \texttt{window=right} moved it to the other side ---
 % visible in the proof, and nowhere else.
 %    \begin{macrocode}
-  \ifdim\ualetterasidemargin=\maxdimen
+  \ifdim\pdfualetterasidemargin=\maxdimen
     \ifua@windowright
-      \ua@asidem=\ualetterheaderleft
+      \ua@asidem=\pdfualetterheaderleft
     \else
-      \ua@asidem=\ualetterheaderright
+      \ua@asidem=\pdfualetterheaderright
     \fi
   \else
-    \ua@asidem=\ualetterasidemargin
+    \ua@asidem=\pdfualetterasidemargin
   \fi}
 \newcommand\ua@headerframe{%
-  \ua@headershift=\dimexpr\ualetterheaderleft-1in-\oddsidemargin\relax}
+  \ua@headershift=\dimexpr\pdfualetterheaderleft-1in-\oddsidemargin\relax}
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2636,20 +2648,20 @@
 \newcommand\ua@placehead{%
   \null\vskip-\topskip\nointerlineskip
 %    \end{macrocode}
-% The header starts at \cs{ualetterheadertop} from the paper's top edge, which
+% The header starts at \cs{pdfualetterheadertop} from the paper's top edge, which
 % is the vertical half of the same idea: \cs{geometry}'s \texttt{top} is for
 % the body and the envelope does not care about it.  The skip is whatever it
 % takes to get from the text block's top to there, and it is happily negative
 % when the body has been given a deeper margin than the header wants.
 %    \begin{macrocode}
   \@tempdimc=\dimexpr1in+\voffset+\topmargin+\headheight+\headsep\relax
-  \vskip\dimexpr\ualetterheadertop-\@tempdimc\relax
+  \vskip\dimexpr\pdfualetterheadertop-\@tempdimc\relax
   \nointerlineskip
-  \@tempdimc=\ualetterheadertop
+  \@tempdimc=\pdfualetterheadertop
   \@tempdimb=\ua@headht
   \ifua@window
     \xdef\ua@fieldtopy{%
-      \the\dimexpr\ualetterwindowtop+\ualetterwindowinset\relax}%
+      \the\dimexpr\pdfualetterwindowtop+\pdfualetterwindowinset\relax}%
   \else
     \xdef\ua@fieldtopy{%
       \the\dimexpr\@tempdimc+\@tempdimb+2\baselineskip\relax}%
@@ -2681,12 +2693,12 @@
   \ifua@headcenter\ua@asidebelowtrue\fi
   \ifua@windowright\ua@asidebelowtrue\fi
   \moveright\ua@headershift\vbox to \@tempdima{%
-    \hsize\ualetterheaderwidth
+    \hsize\pdfualetterheaderwidth
     \ifua@asidebelow
       \box\ua@headleft
-      \nointerlineskip\vskip\ualetterheadgap\nointerlineskip
+      \nointerlineskip\vskip\pdfualetterheadgap\nointerlineskip
       \xdef\ua@asidetopy{%
-        \the\dimexpr\@tempdimc+\ua@headht+\ualetterheadgap\relax}%
+        \the\dimexpr\@tempdimc+\ua@headht+\pdfualetterheadgap\relax}%
       \ua@asideoverlay
     \else
       \xdef\ua@asidetopy{\the\@tempdimc}%
@@ -2716,19 +2728,19 @@
   \dp\ua@headright\z@
 %    \end{macrocode}
 % The aside is placed from the paper edge and not from the header frame, so it
-% can run out to wherever the printer stops: \cs{ualetterasidemargin} at 5\,mm
+% can run out to wherever the printer stops: \cs{pdfualetterasidemargin} at 5\,mm
 % puts it against the edge of what most printers will put ink on, without
 % touching \cs{geometry} and without anything on the page being positioned by
 % hand.
 %
 % The shift is relative to the enclosing zone, which starts at
-% \cs{ualetterheaderleft}, so that is subtracted back off.
+% \cs{pdfualetterheaderleft}, so that is subtracted back off.
 %    \begin{macrocode}
   \ifua@windowright
-    \ua@asidex=\dimexpr\ua@asidem-\ualetterheaderleft\relax
+    \ua@asidex=\dimexpr\ua@asidem-\pdfualetterheaderleft\relax
   \else
     \ua@asidex=\dimexpr\paperwidth-\ua@asidem-\wd\ua@headright
-                       -\ualetterheaderleft\relax
+                       -\pdfualetterheaderleft\relax
   \fi
   \moveright\ua@asidex\hbox{\box\ua@headright}%
   \nointerlineskip}
@@ -2737,11 +2749,11 @@
 %
 %    \begin{macrocode}
 \newcommand\ua@overfullhead{%
-  \ClassWarning{ua-letter}{%
+  \ClassWarning{pdfua-letter}{%
     The topmatter is taller than the space above
-    \MessageBreak \string\ualetterwindowtop, so the recipient address
+    \MessageBreak \string\pdfualetterwindowtop, so the recipient address
     \MessageBreak will not sit in an envelope window. Shorten it,
-    \MessageBreak raise \string\ualetterwindowtop, or set window=false}}
+    \MessageBreak raise \string\pdfualetterwindowtop, or set window=false}}
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2768,23 +2780,23 @@
 \newcommand\ua@asideht{0pt}
 \newcommand\ua@buildfield{%
   \ifua@window
-    \ifdim\ualetteraddresswidth>\ualetterwindowwidth
-      \ClassWarning{ua-letter}{%
-        \string\ualetteraddresswidth\space is \ua@mm\ualetteraddresswidth,
+    \ifdim\pdfualetteraddresswidth>\pdfualetterwindowwidth
+      \ClassWarning{pdfua-letter}{%
+        \string\pdfualetteraddresswidth\space is \ua@mm\pdfualetteraddresswidth,
         \MessageBreak wider than the envelope window at
-        \MessageBreak \ua@mm\ualetterwindowwidth}%
+        \MessageBreak \ua@mm\pdfualetterwindowwidth}%
     \fi
   \fi
 %    \end{macrocode}
-% The field is \cs{ualetteraddresswidth} wide whether or not there is a window.
+% The field is \cs{pdfualetteraddresswidth} wide whether or not there is a window.
 % \texttt{window} says where the address sits and what it is measured against,
 % not how wide an address is: a letter that is not going in a window envelope
 % still has a four-line address and no reason to set it across 165\,mm.
 %    \begin{macrocode}
   \setbox\ua@addrbox\vbox{%
-    \hsize\ualetteraddresswidth
+    \hsize\pdfualetteraddresswidth
     \linewidth\hsize \columnwidth\hsize
-    \parindent\z@ \parskip\z@ \raggedright \ualetteraddressfont
+    \parindent\z@ \parskip\z@ \raggedright \pdfualetteraddressfont
     \ua@returnline
     \ua@recipientblock
     \ua@kixblock
@@ -2795,7 +2807,7 @@
 % not appear anywhere in the generated class, and looking for it there finds
 % nothing.
 %    \begin{macrocode}
-    \par\nointerlineskip\vskip\ualetterfieldfill}%
+    \par\nointerlineskip\vskip\pdfualetterfieldfill}%
 %    \end{macrocode}
 % Built as a \cs{vbox} so that \cs{dp} is the depth of the \emph{last} item,
 % which the stretch has to account for.
@@ -2809,8 +2821,8 @@
   \xdef\ua@fieldheight{\the\@tempdima}%
 %    \end{macrocode}
 % The box is measured at its natural height and then re-set to the height of
-% the window, which is what gives \cs{ualetterreturnsep} and
-% \cs{ualetterkixgap} something to stretch into: the return address stays at
+% the window, which is what gives \cs{pdfualetterreturnsep} and
+% \cs{pdfualetterkixgap} something to stretch into: the return address stays at
 % the top of the window and the addressee and its barcode go to the bottom,
 % wherever the window's bottom happens to be.
 %
@@ -2839,15 +2851,15 @@
 %    \end{macrocode}
 %
 % \begin{macro}{\ua@placefield}
-% The field is set to \cs{ualetteraddresswidth} and then pushed to the side the
+% The field is set to \cs{pdfualetteraddresswidth} and then pushed to the side the
 % window is on.
 % Wrapping it in an \cs{hbox} rather than shifting it with \cs{hspace} keeps
 % the vertical arithmetic: the \cs{vtop}'s reference point is the baseline of
 % its first line, an \cs{hbox} around it inherits that baseline, and
-% \cs{ualetterwindowtop} goes on meaning what it says.
+% \cs{pdfualetterwindowtop} goes on meaning what it says.
 %    \begin{macrocode}
 \newcommand\ua@fieldroom{%
-  \dimexpr\ualetterwindowheight-2\ualetterwindowinset\relax}
+  \dimexpr\pdfualetterwindowheight-2\pdfualetterwindowinset\relax}
 \newcommand\ua@stretchfield{%
   \ifua@window
     \ifdim\@tempdima<\ua@fieldroom
@@ -2864,10 +2876,10 @@
   \ifua@window
     \ifua@windowright
       \moveright\ua@headershift
-        \hbox to \ualetterheaderwidth{\hfil\box\ua@addrbox}%
+        \hbox to \pdfualetterheaderwidth{\hfil\box\ua@addrbox}%
     \else
       \moveright\ua@headershift
-        \hbox to \ualetterheaderwidth{\box\ua@addrbox\hfil}%
+        \hbox to \pdfualetterheaderwidth{\box\ua@addrbox\hfil}%
     \fi
   \else
     \box\ua@addrbox
@@ -2878,38 +2890,38 @@
 %    \begin{macrocode}
 
 \newcommand\ua@overfullwindow{%
-  \ClassWarning{ua-letter}{%
+  \ClassWarning{pdfua-letter}{%
     The address field is \ua@mm\ua@fieldheight\space tall, which is
     \MessageBreak \ua@mm{\dimexpr\ua@fieldheight-\ua@fieldroom\relax}
     \MessageBreak more than it has room for: the window is
-    \MessageBreak \ua@mm\ualetterwindowheight\space less
-    \MessageBreak \ua@mm\ualetterwindowinset\space of margin at each edge.
+    \MessageBreak \ua@mm\pdfualetterwindowheight\space less
+    \MessageBreak \ua@mm\pdfualetterwindowinset\space of margin at each edge.
     \MessageBreak Shorten the address, drop a line from the return
-    \MessageBreak address, or lower \string\ualetterwindowinset}}
+    \MessageBreak address, or lower \string\pdfualetterwindowinset}}
 
 \newcommand\ua@returnline{%
   \ifx\ua@returnaddress\@empty\else
-    \setbox\ua@headleft\hbox{\ualetteraddressfont\ualetterreturnfont
+    \setbox\ua@headleft\hbox{\pdfualetteraddressfont\pdfualetterreturnfont
                              \ua@returnaddress}%
     \ifdim\wd\ua@headleft>\hsize \ua@longreturn \fi
     \ua@block[title={Return address}]{Aside}{%
-      \ua@flat{P}{\ualetterreturnfont\ua@returnaddress}}%
+      \ua@flat{P}{\pdfualetterreturnfont\ua@returnaddress}}%
     \par\nointerlineskip
     \ifua@returnrule
-      \vskip\ualetterrulesep
+      \vskip\pdfualetterrulesep
       \tagpdfparaOff
       \noindent\tagmcbegin{artifact=layout}%
-        \rule{\hsize}{\ualetterrulewidth}%
+        \rule{\hsize}{\pdfualetterrulewidth}%
       \tagmcend
       \par\tagpdfparaOn
       \nointerlineskip
     \fi
-    \vskip\ualetterreturnsep\nointerlineskip
+    \vskip\pdfualetterreturnsep\nointerlineskip
   \fi}
 \newcommand\ua@longreturn{%
-  \ClassWarning{ua-letter}{%
+  \ClassWarning{pdfua-letter}{%
     The return address is \ua@mm{\wd\ua@headleft} wide, more than
-    \MessageBreak \string\ualetteraddresswidth\space at \ua@mm\hsize, so it
+    \MessageBreak \string\pdfualetteraddresswidth\space at \ua@mm\hsize, so it
     \MessageBreak wraps and pushes the recipient down. A return address
     \MessageBreak needs no company name: the street and the postcode are
     \MessageBreak what it is for}}
@@ -2921,7 +2933,7 @@
       {Set \string\recipient{...} in the preamble.}%
   \else
     \ua@block[title={Recipient}]{Div}{%
-      \raggedright\ualetterrecipientfont
+      \raggedright\pdfualetterrecipientfont
       \ifua@caps
         \let\ua@linesnow\ua@linescaps
       \else
@@ -2947,9 +2959,9 @@
   \@tempdima=\dimexpr1in+\voffset+\topmargin+\headheight+\headsep
                    +\pagetotal\relax
   \ifdim\@tempdima<\dimexpr\ua@asidetopy+\ua@asideht\relax
-    \@tempdimb=\ualetterwindowwidth
+    \@tempdimb=\pdfualetterwindowwidth
   \else
-    \@tempdimb=\ualetterheaderwidth
+    \@tempdimb=\pdfualetterheaderwidth
   \fi
   \moveright\ua@headershift\vbox{%
   \hsize\@tempdimb \linewidth\hsize \parindent\z@
@@ -2964,8 +2976,8 @@
     \ua@refblock@\fi}
 \newcommand\ua@refblock@{%
   \moveright\ua@headershift\vbox{%
-  \hsize\ualetterwindowwidth \linewidth\hsize \parindent\z@
-  \par\tagstructbegin{tag=L,attribute-class=ualetter-desc-list,
+  \hsize\pdfualetterwindowwidth \linewidth\hsize \parindent\z@
+  \par\tagstructbegin{tag=L,attribute-class=pdfualetter-desc-list,
                       title={References}}%
   \begingroup
     \setlength\parskip{0pt}\setlength\parindent{0pt}\raggedright
@@ -3038,32 +3050,32 @@
       \@tempdima=\ua@firstfold\relax
       \@tempdimb=\ua@headerbottom\relax
       \setbox\ua@tmpbox\vbox{%
-        \hsize\textwidth \parindent\z@ \ualetterasidealign
+        \hsize\textwidth \parindent\z@ \pdfualetterasidealign
         \textbf{\ua@subject}\par}%
       \@tempdimc=\dimexpr\ht\ua@tmpbox+\dp\ua@tmpbox+3\baselineskip\relax
       \ifdim\@tempdimb>\@tempdima
         \ua@pastfold
       \else
         \ifdim\@tempdima<\dimexpr\@tempdimb+\@tempdimc\relax
-          \vskip\dimexpr\@tempdima-\@tempdimb+\ualetterfoldclearance\relax
+          \vskip\dimexpr\@tempdima-\@tempdimb+\pdfualetterfoldclearance\relax
         \fi
       \fi
     \fi
   \fi}
 \newcommand\ua@asideoverruns{%
-  \ClassWarning{ua-letter}{%
+  \ClassWarning{pdfua-letter}{%
     The aside reaches \ua@mm{\dimexpr\ua@asidetopy+\ua@asideht
       -\ua@headerbottom\relax} past the header,
     \MessageBreak so it runs over the body of the letter. Shorten it,
-    \MessageBreak or set \string\ualetterasidewidth\space wider so it
+    \MessageBreak or set \string\pdfualetterasidewidth\space wider so it
     \MessageBreak takes fewer lines}}
 \newcommand\ua@pastfold{%
-  \ClassWarning{ua-letter}{%
+  \ClassWarning{pdfua-letter}{%
     The date and reference fields reach \ua@mm{\dimexpr\@tempdimb-\@tempdima
       \relax} past the
     \MessageBreak first fold at \ua@mm\@tempdima, so the subject cannot be
     \MessageBreak put below it. Shorten the address field, raise
-    \MessageBreak \string\ualetterwindowtop, or set foldsafe=false}}
+    \MessageBreak \string\pdfualetterwindowtop, or set foldsafe=false}}
 \ExplSyntaxOn
 \cs_new:Npn \ua_first_fold: { \clist_item:en { \ua@foldmarklist } {1} }
 \cs_new_eq:NN \ua@firstfold \ua_first_fold:
@@ -3107,7 +3119,7 @@
 
 \newcommand\ua@signatureblock{%
   \ifx\ua@signaturegraphic\@empty
-    \vspace*{\ualettersignaturegap}%
+    \vspace*{\pdfualettersignaturegap}%
   \else
     \expandafter\ua@signaturegraphic@\ua@signaturegraphic
   \fi
@@ -3117,7 +3129,7 @@
   \fi}
 \newcommand\ua@signaturegraphic@[2]{%
   \par\tagpdfparaOff
-  \noindent\includegraphics[alt={#1},height=\ualettersignaturegap]{#2}%
+  \noindent\includegraphics[alt={#1},height=\pdfualettersignaturegap]{#2}%
   \par\tagpdfparaOn}
 %    \end{macrocode}
 % \end{macro}

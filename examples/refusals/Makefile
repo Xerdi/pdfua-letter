@@ -37,7 +37,7 @@ check: signature.png
 	    if ! grep -qF "$$(cat $$case.expected)" $$case.log; then \
 	        echo "FAIL $$case: refused, but not for the promised reason"; \
 	        echo "  wanted: $$(cat $$case.expected)"; \
-	        grep -m3 '^! Class ua-letter Error' -A2 $$case.log | sed 's/^/  /'; \
+	        grep -m3 '^! Class pdfua-letter Error' -A2 $$case.log | sed 's/^/  /'; \
 	        fail=1; continue; \
 	    fi; \
 	    echo "ok   $$case: refused with \"$$(cat $$case.expected)\""; \

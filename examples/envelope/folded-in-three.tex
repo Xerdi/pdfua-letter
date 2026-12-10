@@ -5,7 +5,7 @@
 % width is not given here because it was not measured; the class keeps its
 % default and the proof sheet is what settles it.
 %
-% \ualetterenvelope does the one piece of arithmetic that is easy to get wrong
+% \pdfualetterenvelope does the one piece of arithmetic that is easy to get wrong
 % by hand: an A4 folded in three leaves a 99 mm panel, the envelope is 110 mm,
 % so a letter resting on the bottom sits 11 mm below the envelope's top edge --
 % and the window therefore shows the page from 41 mm to 76 mm down.
@@ -18,10 +18,10 @@
 % overlay, so it can be as long as it likes while the address field stays the
 % 0.4 mm inside a 35 mm window that this envelope leaves it.
 \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-\documentclass[proof,foldmarks=thirds]{ua-letter}
+\documentclass[proof,foldmarks=thirds]{pdfua-letter}
 \input{ua-assert}
 
-\ualetterenvelope{
+\pdfualetterenvelope{
     height        = 110mm,
     window-top    = 52mm,
     window-height = 35mm,
@@ -40,8 +40,8 @@
 
 \begin{document}
 % 52mm from the envelope top, less 11mm of slack.
-\uaassertdimennear{window top}{\ualetterwindowtop}{41mm}{0.05mm}
-\uaassertdimen{window height}{\ualetterwindowheight}{35mm}
+\uaassertdimennear{window top}{\pdfualetterwindowtop}{41mm}{0.05mm}
+\uaassertdimen{window height}{\pdfualetterwindowheight}{35mm}
 \opening{Dear reader,}
 
 Fold this in three, put it in the envelope, and look.

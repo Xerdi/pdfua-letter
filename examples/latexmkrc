@@ -2,8 +2,8 @@
 #
 # The point of the watch is to tune a layout against a proof sheet: change a
 # length, save, look. That only works if a change to the *source* wakes it, and
-# the class is a generated file -- editing src/ua-letter.dtx changes nothing
-# latexmk is looking at, because what the document reads is tex/ua-letter.cls.
+# the class is a generated file -- editing src/pdfua-letter.dtx changes nothing
+# latexmk is looking at, because what the document reads is tex/pdfua-letter.cls.
 #
 # So two hooks. before_xlatex regenerates the class, so the run uses the source
 # as it is now. after_xlatex_analysis puts the .dtx into the dependency list,
@@ -18,7 +18,7 @@ if ($ENV{UA_PROJECT}) {
     });
 
     add_hook('after_xlatex_analysis', sub {
-        rdb_ensure_files_here("$project/src/ua-letter.dtx",
-                              "$project/src/ua-letter.ins");
+        rdb_ensure_files_here("$project/src/pdfua-letter.dtx",
+                              "$project/src/pdfua-letter.ins");
     });
 }

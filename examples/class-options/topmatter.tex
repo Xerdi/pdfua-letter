@@ -15,7 +15,7 @@
 % that column starts and not how wide it is: the mark takes the full width, and
 % the sender runs down the right-hand side from under it.
 \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-\documentclass[a4paper,topmatter=center,proof]{ua-letter}
+\documentclass[a4paper,topmatter=center,proof]{pdfua-letter}
 \input{ua-assert}
 \makeatletter
 
@@ -31,9 +31,9 @@
 \uaassertswitch{centred topmatter}{\ifua@headcenter}{true}
 % A4 is 210mm; the header starts 25mm in and the aside stops 20mm from the
 % other edge; the window takes 90 and the gap 5. So the contact column may be
-% 70mm and no more, however wide \ualetterasidewidth is set.
+% 70mm and no more, however wide \pdfualetterasidewidth is set.
 \uaassertdimennear{room beside the window}{\ua@asideroom}{70mm}{0.05mm}
-\uaassertdimen{aside width}{\ualetterasidewidth}{\maxdimen}
+\uaassertdimen{aside width}{\pdfualetterasidewidth}{\maxdimen}
 \uaassertswitch{window}{\ifua@window}{true}
 \opening{Dear reader,}
 The sender block above is centred and the contact lines sit under it.

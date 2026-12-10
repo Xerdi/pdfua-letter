@@ -14,7 +14,7 @@ This work has the LPPL maintenance status `maintained'.
 The Current Maintainer of this work is Erik Nijenhuis.
 
 This work consists of the files
-    src/ua-letter.dtx
-    src/ua-letter.ins
+    src/pdfua-letter.dtx
+    src/pdfua-letter.ins
 and the derived file
-    tex/ua-letter.cls
+    tex/pdfua-letter.cls

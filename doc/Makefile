@@ -1,6 +1,6 @@
-# The class manual, typeset from src/ua-letter.dtx.
+# The class manual, typeset from src/pdfua-letter.dtx.
 #
-#   make            build ua-letter.pdf
+#   make            build pdfua-letter.pdf
 #   make clean
 #
 # It is built in src/ because that is where the .dtx addresses everything else
@@ -24,16 +24,16 @@ LATEXMK := latexmk --norc -r $(PROJECT)/src/latexmkrc -lualatex \
 
 .PHONY: all clean
 
-all: ua-letter.pdf
+all: pdfua-letter.pdf
 
 # The conformance table is a prerequisite but not a requirement: the manual
 # says so itself when it is missing, so a fresh clone builds without docker.
-ua-letter.pdf: $(PROJECT)/src/ua-letter.dtx
-	cd $(PROJECT)/src && $(LATEXMK) ua-letter.dtx
-	mv $(PROJECT)/src/ua-letter.pdf $(DOCDIR)/
+pdfua-letter.pdf: $(PROJECT)/src/pdfua-letter.dtx
+	cd $(PROJECT)/src && $(LATEXMK) pdfua-letter.dtx
+	mv $(PROJECT)/src/pdfua-letter.pdf $(DOCDIR)/
 
 clean:
 	cd $(PROJECT)/src && latexmk --norc -r $(PROJECT)/src/latexmkrc -C \
-	    ua-letter.dtx >/dev/null 2>&1 || true
-	rm -f $(PROJECT)/src/ua-letter.gls $(PROJECT)/src/ua-letter.glo
-	rm -f $(DOCDIR)/ua-letter.pdf
+	    pdfua-letter.dtx >/dev/null 2>&1 || true
+	rm -f $(PROJECT)/src/pdfua-letter.gls $(PROJECT)/src/pdfua-letter.glo
+	rm -f $(DOCDIR)/pdfua-letter.pdf

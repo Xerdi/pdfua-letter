@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check what a ua-letter PDF delivers, on top of `show-pdf-tags'.
+"""Check what a pdfua-letter PDF delivers, on top of `show-pdf-tags'.
 
 Everything this class claims lives in the PDF rather than on the page: the
 reading order, the roles, the names of the letter's parts, the title in the
@@ -51,7 +51,7 @@ DC = "http://purl.org/dc/elements/1.1/"
 RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 UAID = "http://www.aiim.org/pdfua/ns/id/"
 
-# The order the ua-letter class promises, by the /T names it sets.  A letter
+# The order the pdfua-letter class promises, by the /T names it sets.  A letter
 # need not use every one; what is checked is that those present are in this
 # order.
 SKELETON = [
