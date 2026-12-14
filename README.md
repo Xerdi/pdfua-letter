@@ -76,16 +76,18 @@ Where a letter folds is a property of the envelope, not of the letter, so
 
 | envelope | mm | takes an A4 | option |
 |---|---|---|---|
-| EA5/6 | 220 × 110 | folded in three | `foldmarks=thirds` (99, 198 mm) |
-| C5/6 | 229 × 114 | folded in three | `foldmarks=din` (105, 210 mm) |
+| DL, EA5/6 | 220 × 110 | folded in three | `foldmarks=din` (105, 210 mm) |
+| C6/C5 (DL+) | 229 × 114 | folded in three | `foldmarks=din` |
 | EA5, C5 | 220 × 156, 229 × 162 | folded once | `foldmarks=half` (148.5 mm) |
 | EC5, EB5 | 240 × 170, 262 × 185 | folded once | `foldmarks=half` |
 | EA4, C4 | 312 × 220, 324 × 229 | flat | `foldmarks=false` |
 
 `din` and `thirds` are both three-panel folds and are not interchangeable: DIN
-leaves panels of 105/105/87 mm, `thirds` three of 99 mm. A 105 mm panel fits a
-C5/6 with room to spare and an EA5/6 with 5 mm — which is the difference
-between a letter that slides in and one the post room fights with.
+leaves panels of 105/105/87 mm, `thirds` three of 99 mm. With three equal
+panels the bottom flap reaches the top crease, and in a measured DL envelope
+(`examples/envelope`) that letter jammed; the 87 mm bottom panel of the DIN
+fold stays clear of it, and the 105 mm panel still fits a 110 mm envelope.
+`thirds` is there for an envelope that wants three equal panels.
 `\pdfualetterfoldmarks{100mm,200mm}` takes the distances directly.
 
 ### A fixed header, a free body
@@ -254,34 +256,47 @@ class the envelope instead:
 ```latex
 \pdfualetterenvelope{
     height        = 110mm,   % the envelope's short side
+    width         = 219mm,   % the envelope's long side
     window-top    = 52mm,    % or window-bottom
+    window-edge   = 18mm,    % from the side the window is on
     window-height = 35mm,
+    slack         = 2mm,     % how far the letter can rise
 }
 ```
 
 It does the one piece of arithmetic that is easy to get wrong by hand. An A4
-folded in three leaves a 99 mm panel; the envelope is 110 mm; a letter resting
-on the bottom therefore sits 11 mm below the envelope's top edge, so the window
-shows the page from **41 mm to 76 mm** down and `\pdfualetterwindowtop` comes out
-at 43 mm. The model is one sentence, and it is the part to disagree with rather
-than the arithmetic: *the letter is folded at the first fold mark, the top panel
+folded at the DIN marks leaves a 105 mm panel; the envelope is 110 mm; a letter
+resting on the bottom therefore sits 5 mm below the envelope's top edge, so the
+window shows the page from **47 mm to 82 mm** down. The model is one sentence,
+and it is the part to disagree with rather than the arithmetic: *the letter is folded at the first fold mark, the top panel
 faces the window, and it rests on the bottom of the envelope.*
 
-Landing within two millimetres of the DIN 5008 convention of 45 mm is the check
-on that model rather than a coincidence. The class reports what the window
+Across the page a letter does not stay put: 219 mm of envelope round 210 mm of
+paper gives it 9 mm of play. The class works with the part of the window that
+shows the page wherever the letter lies, starts the address field 2 mm inside
+it and narrows the field to fit, so no line loses its first letters. If a real
+envelope allows less play, `side-slack` gives it as measured. Down the page the
+letter rests on its seat, and `slack` is how far it can move up from there.
+Leave out `window-edge` and nothing moves across the page. In this envelope
+the letter rose about 2 mm, so `\pdfualetterwindowtop` comes out at 49 mm and
+the window the address is fitted to is 33 mm tall.
+
+That the resting position lands at 47 mm, within two millimetres of the DIN 5008
+convention of 45 mm, is the check on that model rather than a coincidence. The class reports what the window
 covers in the log, and warns if it works out above the letterhead — which
 means the window was measured from the other edge.
 
-That envelope also shows how much the 45 mm default flatters a letter: against
-a real 35 mm window the example has 2.7 mm to spare, not 15.4.
+That envelope also shows how much the 45 mm default flatters a letter: in the
+part of the real window that shows the address wherever the letter lies, the
+example has 0.4 mm to spare, not 12.4.
 
 The default window is 90 × 45 mm. The class measures the whole address field — return
 address, rule, addressee and KIX code together — and warns, in millimetres,
 when it is taller than the window:
 
 ```
-Class pdfua-letter Warning: The address field is 47.5mm tall, which is
-(pdfua-letter)              6.5mm
+Class pdfua-letter Warning: The address field is 45.5mm tall, which is
+(pdfua-letter)              4.5mm
 (pdfua-letter)              more than it has room for: the window is
 (pdfua-letter)              45mm less
 (pdfua-letter)              2mm of margin at each edge.
@@ -327,7 +342,7 @@ that on its own, because it is the line the reading machines care about.
 
 The address field is set to the height of the window, so one of the three gaps
 inside it has to be rubber. Which one decides where the slack goes, and that is
-settled by their order of infinity, not their size: `\pdfualetterreturnsep` (5 mm),
+settled by their order of infinity, not their size: `\pdfualetterreturnsep` (3 mm),
 `\pdfualetterkixgap` (`5pt plus 1fil`) and `\pdfualetterfieldfill` (`0pt plus 1fill`,
 after the KIX code).
 
@@ -340,9 +355,9 @@ after the KIX code).
 As shipped only `\pdfualetterfieldfill` stretches, so the whole block sits at the
 top of the window at its natural height and the slack is underneath it. That is
 what makes a letter survive being wrong about the window: a field laid out for
-the 45 mm default comes to about 30 mm of content, and 30 mm from the top of a
-45 mm window is still inside a 35 mm one — so the same letter goes in the
-envelope that was measured and the one that was guessed.
+the 45 mm default comes to under 29 mm of content, KIX code included, and
+29 mm from the top of a 45 mm window is still inside a 35 mm one — so the same
+letter goes in the envelope that was measured and the one that was guessed.
 
 The `fil` on `\pdfualetterkixgap` gets nothing while a `fill` is present, which is
 the point of it: it keeps the barcode against the address rather than giving it
@@ -496,7 +511,7 @@ chooses the mirror.
 ## Tuning a layout
 
 ```bash
-make -C examples/envelope WATCH=1 WATCH_DOC=folded-in-three
+make -C examples/envelope WATCH=1 WATCH_DOC=din-envelope
 ```
 
 `latexmk --pvc`: change a length, save, look. `VIEW=none` watches without

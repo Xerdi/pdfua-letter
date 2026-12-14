@@ -61,6 +61,16 @@
 \EnableCrossrefs
 \CodelineIndex
 \RecordChanges
+% Newest version first. makeindex only sorts upwards, so each version is
+% sorted by its digits counted down from 9: v0.1.2 by v9.8.7, before v0.1.1
+% by v9.8.8.
+\makeatletter
+\def\uaversionkey#1{\ifx\relax#1\else
+    \ifnum 9<1#1 \number\numexpr 9-#1\relax\else #1\fi
+    \expandafter\uaversionkey\fi}
+\let\uachanges@\changes@
+\def\changes@#1{\uachanges@{\uaversionkey#1\relax\actualchar#1}}
+\makeatother
 \begin{document}
 \DocInput{pdfua-letter.dtx}
 \PrintChanges
@@ -543,7 +553,7 @@
 % addressee.  \cs{pdfualetterrulewidth} (0.4\,pt) is the rule.
 %
 % \DescribeMacro{\pdfualetterfieldfill}
-% \cs{pdfualetterreturnsep} is 5\,mm, \cs{pdfualetterkixgap} is
+% \cs{pdfualetterreturnsep} is 3\,mm, \cs{pdfualetterkixgap} is
 % \texttt{5pt plus 1fil}, and \cs{pdfualetterfieldfill} --- the glue after the KIX
 % code, at the bottom of the field --- is \texttt{0pt plus 1fill}.
 % The field is set to the height of the window, so one of them has to be
@@ -562,10 +572,10 @@
 % As shipped only \cs{pdfualetterfieldfill} stretches, so the whole block sits at
 % the top of the window at its natural height and the slack is underneath it.
 % That is what makes a letter survive being wrong about the window.
-% A field laid out for the 45\,mm default comes to about 30\,mm of content, and
-% 30\,mm from the top of a 45\,mm window is still inside a 35\,mm one --- so
-% the same letter goes in the envelope that was measured and the one that was
-% guessed.
+% A field laid out for the 45\,mm default comes to under 29\,mm of content,
+% KIX code included, and 29\,mm from the top of a 45\,mm window is still
+% inside a 35\,mm one --- so the same letter goes in the envelope that was
+% measured and the one that was guessed.
 % Sharing the slack between the two, which is what a stretchable
 % \cs{pdfualetterreturnsep} does, floats the addressee down to a position that is
 % only right for the window it was computed for.
@@ -858,8 +868,8 @@
 % \begin{tabular}{@{}llll@{}}
 % \textbf{envelope} & \textbf{mm} & \textbf{takes an A4} & \textbf{option} \\
 % EA6, C6        & $156\times110$, $162\times114$ & folded in four & --- \\
-% EA5/6          & $220\times110$ & folded in three & \texttt{foldmarks=thirds} \\
-% C5/6           & $229\times114$ & folded in three & \texttt{foldmarks=din} \\
+% DL, EA5/6      & $220\times110$ & folded in three & \texttt{foldmarks=din} \\
+% C6/C5 (DL+)   & $229\times114$ & folded in three & \texttt{foldmarks=din} \\
 % EA5, C5        & $220\times156$, $229\times162$ & folded once & \texttt{foldmarks=half} \\
 % EC5, EB5       & $240\times170$, $262\times185$ & folded once & \texttt{foldmarks=half} \\
 % EA4, C4        & $312\times220$, $324\times229$ & flat & \texttt{foldmarks=false} \\
@@ -871,11 +881,12 @@
 % interchangeable.
 % DIN 5008 folds at 105 and 210\,mm, leaving panels of 105, 105 and 87\,mm;
 % \texttt{thirds} folds at 99 and 198\,mm, leaving three of 99.
-% A 105\,mm panel fits a C5/6 at 114\,mm with room to spare and an EA5/6 at
-% 110\,mm with 5\,mm --- which is the difference between a letter that slides
-% in and one the post room fights with.
-% \texttt{thirds} is the safe choice for the Dutch EA5/6 and \texttt{din} the
-% classic one for C5/6.
+% With three equal panels the bottom flap reaches the top crease, and in the
+% DL envelope measured below that letter jammed; the 87\,mm bottom panel of the
+% DIN fold stays clear of it, and the 105\,mm panel still fits a 110\,mm
+% envelope.
+% So \texttt{din} is the choice for DL and EA5/6 as well as for C6/C5;
+% \texttt{thirds} is there for an envelope that wants three equal panels.
 %
 % For an envelope no preset covers, \cs{pdfualetterfoldmarks} takes the distances
 % from the top edge:
@@ -884,22 +895,25 @@
 % \end{verbatim}
 %
 % \paragraph{Measuring one instead.}
-% A window envelope for an A4 folded in three, measured: 219 by 110\,mm,
-% window 35\,mm tall starting 52\,mm from the top edge.
-% \cs{pdfualetterenvelope} folds that in three for you: the panel is 99\,mm, the
-% envelope is 110, so a letter resting on the bottom sits 11\,mm below the
-% envelope's top edge, and the window therefore shows the page from 41\,mm to
-% 76\,mm down.
-% \cs{pdfualetterwindowtop} comes out at 43\,mm.
+% A DL window envelope, measured: 219 by 110\,mm, window 35\,mm tall starting
+% 52\,mm from the top edge, for a letter folded at the DIN marks.
+% \cs{pdfualetterenvelope} does the folding for you: the panel is 105\,mm, the
+% envelope is 110, so a letter resting on the bottom sits 5\,mm below the
+% envelope's top edge, and the window therefore shows the page from 47\,mm to
+% 82\,mm down.
+% Test prints with rulers on the page showed the letter rise about 2\,mm from
+% there, so the envelope is given \texttt{slack=2mm} and
+% \cs{pdfualetterwindowtop} comes out at 49\,mm.
 %
-% Landing within two millimetres of the DIN 5008 convention is the check on the
-% model rather than a coincidence: two quite different routes to the same
-% number.
+% That the resting position lands at 47\,mm, within two millimetres of the
+% DIN 5008 convention, is the check on the model rather than a coincidence: two
+% quite different routes to nearly the same number.
 % The same envelope also shows why the 45\,mm default window height flatters
 % the letter.
-% Against a real 35\,mm window, with 2\,mm of margin kept at each edge, this
-% letter has 0.4\,mm to spare --- so a 3\,mm margin does not fit it, and that
-% is a decision to make with a ruler rather than a default to inherit.
+% In the 33\,mm of the real window that shows the address wherever the letter
+% lies, with 2\,mm of margin kept at each edge, this letter has 0.4\,mm to
+% spare --- so a 3\,mm margin does not fit it, and that is a decision to make
+% with a ruler rather than a default to inherit.
 % \texttt{examples/envelope} is that envelope, asserted.
 %
 % \paragraph{Nothing important lands on a fold.}
@@ -979,7 +993,7 @@
 %
 % \paragraph{Tuning it.}
 % \begin{verbatim}
-% make -C examples/envelope WATCH=1 WATCH_DOC=folded-in-three
+% make -C examples/envelope WATCH=1 WATCH_DOC=din-envelope
 % \end{verbatim}
 % is \texttt{latexmk -{}-pvc}: change a length, save, look.
 % It watches the class \emph{source} and not just the class, which is a
@@ -1054,6 +1068,16 @@
 % never asked of it.
 % \cs{NeedsTeXFormat} only warns, so an older kernel still gets to try.
 %
+% \changes{v0.1.2}{2026/12/14}{\cs{pdfualetterenvelope}: \texttt{width} and
+%   \texttt{window-edge} place the address field in the window across the
+%   page, not only down it; \texttt{side-slack} and \texttt{slack} take the
+%   play a letter has in the envelope as measured.}
+% \changes{v0.1.2}{2026/12/14}{DL and EA5/6 envelopes: \texttt{din} fold marks
+%   rather than \texttt{thirds}, whose bottom flap jammed against the top
+%   crease in a measured DL envelope.}
+% \changes{v0.1.2}{2026/12/14}{\cs{pdfualetterreturnsep} 3\,mm instead of
+%   5\,mm: with a KIX code the field did not fit the part of a measured DL
+%   window that shows wherever the letter lies.}
 % \changes{v0.1.1}{2026/12/10}{Renamed from \textsf{ua-letter} to
 %   \textsf{pdfua-letter}, the commands from \cs{ualetter\ldots} to
 %   \cs{pdfualetter\ldots}, on CTAN's advice: ``ua'' alone is ambiguous.}
@@ -1487,7 +1511,7 @@
 \newlength\pdfualetterwindowwidth  \setlength\pdfualetterwindowwidth{90mm}
 \newlength\pdfualetterwindowheight \setlength\pdfualetterwindowheight{45mm}
 \newlength\pdfualetterrulesep      \setlength\pdfualetterrulesep{0.5mm}
-\newlength\pdfualetterreturnsep    \setlength\pdfualetterreturnsep{5mm}
+\newlength\pdfualetterreturnsep    \setlength\pdfualetterreturnsep{3mm}
 \newlength\pdfualetterrulewidth    \setlength\pdfualetterrulewidth{0.4pt}
 \newlength\pdfualetterheadrulesep   \setlength\pdfualetterheadrulesep{1mm}
 \newlength\pdfualetterheadrulewidth \setlength\pdfualetterheadrulewidth{0.4pt}
@@ -2097,6 +2121,27 @@
 % \meta{y} below the top of the A4 appears \meta{slack}${}+{}$\meta{y} below
 % the top of the envelope.
 %
+% Across the page the same goes for the window's side edge.
+% \texttt{window-edge} is the distance from the envelope's side edge to the
+% near edge of the window, on the side the window is on: the left edge for
+% \texttt{window=left}, the right edge for \texttt{window=right}.
+% \texttt{width} is the envelope's width.
+% A letter does not stay where it was put: it can lie anywhere in the room
+% the envelope leaves beside it, and an address field placed for one position
+% loses its first letters in another.
+% So the class works with the part of the window that shows the page wherever
+% the letter lies, puts the address field \cs{pdfualetterwindowinset} inside
+% it --- moving \cs{pdfualetterheaderleft} (or \cs{pdfualetterheaderright}
+% for \texttt{window=right}), and with it the sender block --- and narrows
+% \cs{pdfualetteraddresswidth} to what is left.
+% The play is taken to be the envelope's width less the paper's.
+% If a real envelope allows less, \texttt{side-slack} gives the play as
+% measured, by pushing the letter to either side and reading how far the
+% window moves.
+% \texttt{slack} is how far the letter can move away from its \texttt{seat}
+% down the page; without it the letter stays on its seat.
+% Without \texttt{window-edge} nothing moves across the page.
+%
 % \cs{pdfualetterenvelope} reports the window's extent on the page in the log,
 % which is the number to sanity-check.
 % If it comes out less than \cs{pdfualetterheadroom} (20\,mm) down the page the
@@ -2112,6 +2157,13 @@
 \dim_new:N \l__ua_env_winheight_dim
 \dim_new:N \l__ua_env_winwidth_dim
 \dim_new:N \l__ua_env_panel_dim
+\dim_new:N \l__ua_env_width_dim
+\dim_new:N \l__ua_env_winedge_dim
+\bool_new:N \l__ua_env_haveedge_bool
+\dim_new:N \l__ua_env_slack_dim
+\bool_new:N \l__ua_env_haveslack_bool
+\dim_new:N \l__ua_env_sideslack_dim
+\bool_new:N \l__ua_env_havesideslack_bool
 \bool_new:N \l__ua_env_seatbottom_bool
 \bool_set_true:N \l__ua_env_seatbottom_bool
 \bool_new:N \l__ua_env_frombottom_bool
@@ -2122,6 +2174,22 @@
     height        .dim_set:N = \l__ua_env_height_dim,
     window-height .dim_set:N = \l__ua_env_winheight_dim,
     window-width  .dim_set:N = \l__ua_env_winwidth_dim,
+    width         .dim_set:N = \l__ua_env_width_dim,
+    window-edge   .code:n    =
+      {
+        \dim_set:Nn \l__ua_env_winedge_dim {#1}
+        \bool_set_true:N \l__ua_env_haveedge_bool
+      },
+    slack         .code:n    =
+      {
+        \dim_set:Nn \l__ua_env_slack_dim {#1}
+        \bool_set_true:N \l__ua_env_haveslack_bool
+      },
+    side-slack    .code:n    =
+      {
+        \dim_set:Nn \l__ua_env_sideslack_dim {#1}
+        \bool_set_true:N \l__ua_env_havesideslack_bool
+      },
     window-top    .code:n    =
       {
         \dim_set:Nn \l__ua_env_wintop_dim {#1}
@@ -2149,6 +2217,10 @@
   {
     \dim_zero:N \l__ua_env_panel_dim
     \dim_zero:N \l__ua_env_winwidth_dim
+    \dim_zero:N \l__ua_env_width_dim
+    \bool_set_false:N \l__ua_env_haveedge_bool
+    \bool_set_false:N \l__ua_env_haveslack_bool
+    \bool_set_false:N \l__ua_env_havesideslack_bool
     \keys_set:nn { pdfua-letter / envelope } {#1}
     \dim_compare:nNnT \l__ua_env_panel_dim = \c_zero_dim
       {
@@ -2158,7 +2230,7 @@
             \dim_set:Nn \l__ua_env_panel_dim { \paperheight }
             \ClassWarning{pdfua-letter}
               { No~fold~marks,~so~the~whole~sheet~is~taken~to~go~in~flat.
-                \MessageBreak Set~foldmarks=thirds~(or~din,~or~half),~or~give
+                \MessageBreak Set~foldmarks=din~(or~thirds,~or~half),~or~give
                 \MessageBreak fold=<distance>~to~\string\pdfualetterenvelope. }
           }
           {
@@ -2187,7 +2259,22 @@
 %    \end{macrocode}
 % \cs{l\_tmpa\_dim} is now the slack, which is how far the panel's top edge
 % sits below the envelope's.
+%
+% A letter resting on its seat does not stay there: it can move as far as
+% \texttt{slack} away from it, and the window moves over the page by as
+% much.
+% The window the class works with is the part of the real one that shows the
+% page wherever the letter is: \texttt{slack} less tall, and starting where the
+% window starts with the letter furthest from its seat.
+% It is a measurement rather than the room the sizes leave: in a 110\,mm DL
+% envelope a letter folded at 105\,mm rose less than 2\,mm, not 5.
 %    \begin{macrocode}
+    \bool_if:NT \l__ua_env_haveslack_bool
+      {
+        \bool_if:NT \l__ua_env_seatbottom_bool
+          { \dim_sub:Nn \l_tmpa_dim { \l__ua_env_slack_dim } }
+        \dim_sub:Nn \l__ua_env_winheight_dim { \l__ua_env_slack_dim }
+      }
     \dim_set:Nn \l_tmpb_dim { \l__ua_env_wintop_dim - \l_tmpa_dim }
     \setlength \pdfualetterwindowheight { \l__ua_env_winheight_dim }
     \dim_compare:nNnT \l__ua_env_winwidth_dim > \c_zero_dim
@@ -2211,6 +2298,73 @@
             \MessageBreak the~window~was~measured~from~the~other~edge:~try
             \MessageBreak window-bottom~where~you~gave~window-top }
       }
+    \bool_if:NT \l__ua_env_haveedge_bool { \__ua_envelope_across: }
+  }
+%    \end{macrocode}
+%
+% Across the page, the same reasoning with the letter free to move sideways.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__ua_envelope_across:
+  {
+    \dim_zero:N \l_tmpa_dim
+    \dim_compare:nNnT \l__ua_env_width_dim > \c_zero_dim
+      {
+        \dim_set:Nn \l_tmpa_dim { \l__ua_env_width_dim - \paperwidth }
+        \dim_compare:nNnT \l_tmpa_dim < \c_zero_dim
+          {
+            \ClassWarning{pdfua-letter}
+              { The~envelope~is~narrower~than~the~paper:~it~is
+                \MessageBreak \ua@mm\l__ua_env_width_dim\space wide~and~the~paper
+                \MessageBreak \ua@mm\paperwidth.~Fold~it~the~other~way }
+            \dim_zero:N \l_tmpa_dim
+          }
+      }
+%    \end{macrocode}
+% \cs{l\_tmpa\_dim} is the room the envelope leaves beside the paper; in the
+% middle of it the letter lies half of it in from the window's side.
+% \cs{l\_tmpb\_dim} is the play: that room, unless \texttt{side-slack} gives a
+% measured one.
+% The letter can be half the play to either side of the middle, so the part
+% of the window that shows the page in every position starts half the play
+% nearer the window's side than the middle position puts it, and is the play
+% narrower.
+%    \begin{macrocode}
+    \bool_if:NTF \l__ua_env_havesideslack_bool
+      { \dim_set_eq:NN \l_tmpb_dim \l__ua_env_sideslack_dim }
+      { \dim_set_eq:NN \l_tmpb_dim \l_tmpa_dim }
+    \dim_set:Nn \l__ua_env_winedge_dim
+      { \l__ua_env_winedge_dim - ( \l_tmpa_dim - \l_tmpb_dim ) / 2 }
+    \setlength \pdfualetterwindowwidth
+      { \dimexpr \pdfualetterwindowwidth - \l_tmpb_dim \relax }
+    \ClassInfo{pdfua-letter}
+      { Across~the~page~the~window~shows~\ua@mm\pdfualetterwindowwidth
+        \MessageBreak wherever~the~letter~lies,~from~\ua@mm\l__ua_env_winedge_dim
+        \space from~the
+        \MessageBreak paper's~\ifua@windowright right\else left\fi\space edge,
+        \space with~\ua@mm\l_tmpb_dim\space of~play }
+%    \end{macrocode}
+% The address field goes \cs{pdfualetterwindowinset} inside that window and is
+% no wider than what is left of it, so no line of the address can be cut off at
+% either side.
+%    \begin{macrocode}
+    \dim_set:Nn \l_tmpb_dim
+      { \pdfualetterwindowwidth - 2 \pdfualetterwindowinset }
+    \dim_compare:nNnT \l_tmpb_dim < \pdfualetteraddresswidth
+      { \setlength \pdfualetteraddresswidth { \l_tmpb_dim } }
+    \dim_set:Nn \l_tmpb_dim
+      { \l__ua_env_winedge_dim + \pdfualetterwindowinset
+        + ( \pdfualetterwindowwidth - 2 \pdfualetterwindowinset
+            - \pdfualetteraddresswidth ) / 2 }
+    \ifua@windowright
+      \setlength \pdfualetterheaderright { \l_tmpb_dim }
+    \else
+      \setlength \pdfualetterheaderleft { \l_tmpb_dim }
+    \fi
+    \ClassInfo{pdfua-letter}
+      { \string\pdfualetterheader\ifua@windowright right\else left\fi
+        \space set~to~\ua@mm\l_tmpb_dim\space and
+        \MessageBreak \string\pdfualetteraddresswidth\space to~
+        \ua@mm\pdfualetteraddresswidth }
   }
 \NewDocumentCommand \pdfualetterenvelope { m } { \ua_envelope:n {#1} }
 \ExplSyntaxOff

@@ -1,0 +1,65 @@
+% An envelope measured with a ruler.
+%
+% A DL window envelope: 219 x 110 mm, window 35 mm tall starting 52 mm from the
+% top edge and 18 mm from the left. The window width is not given here because
+% it was not measured; the class keeps its default and the proof sheet is what
+% settles it.
+%
+% The letter is folded at the DIN marks, 105 and 210 mm. Folded in three equal
+% panels instead, the bottom flap reaches the top crease and the letter jams;
+% the DIN fold leaves the bottom panel 87 mm and it does not.
+%
+% \pdfualetterenvelope does the one piece of arithmetic that is easy to get wrong
+% by hand: the 105 mm panel in a 110 mm envelope, resting on the bottom, sits
+% 5 mm below the envelope's top edge -- so the window shows the page from 47 mm
+% to 82 mm down. The letter does not stay on the bottom: test prints with
+% rulers on the page showed it rise about 2 mm, and slack = 2mm keeps the
+% address inside the part of the window that shows it either way, 49 to 82 mm.
+%
+% Across the page it moves too. 219 mm of envelope round 210 mm of paper is
+% 9 mm of play, and the same test prints read about 8, so the class's own
+% figure stands and side-slack is not given.
+%
+% The aside carries the sort of thing a Dutch letterhead carries, and it does
+% not compete with the window for room: it is the column beside it, drawn as an
+% overlay, so it can be as long as it likes.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[proof,foldmarks=din]{pdfua-letter}
+\input{ua-assert}
+
+\pdfualetterenvelope{
+    height        = 110mm,
+    width         = 219mm,
+    window-top    = 52mm,
+    window-edge   = 18mm,
+    window-height = 35mm,
+    slack         = 2mm,
+}
+
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede}
+\sendercontact{+31 6 0000 0000\\post@example.org\\www.example.org\\
+              KvK 12345678\\BTW NL001234567B01\\
+              IBAN NL00 BANK 0123 4567 89\\
+              Open ma--vr 9.00--17.00}
+\returnaddress{Straatweg 1, 7500 AA Enschede}
+\recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
+\kixcode{1000AA1}
+\subject{An envelope measured with a ruler}
+
+\begin{document}
+% 52mm from the envelope top, less the 5mm the letter rests below it, plus the
+% 2mm it can rise; the window is those 2mm less tall.
+\uaassertdimennear{window top}{\pdfualetterwindowtop}{49mm}{0.05mm}
+\uaassertdimennear{window height}{\pdfualetterwindowheight}{33mm}{0.05mm}
+% Pushed towards the window's side the letter puts the window at 18mm on the
+% paper, so the field starts 2mm inside that; the 90mm window less the 9mm of
+% play less 2mm at each side leaves 77mm for the field.
+\uaassertdimennear{header left}{\pdfualetterheaderleft}{20mm}{0.05mm}
+\uaassertdimennear{address width}{\pdfualetteraddresswidth}{77mm}{0.05mm}
+\opening{Dear reader,}
+
+Fold this at the marks, put it in the envelope, and look.
+
+\closing{Kind regards,}
+\end{document}

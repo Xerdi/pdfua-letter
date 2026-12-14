@@ -10,14 +10,14 @@
 
 include ../example.mk
 
-all: folded-in-three.pdf folded-once.pdf
+all: din-envelope.pdf folded-once.pdf
 
-folded-in-three.pdf folded-once.pdf: ../ua-assert.tex
+din-envelope.pdf folded-once.pdf: ../ua-assert.tex
 
 check: all
-	@grep -h 'UA-CHECK' folded-in-three.log folded-once.log
-	@grep -h 'pdfua-letter Info' -A2 folded-in-three.log folded-once.log | sed 's/^/     /'
+	@grep -h 'UA-CHECK' din-envelope.log folded-once.log
+	@grep -h 'pdfua-letter Info' -A2 din-envelope.log folded-once.log | sed 's/^/     /'
 	@echo "envelope: both windows work out where the ruler says"
 
 report: all
-	@grep -h 'pdfua-letter Info' -A3 folded-in-three.log folded-once.log
+	@grep -h 'pdfua-letter Info' -A3 din-envelope.log folded-once.log
