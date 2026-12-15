@@ -1,0 +1,56 @@
+% An American window envelope, from a product sheet rather than a ruler.
+%
+% A No. 10 envelope is 4 1/8 x 9 1/2 in. Its window is not standardised; the
+% common one is 1 1/8 x 4 1/2 in, 7/8 in from the left and 1/2 in from the
+% bottom, as retailers list it. Nobody here has measured one, so unlike
+% din-envelope.tex this is the arithmetic on a specification, and the slack is
+% not given: how far a letter rises in this envelope is a thing to measure.
+%
+% US Letter folds in thirds, 93.1 mm a panel, so a letter resting on the
+% bottom of a 104.8 mm envelope sits 11.7 mm below its top edge. The window
+% starts 104.8 - 12.7 - 28.6 = 63.5 mm from that edge, so it shows the page
+% from 51.8 mm to 80.4 mm down -- and the date line below it stays above the
+% first fold, which a window at the DIN 5008 place does not.
+%
+% Across the page the envelope is 25.4 mm wider than the paper, a full inch of
+% play, which leaves 88.9 mm of the 114.3 mm window showing the page wherever
+% the letter lies.
+%
+% No return address: an American envelope carries the sender in its top left
+% corner, not in the window.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[letterpaper,foldmarks,proof]{pdfua-letter}
+\input{ua-assert}
+
+\pdfualetterenvelope{
+    height        = 4.125in,
+    width         = 9.5in,
+    window-bottom = 0.5in,
+    window-edge   = 0.875in,
+    window-height = 1.125in,
+    window-width  = 4.5in,
+}
+
+\sendername{Example Works}
+\senderaddress{100 Main Street\\Springfield, IL 62701}
+\sendercontact{(217) 555-0100\\post@example.org\\www.example.org}
+\recipient{Acme Inc.\\Attn. A. Example\\PO Box 1\\Chicago, IL 60601}
+\subject{An envelope taken from a product sheet}
+
+\begin{document}
+\makeatletter
+\uaassertmacro{fold marks}{\ua@foldmarklist}{93.1mm,186.3mm}
+\makeatother
+% 63.5mm from the envelope top, less the 11.7mm the letter rests below it.
+\uaassertdimennear{window top}{\pdfualetterwindowtop}{51.8mm}{0.05mm}
+\uaassertdimennear{window height}{\pdfualetterwindowheight}{28.6mm}{0.05mm}
+% 7/8 in from the edge with the letter pushed that way, 2mm inside that, and
+% the 88.9mm that always shows less 2mm at each side for the field.
+\uaassertdimennear{header left}{\pdfualetterheaderleft}{24.2mm}{0.05mm}
+\uaassertdimennear{address width}{\pdfualetteraddresswidth}{84.9mm}{0.05mm}
+\opening{Dear reader,}
+
+Fold this in three, put it in the envelope, and look.
+
+\closing{Kind regards,}
+\end{document}

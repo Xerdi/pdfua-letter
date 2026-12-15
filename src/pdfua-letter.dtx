@@ -21,6 +21,22 @@
 \documentclass{ltxdoc}
 \usepackage{hyperref}
 \usepackage{xltabular}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+% The envelope drawings: in millimetres at 0.42 of their size, y downwards as
+% a ruler reads. uaframe={left}{top}{right}{bottom} gives the area a drawing
+% takes. It also puts the top of that area as far above the origin as its
+% right side is beside it: latex-lab (0.80j) writes the one where the /BBox of
+% the tagged figure needs the other, and equal they are both right.
+\tikzset{
+    uadraw/.style={x=0.42mm,y=-0.42mm,line width=0.4pt,
+        font=\ttfamily\scriptsize,inner sep=1.5pt},
+    uaframe/.style n args={4}{shift={(0,-#3-#2)},
+        execute at begin picture={
+            \path[use as bounding box] (#1,#2) rectangle (#3,#4);}},
+    uadim/.style={{Stealth[length=1.5mm]}-{Stealth[length=1.5mm]}},
+    uaext/.style={gray,line width=0.2pt},
+    uapaper/.style={line width=0.8pt}}
 \hypersetup{hidelinks,pdftitle={The pdfua-letter class}}
 % The Implementation section runs past nine subsections, and article leaves
 % room in the contents for a number like 2.1, not 13.10.
@@ -62,7 +78,7 @@
 \CodelineIndex
 \RecordChanges
 % Newest version first. makeindex only sorts upwards, so each version is
-% sorted by its digits counted down from 9: v0.1.2 by v9.8.7, before v0.1.1
+% sorted by its digits counted down from 9: v0.2.0 by v9.7.9, before v0.1.1
 % by v9.8.8.
 \makeatletter
 \def\uaversionkey#1{\ifx\relax#1\else
@@ -70,6 +86,11 @@
     \expandafter\uaversionkey\fi}
 \let\uachanges@\changes@
 \def\changes@#1{\uachanges@{\uaversionkey#1\relax\actualchar#1}}
+% doc opens the Change History and the Index with \section*, which stays out of
+% the contents. The rest of doc's own prologues is kept as it is.
+\def\uaintoc\section*#1{\section*{#1}\addcontentsline{toc}{section}{#1}}
+\expandafter\GlossaryPrologue\expandafter{\expandafter\uaintoc\glossary@prologue}
+\expandafter\IndexPrologue\expandafter{\expandafter\uaintoc\index@prologue}
 \makeatother
 \begin{document}
 \DocInput{pdfua-letter.dtx}
@@ -136,14 +157,14 @@
 % stops if you did not:
 %
 % \begin{verbatim}
-% \DocumentMetadata{
-%     lang=en,
-%     pdfversion=2.0,
-%     pdfstandard=ua-2,
-%     tagging=on
-% }
-% \documentclass{pdfua-letter}
-% \end{verbatim}
+%\DocumentMetadata{
+%    lang=en,
+%    pdfversion=2.0,
+%    pdfstandard=ua-2,
+%    tagging=on
+%}
+%\documentclass{pdfua-letter}
+%\end{verbatim}
 %
 % The refusal is the point.
 % A letter that drops the metadata line compiles perfectly well without it and
@@ -161,29 +182,32 @@
 % \subsection{A complete letter}
 %
 % \begin{verbatim}
-% \DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
-% \documentclass{pdfua-letter}
+%\DocumentMetadata{
+%    lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on
+%}
+%\documentclass{pdfua-letter}
 %
-% \sendername{Xerdi}
-% \senderaddress{Straatweg 1\\7500 AA Enschede\\Netherlands}
-% \sendercontact{+31 6 0000 0000\\post@example.org}
+%\sendername{Xerdi}
+%\senderaddress{Straatweg 1\\7500 AA Enschede\\Netherlands}
+%\sendercontact{+31 6 0000 0000\\post@example.org}
 %
-% \recipient{Acme B.V.\\Attn. A. Example\\Postbus 1\\1000 AA Amsterdam}
-% \place{Enschede}
-% \date{22 September 2026}
-% \ourref{2026-0042}
-% \subject{Renewal of the maintenance agreement}
-% \signature{E. Nijenhuis\\Director}
+%\recipient{Acme B.V.\\Attn. A. Example\\
+%           Postbus 1\\1000 AA Amsterdam}
+%\place{Enschede}
+%\date{22 September 2026}
+%\ourref{2026-0042}
+%\subject{Renewal of the maintenance agreement}
+%\signature{E. Nijenhuis\\Director}
 %
-% \begin{document}
-% \opening{Dear Ms Example,}
+%\begin{document}
+%\opening{Dear Ms Example,}
 %
-% The agreement we signed last year runs to the end of this quarter.
+%The agreement we signed last year runs to the end of this quarter.
 %
-% \closing{Kind regards,}
-% \encl{Draft agreement\\Price list 2027}
-% \end{document}
-% \end{verbatim}
+%\closing{Kind regards,}
+%\encl{Draft agreement\\Price list 2027}
+%\end{document}
+%\end{verbatim}
 %
 % \cs{opening} emits everything above the body and \cs{closing} everything
 % below it, so the body is the part of the file that reads like a letter.
@@ -223,10 +247,11 @@
 % \item[\texttt{foldmarks}] (default \texttt{false}) draws folding and punch
 %   marks in the left paper margin, as artifacts.  The value says which
 %   envelope the letter is folded for: \texttt{din} (105 and 210\,mm, the
-%   DIN 5008 three-panel fold), \texttt{thirds} (99 and 198\,mm, three equal
-%   panels), \texttt{half} (148.5\,mm) or \texttt{false}.  Bare
-%   \texttt{foldmarks} means \texttt{din}.  The punch mark at 148.5\,mm comes
-%   with any of them, and on the first page only.  See
+%   DIN 5008 three-panel fold), \texttt{thirds} (three equal panels: 99 and
+%   198\,mm on A4), \texttt{half} (halfway down: 148.5\,mm on A4) or
+%   \texttt{false}.  Bare \texttt{foldmarks} means \texttt{din} on A4 and
+%   \texttt{thirds} on any other paper.  The punch mark halfway down the paper
+%   comes with any of them, and on the first page only.  See
 %   \emph{\nameref{sec:envelopes}}.
 % \item[\texttt{returnrule}] (default \texttt{true}) draws the thin rule tight
 %   under the return address, separating it from the addressee.
@@ -236,8 +261,9 @@
 %   them.  Either way the aside is the column beside the \emph{window}; what
 %   this chooses is where it begins.
 % \item[\texttt{proof}] (default \texttt{false}) draws the envelope window and
-%   the address field on the first page, with their measurements: a layout
-%   proof to hold against a real envelope.  See \emph{\nameref{sec:proof}}.
+%   the address field on the first page, with their measurements and with
+%   rulers across the window's edges: a layout proof to hold against a real
+%   envelope.  See \emph{\nameref{sec:proof}}.
 % \item[\texttt{foldsafe}] (default \texttt{true}) keeps the date and the
 %   reference fields above the first fold and puts the subject below it, so
 %   that nothing anyone has to read lands on a crease.  See
@@ -246,10 +272,15 @@
 %   which the postal reading machines prefer, and puts the line as it was
 %   written in \texttt{/ActualText} so that a screen reader reads the name
 %   rather than the capitals.  See \emph{\nameref{sec:caps}}.
+% \item[\texttt{a4paper}, \texttt{letterpaper}] (default \texttt{a4paper})
+%   choose the paper: A4, 210 by 297\,mm, or US Letter, 8.5 by 11\,in.
+%   In this manual \emph{US Letter} is always that paper, and a
+%   \emph{letter} is what you write on either.
+%   The fold marks follow the paper; see \emph{\nameref{sec:paper}}.
 % \end{description}
 %
-% Any other option is passed to \texttt{article}, which is what \texttt{a4paper},
-% \texttt{12pt} or \texttt{twoside} rely on.
+% The paper options are \texttt{article}'s, and so is any other option the class
+% does not know, such as \texttt{12pt} or \texttt{twoside}: it is passed on.
 % A4 and 11pt are passed first, as a baseline a document overrides rather than
 % a size it is stuck with.
 %
@@ -284,8 +315,8 @@
 % A brand mark for the topmatter, as an image file, at
 % \cs{pdfualetterlogoheight} (15\,mm):
 % \begin{verbatim}
-% \pdfualetterlogo[Example Works logo]{logo}
-% \end{verbatim}
+%\pdfualetterlogo[Example Works logo]{logo}
+%\end{verbatim}
 %
 % Setting one changes what goes where.
 % A logo and a postal address are not alternatives for the same slot --- the
@@ -323,7 +354,7 @@
 %
 % It needs no company name.
 % A return address is a street and a postcode: what it is for is telling
-% PostNL where to bring the letter back to, and the name of the sender is
+% the post where to bring the letter back to, and the name of the sender is
 % already on the letter and in the letterhead.
 % Leaving it out is the difference between a line that fits and one that does
 % not, which is why the warning says so.
@@ -342,14 +373,14 @@
 % nothing in it can reach past the edge of the window.
 %
 % \DescribeMacro{\kixcode}
-% The KIX code, PostNL's customer barcode, drawn under the address so that it
-% shows through the envelope window --- the row of four-state bars under the
-% address on a letter from the Belastingdienst.
+% The KIX code, the customer barcode of PostNL, the Dutch postal operator: a
+% row of four-state bars under the address, placed so that it shows through the
+% envelope window.
 % It is the postcode without its space, the house number, and any addition with
 % \texttt{X} as separator:
 % \begin{verbatim}
-% \kixcode{6525AJ127XE2X08}
-% \end{verbatim}
+%\kixcode{6525AJ127XE2X08}
+%\end{verbatim}
 % Digits and capital letters only; a lower-case letter is raised, and anything
 % else is an error rather than a bar left out.
 %
@@ -392,17 +423,17 @@
 % \DescribeMacro{\pdfualetterlabels}
 % Overrides the visible labels, which default to English:
 % \begin{verbatim}
-% \pdfualetterlabels{
-%     subject  = Betreft,
-%     yourref  = Uw kenmerk,
-%     ourref   = Ons kenmerk,
-%     encl     = Bijlage(n),
-%     cc       = Cc,
-%     ps       = PS,
-%     page     = Pagina,
-%     pageof   = van,
-% }
-% \end{verbatim}
+%\pdfualetterlabels{
+%    subject  = Betreft,
+%    yourref  = Uw kenmerk,
+%    ourref   = Ons kenmerk,
+%    encl     = Bijlage(n),
+%    cc       = Cc,
+%    ps       = PS,
+%    page     = Pagina,
+%    pageof   = van,
+%}
+%\end{verbatim}
 %
 % \subsection{Lengths}
 %
@@ -436,19 +467,31 @@
 % measured with a ruler and works the rest out:
 %
 % \begin{verbatim}
-% \pdfualetterenvelope{
-%     height        = 110mm,   % the envelope's short side
-%     window-top    = 52mm,    % or window-bottom
-%     window-height = 35mm,
-%     window-width  = 90mm,    % optional
-% }
-% \end{verbatim}
+%\pdfualetterenvelope{
+%    height        = 110mm,   % the envelope's short side
+%    width         = 219mm,   % the envelope's long side
+%    window-top    = 52mm,    % or window-bottom
+%    window-edge   = 18mm,    % from the side the window is on
+%    window-height = 35mm,
+%    window-width  = 90mm,    % optional
+%    slack         = 2mm,     % how far the letter can rise
+%}
+%\end{verbatim}
 %
-% It sets \cs{pdfualetterwindowheight}, \cs{pdfualetterwindowwidth} and
-% \cs{pdfualetterwindowtop} --- the last one \cs{pdfualetterwindowinset} (2\,mm)
-% below the top of the window --- and reports in the log what the window covers
-% on the page.
+% Down the page it works with the part of the window that shows the page
+% wherever the letter lies, and sets \cs{pdfualetterwindowtop} and
+% \cs{pdfualetterwindowheight} to that.
+% With \texttt{window-edge} it does the same across the page: it sets
+% \cs{pdfualetterwindowwidth}, moves the header to put the address field in the
+% window, and narrows \cs{pdfualetteraddresswidth} where it has to.
+% \texttt{width} is what tells it how far the letter can slide sideways: the
+% envelope's width less the paper's, unless \texttt{side-slack} gives that play
+% as measured.
+% Leave out \texttt{window-edge} and nothing moves across the page;
+% \texttt{width} without it is warned about.
+% What it worked out is reported in the log.
 % See \emph{\nameref{sec:envelopes}}.
+%
 % The class measures the whole address field --- return address, rule,
 % addressee and KIX code together --- and warns when it is taller than the
 % window or when \cs{pdfualetteraddresswidth} is wider than it.
@@ -475,8 +518,8 @@
 % The KIX geometry: bar width 0.505\,mm on twice that pitch, tracker 1.27\,mm,
 % ascender and descender reaching 3.15\,mm, and 5\,pt of air between the
 % address and the code.
-% The first three are PostNL's; the last is not.
-% How much clear space the code needs around it is a figure in PostNL's
+% The first three are part of the KIX code; the last is not.
+% How much clear space the code needs around it is a figure in the KIX
 % specification rather than in this class, and \cs{pdfualetterkixgap} is the knob
 % for it.
 %
@@ -509,8 +552,8 @@
 % It is measured from the paper and not from the header frame, so it can be set
 % to the margin the printer imposes rather than the one the letter uses:
 % \begin{verbatim}
-% \setlength\pdfualetterasidemargin{5mm}
-% \end{verbatim}
+%\setlength\pdfualetterasidemargin{5mm}
+%\end{verbatim}
 % runs the column out to 5\,mm from the edge, which is about as far as most
 % printers will put ink.
 % Nothing else moves for it --- not \cs{geometry}, not the first page, and
@@ -628,24 +671,24 @@
 % In reading order:
 %
 % \begin{verbatim}
-% Document
-%   Div   /T (Sender)             sender name and postal address
-%     Aside /T (Sender contact)   telephone, email, web
-%   Aside /T (Return address)     one line, shown through the window
-%   Div   /T (Recipient)          the addressee, one P per line,
-%                                 in capitals with /ActualText
-%   P     /T (Date line)          place and date
-%   L     /T (References)         Lbl + LBody per reference field
-%   H1    /T (Subject)            the subject line
-%   P     /T (Salutation)         the opening
-%   ...                           the body, tagged by latex-lab
-%   Div   /T (Closing)            closing phrase
-%     Figure /Alt                 the scanned signature, if any
-%     Div /T (Signatory)          name and function
-%   L     /T (Enclosures)
-%   L     /T (Copies)
-%   Div   /T (Postscript)
-% \end{verbatim}
+%Document
+%  Div   /T (Sender)             sender name and postal address
+%    Aside /T (Sender contact)   telephone, email, web
+%  Aside /T (Return address)     one line, shown through the window
+%  Div   /T (Recipient)          the addressee, one P per line,
+%                                in capitals with /ActualText
+%  P     /T (Date line)          place and date
+%  L     /T (References)         Lbl + LBody per reference field
+%  H1    /T (Subject)            the subject line
+%  P     /T (Salutation)         the opening
+%  ...                           the body, tagged by latex-lab
+%  Div   /T (Closing)            closing phrase
+%    Figure /Alt                 the scanned signature, if any
+%    Div /T (Signatory)          name and function
+%  L     /T (Enclosures)
+%  L     /T (Copies)
+%  Div   /T (Postscript)
+%\end{verbatim}
 %
 % \paragraph{Address lines are paragraphs, not line breaks.}
 % Inside an address block |\\| is let to \cs{par}.
@@ -696,15 +739,15 @@
 % PDF/UA-2 and PDF/A-4 are orthogonal and a letter can carry both:
 %
 % \begin{verbatim}
-% \DocumentMetadata{
-%     lang=en,
-%     pdfversion=2.0,
-%     pdfstandard=ua-2,
-%     pdfstandard=a-4,
-%     tagging=on
-% }
-% \documentclass{pdfua-letter}
-% \end{verbatim}
+%\DocumentMetadata{
+%    lang=en,
+%    pdfversion=2.0,
+%    pdfstandard=ua-2,
+%    pdfstandard=a-4,
+%    tagging=on
+%}
+%\documentclass{pdfua-letter}
+%\end{verbatim}
 %
 % It needs nothing from the class.
 % \textsf{tagpdf} hangs \texttt{latex-list-css.html} and
@@ -736,8 +779,8 @@
 % capitals on the page and the line as it was written in \texttt{/ActualText}:
 %
 % \begin{verbatim}
-% <P actualtext="Acme B.V.">ACME B.V.</P>
-% \end{verbatim}
+%<P actualtext="Acme B.V.">ACME B.V.</P>
+%\end{verbatim}
 %
 % One line at a time, not one block: a block would have the reader hear the
 % whole address as a single run, and the split is where the |\\| were.
@@ -753,7 +796,7 @@
 % \section{Where the KIX code came from}
 % \label{sec:kix}
 %
-% KIX (\emph{KlantIndeX}) is PostNL's customer barcode.
+% KIX (\emph{KlantIndeX}) is the Dutch customer barcode.
 % It belongs to the Royal Mail 4-state family: each character is four bars,
 % each bar a tracker, an ascender, a descender or a full bar, and every
 % character has exactly two bars reaching up and two reaching down.
@@ -803,8 +846,8 @@
 % \label{sec:proof}
 %
 % \begin{verbatim}
-% \documentclass[proof]{pdfua-letter}
-% \end{verbatim}
+%\documentclass[proof]{pdfua-letter}
+%\end{verbatim}
 %
 % draws four boxes with their measurements beside them: the envelope window in
 % blue, the address field inside it in red, the topmatter in green and the
@@ -825,6 +868,8 @@
 % \item \cs{pdfualetterlayoutfieldcolor}
 % \item \cs{pdfualetterlayoutheadcolor}
 % \item \cs{pdfualetterlayoutasidecolor}
+% \item \cs{pdfualetterlayoutpagecolor}
+% \item \cs{pdfualetterlayoutrulercolor}
 % \end{itemize}
 %
 % The class can tell you the address field is 3.7\,mm too tall.
@@ -842,6 +887,25 @@
 % \cs{pdfualetterwindowtop} until the address sits in it, and set
 % \cs{pdfualetterwindowheight} and \cs{pdfualetterwindowwidth} to the window you
 % actually have.
+%
+% \paragraph{Reading the envelope off the proof.}
+% Two rulers run across the edges of the window, in millimetres from the left
+% and the top edge of the paper, so that what the envelope shows can be read
+% off through its window:
+% \begin{enumerate}
+% \item Print the proof at 100\,\%, not fitted to the page, and check with a
+%   real ruler that 10\,mm on it is 10\,mm.
+% \item Fold it at the fold marks and put it in the envelope.
+% \item Push the letter into the lower left corner of the envelope and read
+%   where the left and the upper edge of the window fall on the rulers.
+% \item Push it into the upper right corner and read the same two.
+% \end{enumerate}
+% Those two corners are the ends of both movements, so two readings are enough:
+% the left edge moved by \texttt{side-slack} and the upper edge by
+% \texttt{slack}, whichever side the window is on.
+% Give both to \cs{pdfualetterenvelope} and print again: the blue window is now
+% the part that shows in either corner, and the whole address has to be
+% readable in both.
 %
 % \paragraph{The proof is still a conformant letter.}
 % Everything it draws is a \texttt{Page} artifact, so \texttt{proof.pdf} passes
@@ -891,18 +955,132 @@
 % For an envelope no preset covers, \cs{pdfualetterfoldmarks} takes the distances
 % from the top edge:
 % \begin{verbatim}
-% \pdfualetterfoldmarks{100mm,200mm}
-% \end{verbatim}
+%\pdfualetterfoldmarks{100mm,200mm}
+%\end{verbatim}
 %
-% \paragraph{Measuring one instead.}
-% A DL window envelope, measured: 219 by 110\,mm, window 35\,mm tall starting
-% 52\,mm from the top edge, for a letter folded at the DIN marks.
+% \subsection{A4 and US Letter}
+% \label{sec:paper}
+%
+% The table above is for A4.
+% US Letter, the paper \texttt{letterpaper} selects, is 279.4\,mm tall where A4
+% is 297, so the same fold falls elsewhere:
+%
+% \begin{center}
+% \begin{tabular}{@{}lll@{}}
+% \textbf{option} & \textbf{A4} & \textbf{US Letter} \\
+% \texttt{foldmarks=din}    & 105, 210\,mm & 105, 210\,mm, with a warning \\
+% \texttt{foldmarks=thirds} & 99, 198\,mm  & 93.1, 186.3\,mm \\
+% \texttt{foldmarks=half}   & 148.5\,mm    & 139.7\,mm \\
+% \texttt{foldmarks}        & as \texttt{din} & as \texttt{thirds} \\
+% punch mark                & 148.5\,mm    & 139.7\,mm \\
+% \end{tabular}
+% \end{center}
+%
+% \texttt{thirds}, \texttt{half} and the punch mark are fractions of the paper's
+% height.
+% \texttt{din} is not: DIN 5008 gives its distances for A4 only, and on US Letter
+% they leave a top panel that is too tall for a No.~10 envelope, the usual
+% American one.
+%
+% The window and the header do not follow the paper.
+% They keep their DIN 5008 places on US Letter too, and an American window is
+% somewhere else, so give the envelope to \cs{pdfualetterenvelope}, as the next
+% section describes.
+% \texttt{examples/envelope/us-no10-envelope.tex} does that for a No.~10 window
+% envelope, from a product sheet rather than a ruler: its window has no standard
+% place.
+%
+% \subsection{Measuring your envelope}
+% \label{sec:measuring}
+%
+% \cs{pdfualetterenvelope} takes these measures of the envelope, with
+% \texttt{window-top} or \texttt{window-bottom}, whichever is easier to reach.
+% For a window on the right, \texttt{window-edge} is measured from the right:
+% \begin{flushleft}
+% \begin{tikzpicture}[uadraw,uaframe={-1}{-1}{248}{123},alt={An envelope seen from the front, with its
+%     window at the lower left. height and width are the envelope's own sides.
+%     window-top is the distance from its top edge to the window, window-bottom
+%     the distance from its bottom edge, and window-edge the distance from its
+%     left edge. window-height and window-width are the sides of the window.}]
+%   \draw[uapaper] (0,0) rectangle (219,110);
+%   \draw[fill=black!8] (18,52) rectangle (108,87);
+%   \draw[uadim] (0,118) -- node[fill=white]{width} (219,118);
+%   \draw[uadim] (227,0) -- node[right]{height} (227,110);
+%   \draw[uadim] (63,0) -- node[right]{window-top} (63,52);
+%   \draw[uadim] (63,87) -- node[right]{window-bottom} (63,110);
+%   \draw[uadim] (0,57) -- (18,57);
+%   \node[above right] at (0,51) {window-edge};
+%   \draw[uadim] (18,78) -- node[fill=black!8]{window-width} (108,78);
+%   \draw[uadim] (114,52) -- node[right]{window-height} (114,87);
+% \end{tikzpicture}
+% \end{flushleft}
+% and, if you can measure them, how far the folded letter moves in it, drawn
+% here larger than it is:
+% \begin{flushleft}
+% \begin{tikzpicture}[uadraw,uaframe={-1}{-1}{220}{111},alt={The folded letter inside the envelope, the
+%     play exaggerated. The letter rests on the bottom, at the left. Dashed, the
+%     same letter as far up and to the right as it can go. slack is the distance
+%     it rises, side-slack the distance it slides.}]
+%   \draw[uapaper] (0,0) rectangle (219,110);
+%   \draw[fill=black!8] (3,24) rectangle (191,107);
+%   \draw[dashed] (28,8) rectangle (216,91);
+%   \draw[uadim] (110,8) -- node[right]{slack} (110,24);
+%   \draw[uadim] (191,99) -- (216,99);
+%   \draw[uaext] (216,91) -- (216,103);
+%   \node[left] at (189,99) {side-slack};
+%   \node[font=\footnotesize] at (110,58) {the folded letter};
+% \end{tikzpicture}
+% \end{flushleft}
+% \texttt{window-edge} and \texttt{side-slack} go together: one says where the
+% window is, the other how far the letter slides behind it, and it takes both
+% to know what the window always shows.
+% Without \texttt{side-slack} the class works the slide out itself, as the
+% envelope's \texttt{width} less the paper's.
+%
+% From those it sets the lengths that place the address on the page.
+% The grey window is the part of the real one that shows the page wherever the
+% letter lies, and the white field in it is where the address goes.
+% For a window on the right it is \cs{pdfualetterheaderright} that is set:
+% \begin{flushleft}
+% \begin{tikzpicture}[uadraw,uaframe={-1}{-1}{211}{122},alt={The top panel of the letter, from the top
+%     edge of the paper to the first fold, with the part of the window that
+%     always shows the page and the address field inside it.
+%     \string\pdfualetterwindowtop\space is the distance from the top of the
+%     paper to that window, \string\pdfualetterwindowheight\space and
+%     \string\pdfualetterwindowwidth\space are its sides.
+%     \string\pdfualetterheaderleft\space is the distance from the left edge of
+%     the paper to the address field, \string\pdfualetteraddresswidth\space the
+%     width of the field, and \string\pdfualetterwindowinset\space the margin
+%     between the field and the window.}]
+%   \draw[uapaper] (0,122) -- (0,0) -- (210,0) -- (210,122);
+%   \draw[dashed] (0,105) -- node[pos=0.8,below,font=\footnotesize]{first fold} (210,105);
+%   \draw[fill=black!8] (18,49) rectangle (99,82);
+%   \draw[fill=white] (20,51) rectangle (97,80);
+%   \draw[uadim] (105,0) -- node[right]{\string\pdfualetterwindowtop} (105,49);
+%   \draw[uadim] (105,49) -- node[right]{\string\pdfualetterwindowheight} (105,82);
+%   \draw[uaext] (99,49) -- (107,49) (99,82) -- (107,82);
+%   \draw[uaext] (20,51) -- (20,38) (20,80) -- (20,92) (97,80) -- (97,92);
+%   \draw[uaext] (18,82) -- (18,100) (99,82) -- (99,100);
+%   \draw[uadim] (0,41) -- (20,41);
+%   \node[right] at (21,41) {\string\pdfualetterheaderleft};
+%   \draw[uadim] (20,90) -- (97,90);
+%   \node[right] at (101,90) {\string\pdfualetteraddresswidth};
+%   \draw[uadim] (18,98) -- (99,98);
+%   \node[right] at (101,98) {\string\pdfualetterwindowwidth};
+%   \draw[-{Stealth[length=1.5mm]}] (95,32) -- (95,50);
+%   \node[left] at (99,29) {\string\pdfualetterwindowinset};
+% \end{tikzpicture}
+% \end{flushleft}
+%
+% The drawings are of a DL window envelope, measured: 219 by 110\,mm, window 90
+% by 35\,mm starting 52\,mm from the top edge and 18\,mm from the left, for a
+% letter folded at the DIN marks.
 % \cs{pdfualetterenvelope} does the folding for you: the panel is 105\,mm, the
 % envelope is 110, so a letter resting on the bottom sits 5\,mm below the
 % envelope's top edge, and the window therefore shows the page from 47\,mm to
 % 82\,mm down.
-% Test prints with rulers on the page showed the letter rise about 2\,mm from
-% there, so the envelope is given \texttt{slack=2mm} and
+% Test prints with rulers on the page, as \emph{\nameref{sec:proof}} describes,
+% showed the letter rise about 2\,mm from there, so the envelope is given \texttt{slack=2mm} and
 % \cs{pdfualetterwindowtop} comes out at 49\,mm.
 %
 % That the resting position lands at 47\,mm, within two millimetres of the
@@ -916,7 +1094,8 @@
 % with a ruler rather than a default to inherit.
 % \texttt{examples/envelope} is that envelope, asserted.
 %
-% \paragraph{Nothing important lands on a fold.}
+% \subsection{Nothing important lands on a fold}
+%
 % The date and the reference fields go above the first fold mark and the
 % subject goes below it, at \cs{pdfualetterfoldclearance} (3\,mm).
 % A letter is folded by whoever posts it, and a crease through the subject line
@@ -940,7 +1119,8 @@
 % So it is left as it is and reported when it bites, because the answer is a
 % measurement somebody has to take rather than a default anyone can choose.
 %
-% \paragraph{The window, though, is not standardised.}
+% \subsection{The window is not standardised}
+%
 % The class places the address field with \cs{pdfualetterwindowtop} and
 % \cs{pdfualetteraddresswidth} and defaults them to DIN 5008 form~B, at 45\,mm
 % and 85\,mm.
@@ -965,8 +1145,8 @@
 % \texttt{show-pdf-tags} ships with \TeX~Live, resolves the role mapping and
 % prints the structure tree with its attributes:
 % \begin{verbatim}
-% show-pdf-tags --tree examples/full-letter/full-letter.pdf
-% \end{verbatim}
+%show-pdf-tags --tree examples/full-letter/full-letter.pdf
+%\end{verbatim}
 % It is the first thing to reach for when a letter behaves oddly, because it
 % shows what the file says rather than what the source meant.
 % \texttt{-{}-xml -{}-map -{}-xmp} is the same content as XML, with the role
@@ -979,8 +1159,8 @@
 % \texttt{ListNumbering} attribute, anything in the tree outside
 % \texttt{Document} --- and on the one thing no validator can judge:
 % \begin{verbatim}
-% test/ua-check --expect="Recipient,Subject,Closing,Signatory" letter.pdf
-% \end{verbatim}
+%test/ua-check --expect="Recipient,Subject,Closing,Signatory" letter.pdf
+%\end{verbatim}
 % A letter can be perfectly conformant with the recipient address after the
 % subject, or with the signature filed inside the last section of the body,
 % because nothing in ISO 14289-2 knows what a letter is.
@@ -993,8 +1173,8 @@
 %
 % \paragraph{Tuning it.}
 % \begin{verbatim}
-% make -C examples/envelope WATCH=1 WATCH_DOC=din-envelope
-% \end{verbatim}
+%make -C examples/envelope WATCH=1 WATCH_DOC=din-envelope
+%\end{verbatim}
 % is \texttt{latexmk -{}-pvc}: change a length, save, look.
 % It watches the class \emph{source} and not just the class, which is a
 % distinction with a consequence --- \texttt{tex/pdfua-letter.cls} is generated,
@@ -1068,14 +1248,22 @@
 % never asked of it.
 % \cs{NeedsTeXFormat} only warns, so an older kernel still gets to try.
 %
-% \changes{v0.1.2}{2026/12/14}{\cs{pdfualetterenvelope}: \texttt{width} and
+% \changes{v0.2.0}{2026/12/14}{\cs{pdfualetterenvelope}: \texttt{width} and
 %   \texttt{window-edge} place the address field in the window across the
 %   page, not only down it; \texttt{side-slack} and \texttt{slack} take the
-%   play a letter has in the envelope as measured.}
-% \changes{v0.1.2}{2026/12/14}{DL and EA5/6 envelopes: \texttt{din} fold marks
+%   play a letter has in the envelope as measured; \texttt{width} or
+%   \texttt{side-slack} without \texttt{window-edge} warns.}
+% \changes{v0.2.0}{2026/12/15}{\texttt{proof} prints rulers across the edges of
+%   the window, to read \texttt{slack} and \texttt{side-slack} off a letter in
+%   its envelope.}
+% \changes{v0.2.0}{2026/12/14}{DL and EA5/6 envelopes: \texttt{din} fold marks
 %   rather than \texttt{thirds}, whose bottom flap jammed against the top
 %   crease in a measured DL envelope.}
-% \changes{v0.1.2}{2026/12/14}{\cs{pdfualetterreturnsep} 3\,mm instead of
+% \changes{v0.2.0}{2026/12/14}{US Letter: \texttt{thirds}, \texttt{half} and
+%   the punch mark follow the paper's height; bare \texttt{foldmarks} folds
+%   in thirds on any paper but A4, and \texttt{din} on other paper warns;
+%   \texttt{examples/envelope} adds a US No.~10 window envelope.}
+% \changes{v0.2.0}{2026/12/14}{\cs{pdfualetterreturnsep} 3\,mm instead of
 %   5\,mm: with a KIX code the field did not fit the part of a measured DL
 %   window that shows wherever the letter lies.}
 % \changes{v0.1.1}{2026/12/10}{Renamed from \textsf{ua-letter} to
@@ -1134,7 +1322,7 @@
     window     .code = {\ua@setwindow{#1}},
     window     .default:n = left,
     foldmarks  .code = {\ua@setfoldmarks{#1}},
-    foldmarks  .default:n = din,
+    foldmarks  .default:n = true,
     returnrule .if = ua@returnrule,
     caps       .if = ua@caps,
     foldsafe   .if = ua@foldsafe,
@@ -1238,23 +1426,31 @@
 % An A4 sheet reaches a 110\,mm envelope in three panels and a 162\,mm one in
 % two, and a mark in the wrong place is worse than no mark: it is followed.
 %
+% \texttt{din} is a position on A4 and stays one; \texttt{thirds} and
+% \texttt{half} are fractions of the paper.
+% The paper is not known yet when the option is read --- \texttt{article}
+% sets it afterwards --- so the option records which preset it was, and
+% \cs{ua@resolvefolds} turns that into distances once the paper is there.
+%
 % \cs{pdfualetterfoldmarks} takes the distances from the top edge directly, for an
 % envelope no preset covers.  It works in the preamble as well, because the
 % marks are drawn from a shipout hook that reads the list rather than from one
 % installed when the option was read.
 %    \begin{macrocode}
 \newcommand\ua@foldmarklist{105mm,210mm}
+\newcommand\ua@foldpreset{auto}
 \ExplSyntaxOn
 \cs_new_protected:Npn \ua_set_foldmarks:n #1
   {
     \str_case:nnF {#1}
       {
         {false}  { \ua@foldmarksfalse }
-        {none}   { \ua@foldmarksfalse \gdef\ua@foldmarklist{} }
-        {true}   { \ua@foldmarkstrue \gdef\ua@foldmarklist{105mm,210mm} }
-        {din}    { \ua@foldmarkstrue \gdef\ua@foldmarklist{105mm,210mm} }
-        {thirds} { \ua@foldmarkstrue \gdef\ua@foldmarklist{99mm,198mm} }
-        {half}   { \ua@foldmarkstrue \gdef\ua@foldmarklist{148.5mm} }
+        {none}   { \ua@foldmarksfalse \gdef\ua@foldpreset{}
+                   \gdef\ua@foldmarklist{} }
+        {true}   { \ua@foldmarkstrue \gdef\ua@foldpreset{auto} }
+        {din}    { \ua@foldmarkstrue \gdef\ua@foldpreset{din} }
+        {thirds} { \ua@foldmarkstrue \gdef\ua@foldpreset{thirds} }
+        {half}   { \ua@foldmarkstrue \gdef\ua@foldpreset{half} }
       }
       {
         \ClassError{pdfua-letter}
@@ -1266,7 +1462,8 @@
   }
 \cs_new_eq:NN \ua@setfoldmarks \ua_set_foldmarks:n
 \ExplSyntaxOff
-\newcommand\pdfualetterfoldmarks[1]{\ua@foldmarkstrue\gdef\ua@foldmarklist{#1}}
+\newcommand\pdfualetterfoldmarks[1]{%
+  \ua@foldmarkstrue\gdef\ua@foldpreset{}\gdef\ua@foldmarklist{#1}}
 %    \end{macrocode}
 % \end{macro}
 %
@@ -1330,6 +1527,64 @@
   { \fp_eval:n { round ( \dim_to_decimal_in_unit:nn {#1} {1mm} , 1 ) } mm }
 \cs_new_eq:NN \ua@mm \ua_mm:n
 \ExplSyntaxOff
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\ua@resolvefolds}
+% The fold presets, now that \texttt{article} has set the paper.
+% \texttt{thirds} and \texttt{half} are fractions of its height, written down
+% in millimetres so that a document, a test or a log can read them: on A4 they
+% come out at exactly the 99, 198 and 148.5\,mm they always were, and on US
+% Letter at 93.1, 186.3 and 139.7.
+% \texttt{din} stays at 105 and 210\,mm, because DIN 5008 gives those for A4
+% and for nothing else: on US Letter they leave a 105\,mm top panel, which is
+% taller than a No.~10 envelope.
+% So asking for it on other paper is warned about, and bare \texttt{foldmarks}
+% --- \texttt{auto} here --- means \texttt{din} on A4 and \texttt{thirds} on
+% anything else.
+% The punch mark is halfway down whatever the paper: DIN 676 puts it there for
+% two holes, and the middle hole of a US three-hole punch is there too.
+%    \begin{macrocode}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ua_resolve_folds:
+  {
+    \bool_set:Nn \l_tmpa_bool
+      { \dim_compare_p:n { \dim_abs:n { \paperheight - 297mm } < 0.5mm } }
+    \exp_args:No \str_if_eq:nnT { \ua@foldpreset } { auto }
+      {
+        \bool_if:NTF \l_tmpa_bool
+          { \gdef \ua@foldpreset { din } }
+          { \gdef \ua@foldpreset { thirds } }
+      }
+    \exp_args:No \str_case:nn { \ua@foldpreset }
+      {
+        { din }
+          {
+            \gdef \ua@foldmarklist { 105mm,210mm }
+            \bool_if:NF \l_tmpa_bool
+              {
+                \ClassWarning{pdfua-letter}
+                  { foldmarks=din~puts~the~creases~at~105~and
+                    \MessageBreak 210mm,~which~DIN~5008~gives~for~A4.
+                    \MessageBreak This~paper~is~\ua@mm\paperheight\space tall:
+                    \MessageBreak use~foldmarks=thirds,~or~give~the
+                    \MessageBreak distances~with~
+                    \string\pdfualetterfoldmarks }
+              }
+          }
+        { thirds }
+          {
+            \xdef \ua@foldmarklist
+              { \ua@mm { \paperheight / 3 } , \ua@mm { \paperheight * 2 / 3 } }
+          }
+        { half }
+          { \xdef \ua@foldmarklist { \ua@mm { \paperheight / 2 } } }
+      }
+    \xdef \ua@punchmark { \ua@mm { \paperheight / 2 } }
+  }
+\cs_new_eq:NN \ua@resolvefolds \ua_resolve_folds:
+\ExplSyntaxOff
+\ua@resolvefolds
 %    \end{macrocode}
 % \end{macro}
 %
@@ -1522,6 +1777,7 @@
 \newcommand\pdfualetterlayoutasidecolor{orange!85!black}
 \newcommand\pdfualetterlayoutframecolor{black!45}
 \newcommand\pdfualetterlayoutpagecolor{black!22}
+\newcommand\pdfualetterlayoutrulercolor{black!75}
 \newcommand\pdfualetteraddressfont{\sffamily}
 \newcommand\pdfualetterreturnfont{\footnotesize}
 \newcommand\pdfualetterrecipientfont{\small}
@@ -1900,7 +2156,7 @@
 % \subsection{The KIX code}
 %
 % \begin{macro}{\kixcode}
-% KIX (\emph{KlantIndeX}) is PostNL's customer barcode, printed under the
+% KIX (\emph{KlantIndeX}) is the Dutch customer barcode, printed under the
 % address so that it shows through the envelope window.
 % It is a four-state code in the Royal Mail 4-state family: every character is
 % four bars, each of them a tracker, an ascender, a descender or a full bar.
@@ -2058,18 +2314,20 @@
 %
 % \subsection{Fold marks}
 %
-% The marks come from \cs{ua@foldmarklist}, plus DIN 676's \emph{Lochmarke} at
-% 148.5\,mm --- the mark you line a perforator up with, so the holes come out
-% centred.  It is 6\,mm long against the fold marks' 4\,mm, which is the only
+% The marks come from \cs{ua@foldmarklist}, plus DIN 676's \emph{Lochmarke}
+% halfway down the paper, at \cs{ua@punchmark} --- the mark you line a
+% perforator up with, so the holes come out centred.  It is 6\,mm long
+% against the fold marks' 4\,mm, which is the only
 % thing that tells them apart.
 %
-% 148.5\,mm is half of 297\,mm, so on a letter folded in two it lands exactly
-% on the crease, and \texttt{foldmarks=half} draws a 4\,mm fold mark inside the
+% Halfway down is also where a letter folded in two creases --- 148.5\,mm on
+% A4 --- so it lands exactly on the crease, and \texttt{foldmarks=half} draws
+% a 4\,mm fold mark inside the
 % 6\,mm punch mark, where nothing of it shows.  That is not worth a special
 % case: they are the same line on the paper, drawn for two unrelated reasons,
 % and the one that shows is the longer one.
 % It is a punch mark all the same --- it is drawn for a letter folded in three
-% too, where the creases are at 99 or 105\,mm and nothing is folded at 148.5.
+% too, where the creases are at 99 or 105\,mm and nothing is folded halfway.
 % The list is an ordinary \cs{gdef} rather than an expl3 token list, because
 % \cs{@for} reads its argument by name and \cs{cs\_new\_eq:NN} would have
 % copied the value at load time --- when the option that sets it has not been
@@ -2097,7 +2355,7 @@
     \ifua@foldmarks
       \@for\ua@mark:=\ua@foldmarklist\do{%
         \put(5mm,-\ua@mark){\ua@artifact[page]{\rule{4mm}{0.4pt}}}}%
-      \put(5mm,-148.5mm){\ua@artifact[page]{\rule{6mm}{0.4pt}}}%
+      \put(5mm,-\ua@punchmark){\ua@artifact[page]{\rule{6mm}{0.4pt}}}%
     \fi
     \ifua@layout \ua@layoutproof \fi
   \fi}
@@ -2140,7 +2398,11 @@
 % window moves.
 % \texttt{slack} is how far the letter can move away from its \texttt{seat}
 % down the page; without it the letter stays on its seat.
-% Without \texttt{window-edge} nothing moves across the page.
+% Without \texttt{window-edge} nothing moves across the page: the letter still
+% slides, but where the window is differs from one envelope to the next, and
+% the class does not guess it.
+% \texttt{width} or \texttt{side-slack} given without it is warned about,
+% rather than ignored in silence.
 %
 % \cs{pdfualetterenvelope} reports the window's extent on the page in the log,
 % which is the number to sanity-check.
@@ -2298,7 +2560,20 @@
             \MessageBreak the~window~was~measured~from~the~other~edge:~try
             \MessageBreak window-bottom~where~you~gave~window-top }
       }
-    \bool_if:NT \l__ua_env_haveedge_bool { \__ua_envelope_across: }
+    \bool_if:NTF \l__ua_env_haveedge_bool
+      { \__ua_envelope_across: }
+      {
+        \bool_lazy_or:nnT
+          { \dim_compare_p:nNn \l__ua_env_width_dim > \c_zero_dim }
+          { \l__ua_env_havesideslack_bool }
+          {
+            \ClassWarning{pdfua-letter}
+              { width~and~side-slack~need~window-edge~too:
+                \MessageBreak they~say~how~far~the~letter~slides,
+                \MessageBreak not~where~the~window~is.~Nothing~is
+                \MessageBreak moved~across~the~page }
+          }
+      }
   }
 %    \end{macrocode}
 %
@@ -2421,6 +2696,64 @@
 \newcommand\ua@layoutlabel[3]{% x, y, text
   \put(#1,-#2){\ua@artifact[page]{\sffamily\tiny #3}}}
 
+%    \end{macrocode}
+% The rulers are numbered in millimetres from the left and the top edge of the
+% paper.
+% The horizontal one runs at half the window's height, and leaves out the
+% address field so that it is not printed over the address; it reaches 25\,mm
+% past the window at either side, which is more than a letter slides.
+% The vertical one stands at the far end of the field, where an address rarely
+% reaches, and runs from 10\,mm above the window to 10\,mm below it.
+%
+% \cs{numexpr} rounds where one would expect it to truncate, which does no harm
+% here: ten times the rounded tenth is the number itself for a multiple of ten
+% and for nothing else.
+%    \begin{macrocode}
+\newcount\ua@tick
+\newcount\ua@ticklast
+\newcommand\ua@setticks[2]{% from, to
+  \ua@tick=\numexpr\dimexpr#1\relax/\dimexpr1mm\relax\relax
+  \ua@ticklast=\numexpr\dimexpr#2\relax/\dimexpr1mm\relax\relax
+  \ifnum\ua@tick<\z@ \ua@tick=\z@ \fi}
+\newcommand\ua@iftens[3]{% ten, five, other
+  \ifnum\numexpr(\ua@tick/10)*10\relax=\ua@tick #1%
+  \else\ifnum\numexpr(\ua@tick/5)*5\relax=\ua@tick #2%
+  \else #3\fi\fi}
+\newcommand\ua@rulerlabel{\sffamily\fontsize{5}{5}\selectfont
+  \the\ua@tick}
+\newcommand\ua@hruler[3]{% y, from, to
+  \ua@setticks{#2}{#3}%
+  \ifdim\ua@ticklast mm>\paperwidth
+    \ua@ticklast=\numexpr\paperwidth/\dimexpr1mm\relax\relax
+  \fi
+  \@whilenum\ua@tick<\numexpr\ua@ticklast+1\relax\do{%
+    \put(\ua@tick mm,-#1)
+      {\ua@artifact[page]{\rule{0.1mm}{\ua@iftens{3mm}{2mm}{1.2mm}}}}%
+    \ua@iftens
+      {\put(\dimexpr\ua@tick mm+0.5mm\relax,-\dimexpr#1-1.5mm\relax)
+         {\ua@artifact[page]{\ua@rulerlabel}}}{}{}%
+    \advance\ua@tick\@ne}}
+\newcommand\ua@vruler[3]{% x, from, to
+  \ua@setticks{#2}{#3}%
+  \@whilenum\ua@tick<\numexpr\ua@ticklast+1\relax\do{%
+    \put(#1,-\ua@tick mm)
+      {\ua@artifact[page]{\rule{\ua@iftens{3mm}{2mm}{1.2mm}}{0.1mm}}}%
+    \ua@iftens
+      {\put(\dimexpr#1+3.4mm\relax,-\dimexpr\ua@tick mm+0.6mm\relax)
+         {\ua@artifact[page]{\ua@rulerlabel}}}{}{}%
+    \advance\ua@tick\@ne}}
+\newcommand\ua@rulers{%
+  \color{\pdfualetterlayoutrulercolor}%
+  \ua@hruler{\dimexpr\ua@dimy+\pdfualetterwindowheight/2\relax}
+    {\dimexpr\ua@dimv-25mm\relax}{\dimexpr\ua@dimx-1mm\relax}%
+  \ua@hruler{\dimexpr\ua@dimy+\pdfualetterwindowheight/2\relax}
+    {\dimexpr\ua@dimx+\ua@fieldwidth\relax}
+    {\dimexpr\ua@dimv+\pdfualetterwindowwidth+25mm\relax}%
+  \ua@vruler{\dimexpr\ua@dimx+\ua@fieldwidth-8mm\relax}
+    {\dimexpr\ua@dimy-10mm\relax}
+    {\dimexpr\ua@dimy+\pdfualetterwindowheight+10mm\relax}}
+%    \end{macrocode}
+%    \begin{macrocode}
 \newcommand\ua@layoutproof{%
   \ua@dimx=\pdfualetterheaderleft                    % left edge of the header
   \ifua@windowright
@@ -2440,6 +2773,7 @@
       {window \ua@mm\pdfualetterwindowwidth\ \texttimes
         \ua@mm\pdfualetterwindowheight}%
   \endgroup
+  \begingroup\ua@rulers\endgroup
   \fi
 %    \end{macrocode}
 % The topmatter and the aside, in the arrangement they were actually set in:

@@ -71,6 +71,16 @@ check: all
 	        $(UACHECK) --expect="Recipient" $$case.pdf | tail -5; fail=1; \
 	    fi; \
 	done; \
+	pdftotext -bbox -f 1 -l 1 proof.pdf - | awk -F'"' \
+	    '/>10</ { x = $$2/72*25.4; if (x > 10 && x < 11) across = 1 } \
+	     />50</ { y = ($$4+$$8)/2/72*25.4; if (y > 49 && y < 51) down = 1 } \
+	     END { exit !(across && down) }'; \
+	if [ $$? -eq 0 ]; then \
+	    echo "ok   proof: the rulers read in millimetres from the paper's edges"; \
+	else \
+	    echo "FAIL proof: the rulers are missing or do not start at the paper's edges"; \
+	    fail=1; \
+	fi; \
 	a=$$(pdftotext -bbox proof.pdf - \
 	     | sed -n 's/.*xMin="\([0-9.]*\)" yMin="\([0-9.]*\)".*>ACME<.*/\1 \2/p' \
 	     | head -1); \

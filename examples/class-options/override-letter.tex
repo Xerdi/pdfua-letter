@@ -9,6 +9,12 @@
 \begin{document}
 \uaassertdimen{paper width}{\paperwidth}{8.5in}
 \uaassertdimen{paper height}{\paperheight}{11in}
+% The fold presets follow the paper: unasked, US Letter folds in thirds, and
+% the punch mark is halfway down it.
+\makeatletter
+\uaassertmacro{fold marks}{\ua@foldmarklist}{93.1mm,186.3mm}
+\uaassertmacro{punch mark}{\ua@punchmark}{139.7mm}
+\makeatother
 \uaassertfontsize{12}
 \opening{Dear reader,}
 A letter that names US Letter gets US Letter.

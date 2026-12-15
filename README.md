@@ -90,6 +90,15 @@ fold stays clear of it, and the 105 mm panel still fits a 110 mm envelope.
 `thirds` is there for an envelope that wants three equal panels.
 `\pdfualetterfoldmarks{100mm,200mm}` takes the distances directly.
 
+`thirds` and `half` are fractions of the paper, so with `letterpaper` they
+fold US Letter at 93.1/186.3 and 139.7 mm. `din` stays at 105/210 mm, which
+DIN 5008 gives for A4 only, and warns on other paper; bare `foldmarks` means
+`din` on A4 and `thirds` on anything else. The window and header keep their
+DIN 5008 places on any paper, so give an American window envelope to
+`\pdfualetterenvelope`: `examples/envelope/us-no10-envelope.tex` does that for a
+No. 10 envelope, from a product sheet rather than a ruler, since its window has
+no standard place.
+
 ### A fixed header, a free body
 
 The header — topmatter, window, aside, date line — is measured from the paper
@@ -126,10 +135,17 @@ block `geometry` gave the body — plus a tick at `\pdfualetterwindowtop`. The l
 is the one rectangle on the sheet the class did not choose, and the one the
 header is deliberately not measured against.
 
+Rulers run across the edges of the window, in millimetres from the left and top
+edge of the paper. Print the proof at 100 %, fold it, put it in the envelope,
+push it into the lower left corner and then into the upper right one, and read
+both times where the left and the upper edge of the window fall. The left edge
+moved by `side-slack`, the upper edge by `slack`: give both to
+`\pdfualetterenvelope`.
+
 Every example is built with it on, so what each one demonstrates can be seen
 rather than read about. The exceptions are the refusals, which are about
-failing to compile at all. With `window=false` the window
-and its tick are left out, because there is no window to draw; the other three
+failing to compile at all. With `window=false` the window,
+its tick and the rulers are left out, because there is no window to draw; the other three
 boxes are where they always were. Print it and hold it against
 an envelope.
 
@@ -277,7 +293,8 @@ shows the page wherever the letter lies, starts the address field 2 mm inside
 it and narrows the field to fit, so no line loses its first letters. If a real
 envelope allows less play, `side-slack` gives it as measured. Down the page the
 letter rests on its seat, and `slack` is how far it can move up from there.
-Leave out `window-edge` and nothing moves across the page. In this envelope
+Leave out `window-edge` and nothing moves across the page, so `width` or
+`side-slack` without it is warned about. In this envelope
 the letter rose about 2 mm, so `\pdfualetterwindowtop` comes out at 49 mm and
 the window the address is fitted to is 33 mm tall.
 
@@ -389,10 +406,11 @@ The fold positions exist whether or not a mark is printed for them, so
 and `foldsafe=false` keeps them and stops the class moving anything; both are
 for a letter that is not folded.
 
-A fourth mark, 6 mm long against the fold marks' 4 mm, sits at 148.5 mm. That
-is DIN 676's *Lochmarke*: the mark you line a perforator up with so the holes
-come out centred, and it is drawn whatever the letter is folded like. 148.5 mm
-is also half of 297 mm, so on a letter folded in two it lands on the crease —
+A fourth mark, 6 mm long against the fold marks' 4 mm, sits halfway down the
+paper (148.5 mm on A4). That is DIN 676's *Lochmarke*: the mark you line a
+perforator up with so the holes come out centred, and it is drawn whatever the
+letter is folded like. Halfway down is also where a letter folded in two
+creases, so there it lands on the crease —
 with `foldmarks=half` the 4 mm fold mark is drawn inside it and nothing of it
 shows. They are the same line on the paper for two unrelated reasons, and the
 longer one wins.
@@ -416,12 +434,12 @@ letter fits.
 
 ### The KIX code
 
-`\kixcode{6525AJ127XE2X08}` draws PostNL's customer barcode under the address —
-the row of four-state bars you see on a letter from the Belastingdienst. It is
-the postcode without its space, the house number, and any addition separated by
-`X`. Drawn with `\rule`, so no barcode font is needed and nothing is embedded;
-marked as a `Page` artifact, because it repeats the address for a sorting
-machine rather than for a reader.
+`\kixcode{6525AJ127XE2X08}` draws the customer barcode of PostNL, the Dutch
+postal operator: a row of four-state bars under the address. It is the postcode
+without its space, the house number, and any addition separated by `X`. Drawn
+with `\rule`, so no barcode font is needed and nothing is embedded; marked as a
+`Page` artifact, because it repeats the address for a sorting machine rather
+than for a reader.
 
 The encoding table was transcribed from two implementations in TeX Live —
 `kix.sty` (Stoks, 1998) and BWIPP's `kix` encoder in `pst-barcode.pro` — and

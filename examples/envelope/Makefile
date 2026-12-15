@@ -10,14 +10,26 @@
 
 include ../example.mk
 
-all: din-envelope.pdf folded-once.pdf
+all: din-envelope.pdf folded-once.pdf us-no10-envelope.pdf no-window-edge.pdf
 
-din-envelope.pdf folded-once.pdf: ../ua-assert.tex
+din-envelope.pdf folded-once.pdf us-no10-envelope.pdf no-window-edge.pdf: ../ua-assert.tex
+
+# What the class has to say when width is given and window-edge is not.
+EDGE_WARNING := width and side-slack need window-edge too
 
 check: all
-	@grep -h 'UA-CHECK' din-envelope.log folded-once.log
-	@grep -h 'pdfua-letter Info' -A2 din-envelope.log folded-once.log | sed 's/^/     /'
-	@echo "envelope: both windows work out where the ruler says"
+	@grep -h 'UA-CHECK' din-envelope.log folded-once.log us-no10-envelope.log
+	@grep -h 'pdfua-letter Info' -A2 din-envelope.log folded-once.log us-no10-envelope.log | sed 's/^/     /'
+	@grep -qF '$(EDGE_WARNING)' no-window-edge.log || { \
+	    echo "FAIL no-window-edge: width without window-edge was ignored in silence"; \
+	    exit 1; }
+	@echo "ok   no-window-edge: width without window-edge is warned about"
+	@for log in din-envelope folded-once us-no10-envelope; do \
+	    if grep -qF '$(EDGE_WARNING)' $$log.log; then \
+	        echo "FAIL $$log: warned about window-edge for no reason"; exit 1; \
+	    fi; \
+	done
+	@echo "envelope: every window works out where its envelope puts it"
 
 report: all
-	@grep -h 'pdfua-letter Info' -A3 din-envelope.log folded-once.log
+	@grep -h 'pdfua-letter Info' -A3 din-envelope.log folded-once.log us-no10-envelope.log

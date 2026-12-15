@@ -1,0 +1,31 @@
+% An envelope whose width is given and whose window is not placed.
+%
+% The letter slides in the envelope whether or not the class is told where the
+% window is. Without window-edge it cannot say what the window shows across
+% the page, so nothing moves sideways -- and giving width or side-slack anyway
+% has to be warned about rather than ignored. The Makefile looks for that
+% warning in the log; the assertions are that the header stayed where it was.
+\DocumentMetadata{lang=en,pdfversion=2.0,pdfstandard=ua-2,tagging=on}
+\documentclass[foldmarks=din]{pdfua-letter}
+\input{ua-assert}
+
+\pdfualetterenvelope{
+    height        = 110mm,
+    width         = 219mm,
+    window-top    = 52mm,
+    window-height = 35mm,
+}
+
+\sendername{Example Works}
+\senderaddress{Straatweg 1\\7500 AA Enschede}
+\recipient{Acme B.V.\\Postbus 1\\1000 AA Amsterdam}
+\subject{A window nobody placed}
+
+\begin{document}
+\uaassertdimennear{window top}{\pdfualetterwindowtop}{47mm}{0.05mm}
+\uaassertdimen{header left}{\pdfualetterheaderleft}{25mm}
+\uaassertdimen{address width}{\pdfualetteraddresswidth}{85mm}
+\opening{Dear reader,}
+Measure the distance from the edge of the envelope to the window.
+\closing{Kind regards,}
+\end{document}
