@@ -17,7 +17,7 @@
 
 PROJECT   := pdfua-letter
 PROJECT_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
-VERSION   := $(shell git describe --tags --always 2>/dev/null || echo v0.1.1)
+VERSION   := $(shell git describe --tags --always 2>/dev/null || echo v0.2.0)
 TAR_BALL  := $(PROJECT)-$(VERSION).tar.gz
 
 CLASS     := tex/$(PROJECT).cls
@@ -60,9 +60,9 @@ test: generate version-check test-examples
 # they are compared rather than trusted: a manual that documents 0.1.0 while
 # shipping 0.2.0 is wrong in a way nothing else here would notice.
 version-check:
-	@driver=$$(sed -n 's/^.def.fileversion{\(.*\)}$$/\1/p' $(DTX)); \
-	 class=$$(sed -n 's/.*v\([0-9][0-9.]*\) A letter class.*/\1/p' $(DTX)); \
-	 if [ "$$driver" = "$$class" ] && [ -n "$$driver" ]; then \
+	@driver="$$(sed -n 's/^.def.filedate{\(.*\)}$$/\1/p' $(DTX)) $$(sed -n 's/^.def.fileversion{\(.*\)}$$/\1/p' $(DTX))"; \
+	 class=$$(sed -n 's/^ *\[\([0-9/]*\) v\([0-9][0-9.]*\) A letter class.*/\1 \2/p' $(DTX)); \
+	 if [ "$$driver" = "$$class" ] && [ -n "$$class" ]; then \
 	     echo "version-check: manual and class both say $$driver"; \
 	 else \
 	     echo "version-check: the manual says '$$driver', the class says '$$class'"; \
